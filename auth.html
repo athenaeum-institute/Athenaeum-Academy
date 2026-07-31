@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,31 +10,34 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png">
   <title>Login to Athenaeum</title>
-  
+
   <!-- Google Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
+    rel="stylesheet" />
+
   <link rel="stylesheet" href="auth.css">
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
-    (function(){
+    (function () {
       emailjs.init('a-OveV3kaoWp2uMgf');
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
   <script src="auth-state.js"></script>
-  <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
   <script>
     async function processPendingFreeTrial(userId) {
       const pendingStr = localStorage.getItem('pendingFreeTrial');
       if (pendingStr) {
         try {
           const pending = JSON.parse(pendingStr);
-          
+
           const searchPattern = '%' + pending.courseName.replace(/\\s+/g, '%') + '%';
           const { data: coursesData } = await window.supabaseClient
             .from('courses')
@@ -80,47 +84,105 @@
       }
     }
 
+    // Bump the login streak. Runs on every sign-in, once per calendar day.
+    async function updateLoginStreak(userId, profile) {
+      if (!profile) return;
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      const lastLoginStr = profile.last_login_date
+        ? new Date(profile.last_login_date).toISOString().split('T')[0]
+        : null;
+
+      let newStreak = profile.streak_days || 0;
+
+      if (lastLoginStr) {
+        const diffTime = Math.abs(new Date(todayStr) - new Date(lastLoginStr));
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 1) newStreak += 1;
+        else if (diffDays > 1) newStreak = 1;
+        // diffDays === 0 -> already counted today, streak unchanged
+      } else {
+        newStreak = 1;
+      }
+
+      await window.supabaseClient.from('profiles').update({
+        last_login_date: new Date().toISOString(),
+        streak_days: newStreak
+      }).eq('id', userId);
+    }
+
     async function handleAuthRedirect(user) {
       let role = 'Student';
       let profile = await getUserProfile(user.id);
-      
+      const isNewUser = !profile;
+
       const storedRole = localStorage.getItem('oauthSelectedRole');
       if (storedRole) {
         localStorage.removeItem('oauthSelectedRole');
         role = storedRole === 'Teacher' ? 'student' : storedRole;
-        
+
         // Do not downgrade a verified Teacher
         if (profile && profile.role === 'Teacher') {
           role = 'Teacher';
-        }
-        
-        try {
-          // Update profile with the stored role
-          await window.supabaseClient.from('profiles').upsert({
-            id: user.id,
-            full_name: profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
-            email: user.email,
-            role: role
-          }, { onConflict: 'id' });
-        } catch (dbErr) {
-          console.error("Profile upsert failed (likely a role constraint issue):", dbErr);
         }
       } else if (profile && profile.role) {
         role = profile.role;
       }
 
+      const fullName = profile?.full_name
+        || user.user_metadata?.full_name
+        || user.email?.split('@')[0]
+        || 'User';
+
+      try {
+        if (isNewUser) {
+          // First Google sign-in doubles as sign-up: create the profile with trial limits.
+          const trialEnd = new Date(Date.now() + (3 * 24 * 60 * 60 * 1000)); // Exactly 72 hours
+          await window.supabaseClient.from('profiles').upsert({
+            id: user.id,
+            full_name: fullName,
+            email: user.email,
+            role: role,
+            plan_type: 'trial',
+            trial_start_date: new Date().toISOString(),
+            trial_end_date: trialEnd.toISOString(),
+            xp: 0,
+            streak_days: 1,
+            last_login_date: new Date().toISOString(),
+            created_at: new Date().toISOString()
+          }, { onConflict: 'id' });
+        } else if (storedRole) {
+          // Update profile with the stored role
+          await window.supabaseClient.from('profiles').upsert({
+            id: user.id,
+            full_name: fullName,
+            email: user.email,
+            role: role
+          }, { onConflict: 'id' });
+        }
+      } catch (dbErr) {
+        console.error("Profile upsert failed (likely a role constraint issue):", dbErr);
+      }
+
+      if (!isNewUser) {
+        try {
+          await updateLoginStreak(user.id, profile);
+        } catch (e) { console.error('Streak update failed', e); }
+      }
+
       let dashboardUrl = 'dashboard-student.html';
       const safeRole = (role || '').toLowerCase();
-      
+
       if (safeRole === 'admin') dashboardUrl = 'admin.html';
       else if (safeRole === 'teacher') dashboardUrl = 'dashboard-teacher.html';
       else if (safeRole === 'parent') dashboardUrl = 'dashboard-parent.html';
       else if (storedRole === 'Teacher') dashboardUrl = 'teacher-verify.html';
-      
+
       try {
         await processPendingFreeTrial(user.id);
-      } catch(e) { console.error(e); }
-      
+      } catch (e) { console.error(e); }
+
       window.location.href = dashboardUrl;
     }
 
@@ -163,229 +225,92 @@
     font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com;
     img-src 'self' data: https: blob:;
     connect-src 'self' https://*.supabase.co https://api.emailjs.com https://meet.jit.si;
-    frame-src https://meet.jit.si https://hcaptcha.com https://*.hcaptcha.com;
+    frame-src https://meet.jit.si;
   ">
 </head>
+
 <body>
 
-    <!-- Animated Background & Orbs -->
-    <div class="auth-bg"></div>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+  <!-- Animated Background & Orbs -->
+  <div class="auth-bg"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
 
-    <div class="auth-container">
-      <!-- Centered Auth Form (Glassmorphism) -->
-      <div class="auth-form-wrapper">
-        <a href="index.html" class="auth-brand">
-          🎓 Athenaeum
-        </a>
+  <div class="auth-container">
+    <!-- Centered Auth Form (Glassmorphism) -->
+    <div class="auth-form-wrapper">
+      <a href="index.html" class="auth-brand">
+        🎓 Athenaeum
+      </a>
 
-        <div class="auth-header">
-          <div id="trial-banner" style="display:none; background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(239,68,68,0.05)); border: 1px solid rgba(239,68,68,0.2); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; color: #ef4444; font-weight: 600; font-size: 0.95rem; text-align: center;">
-            🎁 You are one step away from your 3-Day Free Trial! Create your free account below.
-          </div>
-          <h2>Welcome Back</h2>
-          <p>Please select your role to continue securely.</p>
+      <div class="auth-header">
+        <div id="trial-banner"
+          style="display:none; background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(239,68,68,0.05)); border: 1px solid rgba(239,68,68,0.2); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; color: #ef4444; font-weight: 600; font-size: 0.95rem; text-align: center;">
+          🎁 You are one step away from your 3-Day Free Trial! Create your free account below.
         </div>
-
-        <!-- Role Selector -->
-        <div class="role-selector">
-          <button type="button" class="role-btn active" id="role-student" onclick="setRole('Student')">
-            <span class="material-symbols-outlined">school</span>
-            Student
-          </button>
-          <button type="button" class="role-btn" id="role-parent" onclick="setRole('Parent')">
-            <span class="material-symbols-outlined">family_restroom</span>
-            Parent
-          </button>
-          <button type="button" class="role-btn" id="role-teacher" onclick="setRole('Teacher')">
-            <span class="material-symbols-outlined">person_play</span>
-            Teacher
-          </button>
-        </div>
-
-        <!-- Google Sign-In -->
-        <button type="button" class="btn-google" onclick="signInWithGoogle()">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" loading="lazy" decoding="async">
-          Continue with Google
-        </button>
-
-        <!-- Passkey Sign-In -->
-        <button type="button" class="btn-google" onclick="signInWithPasskey()" style="justify-content: center;">
-          <span class="material-symbols-outlined" style="margin-right: 0.5rem;">fingerprint</span>
-          Sign in with Passkey
-        </button>
-
-        <div class="auth-separator">
-          <span>OR</span>
-        </div>
-
-        <!-- Login Form -->
-        <form id="login-form">
-          <div class="form-group">
-            <label for="email">Email Address or ID</label>
-            <input type="text" id="email" class="form-control" placeholder="Enter your email or ID" required>
-            <span class="material-symbols-outlined input-icon">mail</span>
-          </div>
-          
-          <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
-            <span class="material-symbols-outlined input-icon">lock</span>
-          </div>
-
-          <div class="auth-options">
-            <label class="checkbox-label">
-              <input type="checkbox" id="remember">
-              Remember me
-            </label>
-            <a href="javascript:void(0)" onclick="alert('Password reset coming soon!')">Forgot Password?</a>
-          </div>
-
-          <div class="h-captcha" data-sitekey="9be2a1b4-3c70-4b56-a184-24b688645fd4" style="margin: 6px 0; display: flex; justify-content: center; transform: scale(0.85); transform-origin: left center;"></div>
-
-          <button type="submit" class="btn-submit">
-            Login as <span id="btn-role-text">Student</span>
-            <span class="material-symbols-outlined">login</span>
-          </button>
-        </form>
-
-        <!-- Register Form -->
-        <form id="register-form" style="display: none;">
-          <div class="form-group">
-            <label for="reg-name">Full Name</label>
-            <input type="text" id="reg-name" class="form-control" placeholder="Enter your full name" required>
-            <span class="material-symbols-outlined input-icon">person</span>
-          </div>
-          <div class="form-group">
-            <label for="reg-email">Email Address</label>
-            <input type="email" id="reg-email" class="form-control" placeholder="Enter your email address" required>
-            <span class="material-symbols-outlined input-icon">mail</span>
-          </div>
-          <div class="form-group">
-            <label for="reg-password">Password</label>
-            <input type="password" id="reg-password" class="form-control" placeholder="Minimum 8 characters" required minlength="8">
-            <span class="material-symbols-outlined input-icon">lock</span>
-          </div>
-          <div class="form-group">
-            <label for="reg-confirm-password">Confirm Password</label>
-            <input type="password" id="reg-confirm-password" class="form-control" placeholder="Confirm your password" required minlength="8">
-            <span class="material-symbols-outlined input-icon">lock</span>
-          </div>
-          <div class="form-group" id="teacher-invite-group" style="display: none;">
-            <label for="reg-invite-code">Teacher Invite Code</label>
-            <input type="text" id="reg-invite-code" class="form-control" placeholder="Enter admin invite code">
-            <span class="material-symbols-outlined input-icon">key</span>
-          </div>
-          <div class="form-group" style="flex-direction:row; align-items:center; gap:8px; margin: 8px 0;">
-            <input type="checkbox" id="reg-terms" required style="width:16px; height:16px; cursor:pointer;">
-            <label for="reg-terms" style="margin:0; text-transform:none; font-size:12px; cursor:pointer;">
-              I agree to the Terms & Privacy Policy
-            </label>
-          </div>
-
-          <div class="h-captcha" data-sitekey="9be2a1b4-3c70-4b56-a184-24b688645fd4" style="margin: 6px 0; display: flex; justify-content: center; transform: scale(0.85); transform-origin: left center;"></div>
-
-          <button type="submit" class="btn-submit">
-            Sign Up as <span id="btn-role-text-reg">Student</span>
-            <span class="material-symbols-outlined">person_add</span>
-          </button>
-        </form>
-
-        <div class="auth-footer" id="auth-footer">
-          <span id="footer-text">Don't have an account?</span> 
-          <a href="javascript:void(0)" id="toggle-auth" onclick="toggleAuthMode()">Register here</a>
-        </div>
+        <h2>Welcome Back</h2>
+        <p>Please select your role to continue securely.</p>
       </div>
-      
-      <!-- Success Screen -->
-      <div id="success-screen" class="auth-form-wrapper" style="display:none; text-align:center; padding: 40px 30px;">
-        <h2 style="font-family: var(--font-heading); color: var(--clr-primary); margin-bottom: 16px;">🎉 Welcome to Athenaeum!</h2>
-        
-        <div id="success-avatar" style="width:60px; height:60px; border-radius:50%; background: linear-gradient(135deg, var(--clr-primary), var(--clr-secondary)); color:white; font-size:24px; font-weight:800; display:flex; align-items:center; justify-content:center; margin: 0 auto 16px;">
-          A
-        </div>
-        
-        <h3 id="success-name" style="font-size: 18px; color: var(--clr-on-surface); margin-bottom: 12px;">Welcome aboard!</h3>
-        
-        <p style="font-size:14px; color:var(--clr-on-surface-var); line-height:1.5; margin-bottom:20px;">
-          Your free trial has started!<br>Explore everything for 3 days completely free.
-        </p>
-        
-        <ul style="text-align:left; font-size:13px; font-weight:600; color:var(--clr-on-surface-var); margin:0 auto 24px; display:inline-block;">
-          <li style="margin-bottom:6px;">✅ Account Created</li>
-          <li style="margin-bottom:6px;">✅ Free Trial Active</li>
-          <li>✅ Athenaeum Assistant Unlocked</li>
-        </ul>
-        
-        <a href="dashboard-student.html" id="success-dashboard-btn" class="btn-submit" style="text-decoration:none;">Go to My Dashboard 🚀</a>
-        <p style="font-size:12px; color:#94a3b8; margin-top:12px;">Redirecting in <span id="countdown">3</span> seconds...</p>
+
+      <!-- Role Selector -->
+      <div class="role-selector">
+        <button type="button" class="role-btn active" id="role-student" onclick="setRole('Student')">
+          <span class="material-symbols-outlined">school</span>
+          Student
+        </button>
+        <button type="button" class="role-btn" id="role-parent" onclick="setRole('Parent')">
+          <span class="material-symbols-outlined">family_restroom</span>
+          Parent
+        </button>
+        <button type="button" class="role-btn" id="role-teacher" onclick="setRole('Teacher')">
+          <span class="material-symbols-outlined">person_play</span>
+          Teacher
+        </button>
       </div>
+
+      <!-- Google Sign-In -->
+      <button type="button" class="btn-google" onclick="signInWithGoogle()">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" loading="lazy"
+          decoding="async">
+        Continue with Google
+      </button>
+
+      <!-- Passkey Sign-In -->
+      <button type="button" class="btn-google" onclick="signInWithPasskey()" style="justify-content: center;">
+        <span class="material-symbols-outlined" style="margin-right: 0.5rem;">fingerprint</span>
+        Sign in with Passkey
+      </button>
+
+      <p class="auth-note"
+        style="margin-top: 1.25rem; font-size: 0.85rem; text-align: center; color: var(--clr-on-surface-var); line-height: 1.5;">
+        We use Google Sign-In only — no passwords to create or remember.<br>
+        New here? Signing in with Google creates your account automatically.
+      </p>
+
     </div>
+  </div>
 
   <script>
     let currentRole = 'Student';
-    let isLogin = true;
 
     document.addEventListener("DOMContentLoaded", () => {
       const urlParams = new URLSearchParams(window.location.search);
       const mode = urlParams.get('mode');
-      
+
+      // Sign-in and sign-up are the same Google flow now; only the copy differs.
       if (mode === 'register') {
-        isLogin = false;
+        document.querySelector('.auth-header h2').innerText = "Create Account";
+        document.querySelector('.auth-header p').innerText = "Select your role, then continue with Google.";
       }
-      
-      // Call update immediately based on mode
-      updateUI();
     });
-    
+
     function setRole(role) {
       currentRole = role;
-      
-      // Toggle invite code field
-      const inviteGroup = document.getElementById('teacher-invite-group');
-      if (inviteGroup) {
-        const inviteInput = document.getElementById('reg-invite-code');
-        if (role === 'Teacher') {
-          inviteGroup.style.display = 'flex';
-          inviteInput.setAttribute('required', 'true');
-        } else {
-          inviteGroup.style.display = 'none';
-          inviteInput.removeAttribute('required');
-        }
-      }
 
       // Update buttons
       document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
       document.getElementById('role-' + role.toLowerCase()).classList.add('active');
-      
-      // Update CTA
-      document.getElementById('btn-role-text').innerText = role;
-      document.getElementById('btn-role-text-reg').innerText = role;
-    }
-
-    function toggleAuthMode() {
-      isLogin = !isLogin;
-      updateUI();
-    }
-    
-    function updateUI() {
-      if (isLogin) {
-        document.getElementById('login-form').style.display = 'block';
-        document.getElementById('register-form').style.display = 'none';
-        document.getElementById('footer-text').innerText = "Don't have an account?";
-        document.getElementById('toggle-auth').innerText = "Register here";
-        document.querySelector('.auth-header h2').innerText = "Welcome Back";
-        document.querySelector('.auth-header p').innerText = "Please select your role to continue securely.";
-      } else {
-        document.getElementById('login-form').style.display = 'none';
-        document.getElementById('register-form').style.display = 'block';
-        document.getElementById('footer-text').innerText = "Already have an account?";
-        document.getElementById('toggle-auth').innerText = "Login here";
-        document.querySelector('.auth-header h2').innerText = "Create Account";
-        document.querySelector('.auth-header p').innerText = "Join Athenaeum to start learning.";
-      }
     }
 
     async function signInWithGoogle() {
@@ -423,192 +348,6 @@
       }
     }
 
-    let lastAuthSubmit = 0;
-    async function handleAuthSubmit(e, formId) {
-      e.preventDefault();
-      
-      const now = Date.now();
-      if (now - lastAuthSubmit < 30000) {
-        alert('Please wait 30 seconds before submitting again.');
-        return;
-      }
-      lastAuthSubmit = now;
-      
-      const form = document.getElementById(formId);
-      
-      let captchaToken = null;
-      const captchaTextarea = form.querySelector('[name="h-captcha-response"]');
-      if (captchaTextarea && captchaTextarea.value) {
-        captchaToken = captchaTextarea.value;
-      }
-      
-      if (!captchaToken) {
-        alert('Please complete the hCaptcha to continue.');
-        return;
-      }
-
-      const submitBtn = form.querySelector('button[type="submit"]');
-      submitBtn.classList.add('btn-loading');
-      
-      try {
-        if (formId === 'login-form') {
-          const email = document.getElementById('email').value;
-          const password = document.getElementById('password').value;
-          
-          const { data, error } = await window.supabaseClient.auth.signInWithPassword({ 
-            email, password, options: { captchaToken } 
-          });
-          
-          if (error) {
-            alert("Incorrect email or password. Please try again!");
-            throw error;
-          }
-          
-          // Login Success - Update streak and redirect
-          const userId = data.user.id;
-          const { data: profile } = await window.supabaseClient.from('profiles').select('*').eq('id', userId).single();
-          
-          if (profile && currentRole === 'Teacher' && profile.role !== 'Teacher') {
-            window.location.href = 'teacher-verify.html';
-            return;
-          }
-
-          if (profile) {
-            const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
-            const lastLoginStr = profile.last_login_date ? new Date(profile.last_login_date).toISOString().split('T')[0] : null;
-            
-            let newStreak = profile.streak_days || 0;
-            
-            if (lastLoginStr) {
-              const lastLoginDate = new Date(lastLoginStr);
-              const todayDate = new Date(todayStr);
-              const diffTime = Math.abs(todayDate - lastLoginDate);
-              const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-              
-              if (diffDays === 1) {
-                newStreak += 1;
-              } else if (diffDays > 1) {
-                newStreak = 1;
-              }
-              // If diffDays === 0, streak remains same
-            } else {
-              newStreak = 1;
-            }
-            
-            await window.supabaseClient.from('profiles').update({
-              last_login_date: new Date().toISOString(),
-              streak_days: newStreak
-            }).eq('id', userId);
-            
-            const userRole = (profile.role || currentRole || 'Student').toLowerCase();
-            let dashboardUrl = 'dashboard-student.html';
-            if (userRole === 'admin') dashboardUrl = 'admin.html';
-            else if (userRole === 'teacher') dashboardUrl = 'dashboard-teacher.html';
-            else if (userRole === 'parent') dashboardUrl = 'dashboard-parent.html';
-            else if (currentRole === 'Teacher' && userRole !== 'teacher') dashboardUrl = 'teacher-verify.html';
-            
-            try { await processPendingFreeTrial(userId); } catch(e){}
-            window.location.href = dashboardUrl;
-          }
-          
-        } else {
-          // Register form
-          const fullName = document.getElementById('reg-name').value;
-          const email = document.getElementById('reg-email').value;
-          const password = document.getElementById('reg-password').value;
-          const confirmPassword = document.getElementById('reg-confirm-password').value;
-          
-          if (password !== confirmPassword) {
-            alert("Passwords do not match!");
-            submitBtn.classList.remove('btn-loading');
-            return;
-          }
-
-          let roleToSave = currentRole;
-          if (currentRole === 'Teacher') {
-            roleToSave = 'student'; // Changed from pending_teacher
-          }
-          
-          const { data, error } = await window.supabaseClient.auth.signUp({
-            email, password, options: { data: { full_name: fullName, role: roleToSave }, captchaToken }
-          });
-          
-          if (error) {
-            alert(error.message);
-            throw error;
-          }
-          
-          const userId = data.user.id;
-          
-          // Insert Profile manually to set trial limits
-          const trialEnd = new Date(Date.now() + (3 * 24 * 60 * 60 * 1000)); // Exactly 72 hours
-          
-          await window.supabaseClient.from('profiles').upsert({
-            id: userId,
-            full_name: fullName,
-            email: email,
-            role: roleToSave,
-            plan_type: 'trial',
-            trial_start_date: new Date().toISOString(),
-            trial_end_date: trialEnd.toISOString(),
-            xp: 0,
-            streak_days: 0,
-            last_login_date: new Date().toISOString(),
-            created_at: new Date().toISOString()
-          });
-          
-          // Show Success Screen
-          document.querySelector('.auth-form-wrapper').style.display = 'none';
-          document.getElementById('success-screen').style.display = 'block';
-          
-          const initial = fullName.charAt(0).toUpperCase();
-          document.getElementById('success-avatar').innerText = initial;
-          document.getElementById('success-name').innerText = `Welcome aboard, ${fullName}!`;
-          
-          if (currentRole === 'Teacher') {
-            document.querySelector('#success-screen h2').innerText = "Verify Teacher Account";
-            document.getElementById('success-name').innerText = `Welcome, ${fullName}!`;
-            document.getElementById('success-dashboard-btn').innerText = "Enter Verification Code";
-            document.getElementById('success-dashboard-btn').style.display = 'inline-block';
-            document.getElementById('success-dashboard-btn').href = 'teacher-verify.html';
-            document.querySelector('#success-screen p').innerHTML = "Your account has been created. Please enter the security code provided by your admin to gain access as a Teacher.";
-          } else {
-            let dashboardUrl = 'dashboard-student.html';
-            if (currentRole === 'Admin') dashboardUrl = 'admin.html';
-            else if (currentRole === 'Teacher') dashboardUrl = 'dashboard-teacher.html';
-            else if (currentRole === 'Parent') dashboardUrl = 'dashboard-parent.html';
-            
-            document.getElementById('success-dashboard-btn').href = dashboardUrl;
-            
-            // Auto Redirect Countdown
-            let count = 3;
-            const counterEl = document.getElementById('countdown');
-            const interval = setInterval(() => {
-              count--;
-              if (counterEl) counterEl.innerText = count;
-              if(count <= 0) {
-                clearInterval(interval);
-                processPendingFreeTrial(userId).then(() => {
-                  window.location.href = dashboardUrl;
-                });
-              }
-            }, 1000);
-          }
-        }
-      } catch (err) {
-        console.error("Auth Error:", err);
-        if (typeof hcaptcha !== 'undefined') {
-          hcaptcha.reset();
-        }
-      } finally {
-        submitBtn.classList.remove('btn-loading');
-      }
-    }
-
-    document.getElementById('login-form').addEventListener('submit', (e) => handleAuthSubmit(e, 'login-form'));
-    document.getElementById('register-form').addEventListener('submit', (e) => handleAuthSubmit(e, 'register-form'));
-
     // Welcome Email Logic (runs on OAuth or successful login/signup)
     window.supabaseClient.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
@@ -621,9 +360,9 @@
             .single();
 
           if (profile && !profile.welcome_sent) {
-            const studentName = profile.full_name 
-              || user.user_metadata?.full_name 
-              || user.email.split('@')[0] 
+            const studentName = profile.full_name
+              || user.user_metadata?.full_name
+              || user.email.split('@')[0]
               || 'Student';
 
             emailjs.send(
@@ -634,19 +373,19 @@
                 student_email: user.email
               }
             )
-            .then(() => {
-              window.supabaseClient
-                .from('profiles')
-                .update({ welcome_sent: true })
-                .eq('id', user.id)
-                .then(() => console.log('Welcome email status updated'));
-            })
-            .catch(err => console.error('Welcome email failed:', err));
+              .then(() => {
+                window.supabaseClient
+                  .from('profiles')
+                  .update({ welcome_sent: true })
+                  .eq('id', user.id)
+                  .then(() => console.log('Welcome email status updated'));
+              })
+              .catch(err => console.error('Welcome email failed:', err));
           }
         } catch (err) {
           console.error('Error checking welcome email status:', err);
         }
-        
+
         // Trigger redirect when SIGNED_IN fires (This is what fixes Google OAuth)
         try {
           await handleAuthRedirect(session.user);
@@ -657,12 +396,13 @@
     });
   </script>
 
-<!-- Floating Glass Back Button -->
-<button onclick="window.history.back()" class="floating-back-btn" aria-label="Go Back">
-  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-    <path d="M19 12H5M12 19l-7-7 7-7" />
-  </svg>
-</button>
+  <!-- Floating Glass Back Button -->
+  <button onclick="window.history.back()" class="floating-back-btn" aria-label="Go Back">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M19 12H5M12 19l-7-7 7-7" />
+    </svg>
+  </button>
   <script src="athenaeum-assistant.js?v=2" defer></script>
 </body>
+
 </html>
