@@ -99,7 +99,7 @@ class AthenaeumParentService {
     progress.filter(p => p.completed).forEach(p => {
       timeline.push({
         type: 'lesson',
-        title: `Completed lesson: ${p.lessons?.title || 'Unknown'}`,
+        title: `Completed lesson: ${esc(p.lessons?.title || 'Unknown')}`,
         icon: 'check_circle',
         color: '#3fb950', // green
         date: new Date(p.completed_at)
@@ -110,7 +110,7 @@ class AthenaeumParentService {
     exams.forEach(e => {
       timeline.push({
         type: 'exam',
-        title: `Scored ${e.percentage}% in ${e.exams?.title || 'Exam'}`,
+        title: `Scored ${e.percentage}% in ${esc(e.exams?.title || 'Exam')}`,
         icon: 'assignment',
         color: e.percentage >= 50 ? '#00D2FF' : '#f85149',
         date: new Date(e.completed_at)

@@ -24,19 +24,68 @@ window.supabaseClient = window.supabase.createClient(supabaseUrl, supabaseAnonKe
 // Teachers paste these by hand, so they are untrusted input that ends up inside an
 // href. Only http(s) is allowed through — a "javascript:" URL in a class link would
 // otherwise run as soon as a student clicked Join.
-window.safeMeetingLink = function (url) {
+// Any user-supplied URL headed for an href/src. Only http(s) survives, so a
+// "javascript:" URL saved as a meeting link, material link or thumbnail cannot
+// run when someone clicks it. Returns null when the value is unusable, so call
+// sites can render a disabled state instead of a live link.
+window.safeUrl = function (url) {
   if (typeof url !== 'string') return null;
 
   const trimmed = url.trim();
   if (!trimmed) return null;
 
+  // Only genuinely relative paths get resolved against the site. Without this
+  // guard any stray text ("to be announced") would resolve to a same-origin URL
+  // and render as a live link instead of falling back to the "no link" state.
+  const isRelative = trimmed.startsWith('/') || trimmed.startsWith('./');
+
   try {
-    const parsed = new URL(trimmed);
+    const parsed = isRelative
+      ? new URL(trimmed, window.location.origin)
+      : new URL(trimmed);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
     return parsed.href;
   } catch (e) {
     return null; // not a URL at all
   }
+};
+// Original name, kept so existing call sites keep working.
+window.safeMeetingLink = window.safeUrl;
+
+// ── HTML escaping ────────────────────────────────────────────
+// Use this on every database value interpolated into an innerHTML template.
+// Titles, names, descriptions and post bodies are typed by teachers, admins and
+// students, so without escaping a stored "<img src=x onerror=...>" runs in the
+// browser of everyone who loads the page.
+//
+// Separate from sanitizeInput below because that one also trims and escapes "/",
+// which corrupts URLs and is wrong for rendering. This does the five characters
+// that matter for HTML text and quoted attributes, and nothing else.
+window.escapeHtml = function (value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;');
+};
+// Short alias — these templates interpolate a lot of fields.
+window.esc = window.escapeHtml;
+
+// For a value going inside a single-quoted JS string inside an inline handler,
+// e.g.  onclick="editCourse('${jsAttr(c.title)}')".
+//
+// escapeHtml alone is NOT safe there: the HTML parser decodes &#x27; back into a
+// real quote before the JS is parsed, so the value would still close the string.
+// The value has to be escaped for JavaScript first and for HTML second, in that
+// order. JSON.stringify handles backslashes, newlines and control characters;
+// the single quote is then backslash-escaped because that is our delimiter.
+window.jsAttr = function (value) {
+  const jsLiteral = JSON.stringify(String(value === null || value === undefined ? '' : value))
+    .slice(1, -1)          // drop the quotes JSON.stringify added
+    .replace(/'/g, "\\'"); // we sit inside single quotes
+  return window.escapeHtml(jsLiteral);
 };
 
 // Global XSS Sanitization Utility

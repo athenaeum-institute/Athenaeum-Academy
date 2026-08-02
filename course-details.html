@@ -423,7 +423,7 @@
         document.getElementById('bc-title').textContent = course.title;
 
         const badgeEl = document.getElementById('cd-category');
-        badgeEl.innerHTML = `<span class="material-symbols-outlined">category</span> ${getCategoryLabel(course.category)}`;
+        badgeEl.innerHTML = `<span class="material-symbols-outlined">category</span> ${esc(getCategoryLabel(course.category))}`;
         badgeEl.style = getCategoryBadgeStyle(course.category);
 
         document.getElementById('cd-title').textContent = course.title;
@@ -464,7 +464,7 @@
         let featuresHtml = '';
         if (course.what_you_will_learn && course.what_you_will_learn.length > 0) {
           course.what_you_will_learn.forEach(feature => {
-            featuresHtml += `<li><span class="material-symbols-outlined">check_circle</span><span>${feature}</span></li>`;
+            featuresHtml += `<li><span class="material-symbols-outlined">check_circle</span><span>${esc(feature)}</span></li>`;
           });
         } else {
           featuresHtml = `

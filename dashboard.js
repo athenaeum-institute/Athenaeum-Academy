@@ -155,8 +155,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="card" style="background:linear-gradient(135deg, var(--clr-primary-dark), #0f172a); border-left:4px solid var(--clr-accent); margin-bottom:1.5rem; display:flex; gap:1rem; align-items:center;">
               <div style="font-size:2rem; background:rgba(255,255,255,0.1); width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center;">📢</div>
               <div>
-                <h3 style="margin:0 0 0.25rem 0; color:white; font-size:1.1rem;">${a.title}</h3>
-                <p style="margin:0; color:var(--muted); font-size:0.9rem;">${a.message}</p>
+                <h3 style="margin:0 0 0.25rem 0; color:white; font-size:1.1rem;">${esc(a.title)}</h3>
+                <p style="margin:0; color:var(--muted); font-size:0.9rem;">${esc(a.message)}</p>
               </div>
             </div>
           `).join('');

@@ -1339,7 +1339,7 @@
 
     function showToast(msg, type = 'success') {
       const t = document.getElementById('toast');
-      t.innerHTML = type === 'success' ? `<span style="color:var(--green)">✓</span> ${msg}` : `<span style="color:var(--red)">✕</span> ${msg}`;
+      t.innerHTML = type === 'success' ? `<span style="color:var(--green)">✓</span> ${esc(msg)}` : `<span style="color:var(--red)">✕</span> ${esc(msg)}`;
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 3000);
     }
@@ -1384,27 +1384,27 @@
         }
         tb.innerHTML = courses.map(c => `
           <tr>
-            <td><img src="${c.thumbnail_url || 'https://via.placeholder.com/80x50'}" style="width:80px;height:50px;object-fit:cover;border-radius:6px;" loading="lazy" decoding="async"></td>
-            <td><strong>${c.title}</strong><br><span style="font-size:12px;color:var(--muted);">${c.subject}</span></td>
+            <td><img src="${esc(safeUrl(c.thumbnail_url) || 'https://via.placeholder.com/80x50')}" style="width:80px;height:50px;object-fit:cover;border-radius:6px;" loading="lazy" decoding="async"></td>
+            <td><strong>${esc(c.title)}</strong><br><span style="font-size:12px;color:var(--muted);">${esc(c.subject)}</span></td>
             <td>${c.enrollments[0]?.count || 0}</td>
             <td><span class="badge ${c.is_published ? 'badge-green' : 'badge-gray'}">${c.is_published ? 'Published' : 'Draft'}</span></td>
             <td>
-              <button class="btn btn-primary btn-sm" onclick="manageContent('${c.id}', '${c.title.replace(/'/g, "\\'")}')">Content</button>
+              <button class="btn btn-primary btn-sm" onclick="manageContent('${c.id}', '${jsAttr(c.title)}')">Content</button>
             </td>
           </tr>
         `).join('');
 
         // Populate selects
-        const options = '<option value="" disabled selected>Select Course...</option>' + courses.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+        const options = '<option value="" disabled selected>Select Course...</option>' + courses.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('');
         document.getElementById('ann-course').innerHTML = options;
         document.getElementById('e-course').innerHTML = options;
         // Materials modal course selector
-        const matOptions = '<option value="" disabled selected>Select Course...</option>' + courses.map(c => `<option value="${c.id}" data-title="${c.title.replace(/"/g,'&quot;')}">${c.title}</option>`).join('');
+        const matOptions = '<option value="" disabled selected>Select Course...</option>' + courses.map(c => `<option value="${c.id}" data-title="${esc(c.title)}">${esc(c.title)}</option>`).join('');
         const matCourseEl = document.getElementById('mat-course-id');
         if (matCourseEl) matCourseEl.innerHTML = matOptions;
         // Filter dropdown in materials panel
         const matFilter = document.getElementById('mat-filter-course');
-        if (matFilter) matFilter.innerHTML = '<option value="">All Courses</option>' + courses.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+        if (matFilter) matFilter.innerHTML = '<option value="">All Courses</option>' + courses.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('');
       } catch (e) {
         showToast(e.message, 'error');
       }
@@ -1478,12 +1478,12 @@
                     <div class="lesson-info">
                         <span class="material-symbols-outlined" style="color:var(--muted)">play_circle</span>
                         <div>
-                            <div class="lesson-title">${l.title}</div>
+                            <div class="lesson-title">${esc(l.title)}</div>
                             <div class="lesson-meta">${l.duration_minutes} mins · Order: ${l.order_index} ${l.is_free_preview ? '· <span style="color:var(--green)">Free</span>' : ''}</div>
                         </div>
                     </div>
                     <div>
-                        <button class="btn btn-ghost btn-sm" onclick="editLesson('${l.id}','${l.module_id}','${l.title.replace(/'/g, "\\'")}','${l.video_url}','${l.duration_minutes}','${l.order_index}',${l.is_free_preview})">Edit</button>
+                        <button class="btn btn-ghost btn-sm" onclick="editLesson('${l.id}','${l.module_id}','${jsAttr(l.title)}','${jsAttr(l.video_url)}','${l.duration_minutes}','${l.order_index}',${l.is_free_preview})">Edit</button>
                         <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="delLesson('${l.id}')">Del</button>
                     </div>
                 </div>
@@ -1492,10 +1492,10 @@
           html += `
             <div class="module-item">
                 <div class="module-header">
-                    <div class="module-title">Module ${m.order_index}: ${m.title}</div>
+                    <div class="module-title">Module ${m.order_index}: ${esc(m.title)}</div>
                     <div style="display:flex;gap:.5rem;">
                         <button class="btn btn-ghost btn-sm" onclick="openLessonModal('${m.id}')">+ Lesson</button>
-                        <button class="btn btn-ghost btn-sm" onclick="editModule('${m.id}','${m.title.replace(/'/g, "\\'")}','${m.order_index}')">Edit</button>
+                        <button class="btn btn-ghost btn-sm" onclick="editModule('${m.id}','${jsAttr(m.title)}','${m.order_index}')">Edit</button>
                         <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="delModule('${m.id}')">Del</button>
                     </div>
                 </div>
@@ -1584,8 +1584,8 @@
         if (!data.length) return tb.innerHTML = '<tr><td colspan="4">No students enrolled yet.</td></tr>';
         tb.innerHTML = data.map(s => `
                 <tr>
-                    <td><strong>${s.student?.full_name || 'Unknown'}</strong></td>
-                    <td>${s.course_title}</td>
+                    <td><strong>${esc(s.student?.full_name || 'Unknown')}</strong></td>
+                    <td>${esc(s.course_title)}</td>
                     <td><span class="badge ${s.student?.plan_type === 'paid' ? 'badge-gold' : 'badge-blue'}">${s.student?.plan_type || 'trial'}</span></td>
                     <td>${new Date(s.enrolled_at).toLocaleDateString()}</td>
                 </tr>
@@ -1601,8 +1601,8 @@
         if (!data.length) return tb.innerHTML = '<tr><td colspan="3">No announcements.</td></tr>';
         tb.innerHTML = data.map(a => `
                 <tr>
-                    <td><span class="badge badge-gray">${a.courses?.title || a.target.toUpperCase()}</span></td>
-                    <td><strong>${a.title}</strong><br><span style="font-size:12px;color:var(--muted)">${a.message}</span></td>
+                    <td><span class="badge badge-gray">${esc(a.courses?.title || a.target.toUpperCase())}</span></td>
+                    <td><strong>${esc(a.title)}</strong><br><span style="font-size:12px;color:var(--muted)">${esc(a.message)}</span></td>
                     <td>${new Date(a.created_at).toLocaleDateString()}</td>
                 </tr>
             `).join('');
@@ -1649,12 +1649,12 @@
         if (!data.length) return tb.innerHTML = '<tr><td colspan="5">No exams created.</td></tr>';
         tb.innerHTML = data.map(e => `
                 <tr>
-                    <td><strong>${e.title}</strong></td>
-                    <td>${e.courses?.title || 'Unknown'}</td>
+                    <td><strong>${esc(e.title)}</strong></td>
+                    <td>${esc(e.courses?.title || 'Unknown')}</td>
                     <td>${e.duration_minutes} mins</td>
                     <td><span class="badge ${e.is_published ? 'badge-green' : 'badge-gray'}">${e.is_published ? 'Published' : 'Draft'}</span></td>
                     <td style="display:flex; gap:0.5rem; justify-content:center;">
-                        <button class="btn btn-ghost btn-sm" onclick="manageExamContent('${e.id}','${e.title.replace(/'/g, "\\'")}')">Questions</button>
+                        <button class="btn btn-ghost btn-sm" onclick="manageExamContent('${e.id}','${jsAttr(e.title)}')">Questions</button>
                         <button class="btn btn-ghost btn-sm" onclick="togglePublishExam('${e.id}', ${e.is_published})">
                             ${e.is_published ? 'Unpublish' : 'Publish'}
                         </button>
@@ -1776,8 +1776,8 @@
         tb.innerHTML = data.map(q => `
                 <tr>
                     <td>${q.order_index}</td>
-                    <td>${q.question_text}</td>
-                    <td><strong>${q.correct_option}</strong></td>
+                    <td>${esc(q.question_text)}</td>
+                    <td><strong>${esc(q.correct_option)}</strong></td>
                     <td>${q.marks}</td>
                     <td>
                         <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="delQuestion('${q.id}')">Del</button>
@@ -1859,10 +1859,10 @@
           return `
             <div class="stat-card" style="display:flex; flex-direction:column; gap:0.75rem; text-align:left;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                <strong style="font-size:1.1rem; color:var(--text);">${c.title}</strong>
+                <strong style="font-size:1.1rem; color:var(--text);">${esc(c.title)}</strong>
                 <span class="badge ${badge}">${status.toUpperCase()}</span>
               </div>
-              <div style="display:inline-block; font-size:0.8rem; background:rgba(0,210,255,0.1); color:var(--accent); padding:2px 8px; border-radius:12px; font-weight:600; width:fit-content;">${c.subject}</div>
+              <div style="display:inline-block; font-size:0.8rem; background:rgba(0,210,255,0.1); color:var(--accent); padding:2px 8px; border-radius:12px; font-weight:600; width:fit-content;">${esc(c.subject)}</div>
               
               <div style="display:flex; flex-direction:column; gap:0.25rem; font-size:0.9rem; color:var(--muted); margin-top:0.5rem;">
                 <div style="display:flex; align-items:center; gap:0.4rem;">
@@ -1875,7 +1875,7 @@
                 </div>
                 <div style="display:flex; align-items:center; gap:0.4rem;">
                   <span class="material-symbols-outlined" style="font-size:1rem;">menu_book</span>
-                  ${c.course_title}
+                  ${esc(c.course_title)}
                 </div>
               </div>
               
@@ -1904,7 +1904,7 @@
 
       // Populate course dropdown
       const courseSelect = document.getElementById('lc-course');
-      courseSelect.innerHTML = '<option value="" disabled selected>Select Course...</option>' + myCoursesData.map(c => `<option value="${c.id}" data-subject="${c.subject}">${c.title}</option>`).join('');
+      courseSelect.innerHTML = '<option value="" disabled selected>Select Course...</option>' + myCoursesData.map(c => `<option value="${c.id}" data-subject="${esc(c.subject)}">${esc(c.title)}</option>`).join('');
 
       document.getElementById('lc-id').value = '';
       document.getElementById('lc-title').value = '';
@@ -2193,7 +2193,7 @@
         allMaterialsData = data || [];
         renderFilteredMaterials();
       } catch (err) {
-        container.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--red);">Error: ${err.message}</div>`;
+        container.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--red);">Error: ${esc(err.message)}</div>`;
       }
     }
 
@@ -2221,11 +2221,14 @@
           ${filtered.map(m => {
             const timeAgo = getTimeAgo(m.created_at);
             const courseTitle = m.courses?.title || 'Unknown Course';
+            // Teacher-supplied URLs headed for an href.
+            const fileUrl = esc(safeUrl(m.file_url) || '');
+            const linkUrl = esc(safeUrl(m.link_url) || '');
             let actionBtn = '';
             if (m.material_type === 'pdf' || m.material_type === 'image') {
-              actionBtn = m.file_url ? `<a href="${m.file_url}" target="_blank" class="btn btn-ghost btn-sm" style="color:var(--accent);"><span class="material-symbols-outlined" style="font-size:1rem;">download</span> View File</a>` : '';
+              actionBtn = fileUrl ? `<a href="${fileUrl}" target="_blank" class="btn btn-ghost btn-sm" style="color:var(--accent);"><span class="material-symbols-outlined" style="font-size:1rem;">download</span> View File</a>` : '';
             } else if (m.material_type === 'link') {
-              actionBtn = m.link_url ? `<a href="${m.link_url}" target="_blank" class="btn btn-ghost btn-sm" style="color:var(--accent);"><span class="material-symbols-outlined" style="font-size:1rem;">open_in_new</span> Open Link</a>` : '';
+              actionBtn = linkUrl ? `<a href="${linkUrl}" target="_blank" class="btn btn-ghost btn-sm" style="color:var(--accent);"><span class="material-symbols-outlined" style="font-size:1rem;">open_in_new</span> Open Link</a>` : '';
             }
             return `
             <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;position:relative;transition:.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
@@ -2233,11 +2236,11 @@
               <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;">
                 <div style="width:42px;height:42px;border-radius:10px;background:rgba(0,0,0,.2);display:grid;place-items:center;font-size:1.4rem;flex-shrink:0;">${typeIcons[m.material_type] || '📁'}</div>
                 <div style="flex:1;min-width:0;">
-                  <div style="font-weight:800;font-size:.95rem;margin-bottom:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.title}</div>
-                  <div style="font-size:.75rem;color:var(--muted);">${courseTitle}</div>
+                  <div style="font-weight:800;font-size:.95rem;margin-bottom:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.title)}</div>
+                  <div style="font-size:.75rem;color:var(--muted);">${esc(courseTitle)}</div>
                 </div>
               </div>
-              ${m.description ? `<p style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;line-height:1.4;">${m.description}</p>` : ''}
+              ${m.description ? `<p style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;line-height:1.4;">${esc(m.description)}</p>` : ''}
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:.75rem;border-top:1px solid var(--border);">
                 <span style="font-size:.75rem;color:var(--muted);">Shared ${timeAgo}</span>
                 <div style="display:flex;gap:.5rem;">

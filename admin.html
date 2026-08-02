@@ -2406,11 +2406,11 @@
           <tr>
             <td>${new Date(e.enrolled_at).toLocaleDateString()}</td>
             <td>
-              <strong>${profile.full_name || 'Student'}</strong><br>
-              <span style="font-size:0.75rem; color:var(--muted)">${profile.email || ''}</span>
+              <strong>${esc(profile.full_name || 'Student')}</strong><br>
+              <span style="font-size:0.75rem; color:var(--muted)">${esc(profile.email || '')}</span>
             </td>
-            <td>${e.courses?.title || 'Course'}</td>
-            <td><strong style="color:var(--accent)">${e.transaction_id || 'N/A'}</strong></td>
+            <td>${esc(e.courses?.title || 'Course')}</td>
+            <td><strong style="color:var(--accent)">${esc(e.transaction_id || 'N/A')}</strong></td>
             <td>
               <button class="btn btn-success btn-sm" onclick="approvePayment('${e.student_id}', '${e.course_id}')">Approve</button>
               <button class="btn btn-danger btn-sm" onclick="rejectPayment('${e.student_id}', '${e.course_id}')" style="margin-left:5px">Reject</button>
@@ -2420,7 +2420,7 @@
       } catch (err) {
         console.error('Error loading approvals:', err);
         const tbody = document.getElementById('approvals-tbody');
-        if(tbody) tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--red)">Failed to load approvals: ${err.message || JSON.stringify(err)}</td></tr>`;
+        if(tbody) tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--red)">Failed to load approvals: ${esc(err.message || JSON.stringify(err))}</td></tr>`;
       }
     }
 
@@ -2514,12 +2514,12 @@
           tbody.innerHTML = recent.map(p => `
         <tr>
           <td>
-            <strong>${p.full_name || 'Unnamed'}</strong><br/>
-            <span style="font-size:0.75rem; color:var(--muted);">${p.email || ''}</span>
+            <strong>${esc(p.full_name || 'Unnamed')}</strong><br/>
+            <span style="font-size:0.75rem; color:var(--muted);">${esc(p.email || '')}</span>
           </td>
           <td><span class="badge ${p.plan_type === 'paid' ? 'badge-green' : 'badge-gold'}">${(p.plan_type || 'trial').toUpperCase()}</span></td>
           <td style="color:var(--muted);font-size:.8rem">${new Date(p.created_at).toLocaleDateString()}</td>
-          <td><button class="btn btn-ghost btn-sm" onclick="openUpgradeModal('${p.id}','${(p.full_name || 'Student').replace(/'/g, "\\'")}','${p.plan_type}')">Manage</button></td>
+          <td><button class="btn btn-ghost btn-sm" onclick="openUpgradeModal('${p.id}','${jsAttr(p.full_name || 'Student')}','${p.plan_type}')">Manage</button></td>
         </tr>
       `).join('');
         } else {
@@ -2543,7 +2543,7 @@
       const select = document.getElementById('code-course-select');
       if (select) {
         select.innerHTML = '<option value="">Select Course...</option>' + 
-          adminCoursesList.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+          adminCoursesList.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('');
       }
     }
 
@@ -2568,12 +2568,12 @@
 
       grid.innerHTML = filtered.map(c => `
     <div class="course-card">
-      ${c.thumbnail ? `<img class="course-thumb" src="${c.thumbnail}" onerror="this.style.display='none'" alt="" loading="lazy" decoding="async">` : `<div class="course-thumb-placeholder">📚</div>`}
+      ${c.thumbnail ? `<img class="course-thumb" src="${esc(safeUrl(c.thumbnail) || '')}" onerror="this.style.display='none'" alt="" loading="lazy" decoding="async">` : `<div class="course-thumb-placeholder">📚</div>`}
       <div class="course-body">
-        <div class="course-cat">${c.category} · ${c.level}</div>
-        <div class="course-title">${c.title}</div>
+        <div class="course-cat">${esc(c.category)} · ${esc(c.level)}</div>
+        <div class="course-title">${esc(c.title)}</div>
         <div class="course-meta">
-          <span>👤 ${c.instructorName}</span>
+          <span>👤 ${esc(c.instructorName)}</span>
           <span>⭐ ${c.rating || 4.5}</span>
           <span>${c.is_published ? '<span style="color:var(--green)">Published</span>' : '<span style="color:var(--muted)">Draft</span>'}</span>
         </div>
@@ -2689,7 +2689,7 @@
         document.getElementById('stat-students').textContent = studentsData.filter(s => s.status !== 'deleted').length;
         renderStudentsTable(studentsData);
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><span class="material-symbols-outlined">error</span>${e.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><span class="material-symbols-outlined">error</span>${esc(e.message)}</td></tr>`;
       }
     }
 
@@ -2709,7 +2709,7 @@
           enrollmentsHtml = s.enrollments.map(e => {
             const badgeClass = e.payment_status === 'paid' ? 'badge-green' : 'badge-gold';
             return `<div style="margin-bottom:4px;font-size:0.8rem;">
-                      ${e.title} <span class="badge ${badgeClass}" style="font-size:0.65rem;padding:2px 4px">${e.payment_status.toUpperCase()}</span>
+                      ${esc(e.title)} <span class="badge ${badgeClass}" style="font-size:0.65rem;padding:2px 4px">${e.payment_status.toUpperCase()}</span>
                     </div>`;
           }).join('');
         }
@@ -2718,10 +2718,10 @@
     <tr style="${isDeleted ? 'opacity:0.5' : ''}">
       <td style="color:var(--muted)">${i + 1}</td>
       <td>
-        <strong>${s.full_name || 'Unnamed'}</strong>
+        <strong>${esc(s.full_name || 'Unnamed')}</strong>
         ${isBlocked ? '<span class="badge badge-red" style="margin-left:5px">Blocked</span>' : ''}
         ${isDeleted ? '<span class="badge badge-gray" style="margin-left:5px">Deleted</span>' : ''}
-        <br><small style="color:var(--muted)">${s.email || ''}</small>
+        <br><small style="color:var(--muted)">${esc(s.email || '')}</small>
       </td>
       <td style="color:var(--muted);font-size:.82rem">${s.id.slice(0, 8)}...</td>
       <td><span class="badge ${s.plan_type === 'paid' ? 'badge-green' : s.plan_type === 'free' ? 'badge-gray' : 'badge-gold'}">${(s.plan_type || 'trial').toUpperCase()}</span></td>
@@ -2730,7 +2730,7 @@
       <td style="color:var(--muted);font-size:.8rem">${new Date(s.created_at).toLocaleDateString()}</td>
       <td>
         <div style="display:flex;gap:0.5rem">
-          <button class="btn btn-ghost btn-sm" onclick="openUpgradeModal('${s.id}','${(s.full_name || 'Student').replace(/'/g, "\\'")}','${s.plan_type}', '${encodeURIComponent(JSON.stringify(s.enrollments || []))}')" title="Manage Student" ${isDeleted ? 'disabled' : ''}>✏️</button>
+          <button class="btn btn-ghost btn-sm" onclick="openUpgradeModal('${s.id}','${jsAttr(s.full_name || 'Student')}','${s.plan_type}', '${encodeURIComponent(JSON.stringify(s.enrollments || []))}')" title="Manage Student" ${isDeleted ? 'disabled' : ''}>✏️</button>
           <button class="btn btn-ghost btn-sm" onclick="toggleStudentStatus('${s.id}', ${!isBlocked})" title="${isBlocked ? 'Unblock' : 'Block'}" ${isDeleted ? 'disabled' : ''}>${isBlocked ? '🔓' : '🚫'}</button>
           <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')" title="Delete" ${isDeleted ? 'disabled' : ''}>🗑️</button>
         </div>
@@ -2761,7 +2761,7 @@
       } else {
         courseListEl.innerHTML = enrollments.map(e => `
           <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-dark); padding:0.5rem; border-radius:6px;">
-            <div style="font-size:0.85rem; font-weight:500;">${e.title}</div>
+            <div style="font-size:0.85rem; font-weight:500;">${esc(e.title)}</div>
             <div style="display:flex; gap:0.5rem;">
               <select class="form-select" id="course-status-${e.course_id}" style="padding:0.25rem; font-size:0.8rem; height:auto; width:80px;">
                 <option value="free" ${e.payment_status === 'free' ? 'selected' : ''}>Free</option>
@@ -2865,10 +2865,10 @@
       <tr>
         <td style="color:var(--muted)">${i + 1}</td>
         <td>
-          <strong>${t.full_name || 'Unnamed'}</strong>
+          <strong>${esc(t.full_name || 'Unnamed')}</strong>
           ${t.role === 'pending_teacher' ? '<span style="background:var(--warning); color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:8px; vertical-align:middle;">Pending</span>' : ''}
         </td>
-        <td>${t.email || ''}</td>
+        <td>${esc(t.email || '')}</td>
         <td style="color:var(--muted);font-size:.8rem">${new Date(t.created_at).toLocaleDateString()}</td>
         <td style="display: flex; gap: 8px;">
           ${t.role === 'pending_teacher' 
@@ -2879,7 +2879,7 @@
       </tr>
     `).join('');
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty-state"><span class="material-symbols-outlined">error</span>${e.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state"><span class="material-symbols-outlined">error</span>${esc(e.message)}</td></tr>`;
       }
     }
 
@@ -2890,7 +2890,7 @@
         const students = await window.AthenaeumAdmin.fetchStudents('all', '');
         const select = document.getElementById('t-user-select');
         select.innerHTML = '<option value="">-- Select a User --</option>' +
-          students.map(s => `<option value="${s.id}">${s.full_name || s.email}</option>`).join('');
+          students.map(s => `<option value="${s.id}">${esc(s.full_name || s.email)}</option>`).join('');
       } catch (e) {
         console.error(e);
       }
@@ -2989,9 +2989,9 @@
 
           return `
             <tr>
-              <td><strong>${c.title}</strong></td>
-              <td>${courseTitle}</td>
-              <td>${c.teacher_name}</td>
+              <td><strong>${esc(c.title)}</strong></td>
+              <td>${esc(courseTitle)}</td>
+              <td>${esc(c.teacher_name)}</td>
               <td>${timeStr}</td>
               <td><span class="badge ${badge}">${status.toUpperCase()}</span></td>
               <td>
@@ -3010,7 +3010,7 @@
         document.getElementById('stat-live-week').textContent = liveWeek;
         document.getElementById('stat-live-now').textContent = liveNow;
       } else {
-        document.getElementById('t-live-body').innerHTML = `<tr><td colspan="6" class="empty-state" style="color:red">Error: ${res.message}</td></tr>`;
+        document.getElementById('t-live-body').innerHTML = `<tr><td colspan="6" class="empty-state" style="color:red">Error: ${esc(res.message)}</td></tr>`;
       }
     }
 
@@ -3053,8 +3053,8 @@
           if (cRes && Array.isArray(cRes)) liveCoursesData = cRes;
         }
 
-        document.getElementById('lc-teacher').innerHTML = (liveTeachersData || []).map(t => `<option data-id="${t.id}" value="${t.full_name}"></option>`).join('');
-        document.getElementById('lc-course').innerHTML = '<option value="" disabled selected>Select Course...</option>' + (liveCoursesData || []).map(c => `<option value="${c.id}" data-subject="${c.subject || ''}">${c.title}</option>`).join('');
+        document.getElementById('lc-teacher').innerHTML = (liveTeachersData || []).map(t => `<option data-id="${t.id}" value="${esc(t.full_name)}"></option>`).join('');
+        document.getElementById('lc-course').innerHTML = '<option value="" disabled selected>Select Course...</option>' + (liveCoursesData || []).map(c => `<option value="${c.id}" data-subject="${esc(c.subject || '')}">${esc(c.title)}</option>`).join('');
 
         // Edit used to open a completely blank form, so saving always failed the
         // required-field check. Populate it from the row being edited.
@@ -3190,8 +3190,8 @@
           <span class="badge ${a.is_active ? 'badge-green' : 'badge-gray'}">${a.is_active ? 'Active' : 'Inactive'}</span>
         </td>
         <td>
-          <strong>${a.title}</strong>
-          <p style="font-size:0.8rem; color:var(--muted); margin:4px 0 0;">${a.message}</p>
+          <strong>${esc(a.title)}</strong>
+          <p style="font-size:0.8rem; color:var(--muted); margin:4px 0 0;">${esc(a.message)}</p>
         </td>
         <td><span class="badge badge-gold">${(a.target || 'all').toUpperCase()}</span></td>
         <td style="color:var(--muted);font-size:.8rem">${new Date(a.created_at).toLocaleDateString()}</td>
@@ -3203,7 +3203,7 @@
       </tr>
     `).join('');
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty-state"><span class="material-symbols-outlined">error</span>${e.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state"><span class="material-symbols-outlined">error</span>${esc(e.message)}</td></tr>`;
       }
     }
 
@@ -3354,7 +3354,10 @@
       const container = document.getElementById('toast');
       const item = document.createElement('div');
       item.className = `toast-item ${type}`;
-      item.innerHTML = (type === 'success' ? '✅' : '❌') + ' ' + msg;
+      // textContent, not innerHTML: callers pass names and course titles straight
+      // from the database — including free-trial requests, which any visitor can
+      // submit — and markup in one of those would have executed here.
+      item.textContent = (type === 'success' ? '✅' : '❌') + ' ' + msg;
       container.appendChild(item);
       setTimeout(() => item.remove(), 4000);
     }
@@ -3390,11 +3393,11 @@
 
         return `
           <tr>
-            <td>${t.full_name}</td>
-            <td>${t.email}</td>
-            <td>${t.phone}</td>
-            <td>${t.course_name}</td>
-            <td>${t.preferred_time}</td>
+            <td>${esc(t.full_name)}</td>
+            <td>${esc(t.email)}</td>
+            <td>${esc(t.phone)}</td>
+            <td>${esc(t.course_name)}</td>
+            <td>${esc(t.preferred_time)}</td>
             <td>${new Date(t.created_at).toLocaleDateString()}</td>
             <td>${statusBadge}</td>
             <td>
@@ -3441,8 +3444,8 @@
           
         return `
           <tr>
-            <td><strong>${c.code}</strong></td>
-            <td>${c.courses ? c.courses.title : 'Unknown Course'}</td>
+            <td><strong>${esc(c.code)}</strong></td>
+            <td>${esc(c.courses ? c.courses.title : 'Unknown Course')}</td>
             <td>${statusBadge}</td>
             <td style="color:var(--muted);font-size:0.8rem">${new Date(c.created_at).toLocaleString()}</td>
           </tr>
@@ -3503,14 +3506,16 @@
           const date = new Date(m.created_at).toLocaleDateString();
           const courseName = m.courses?.title || '—';
           let actionLink = '';
-          if (m.file_url) actionLink = `<a href="${m.file_url}" target="_blank" class="btn btn-ghost btn-sm" style="color:var(--accent);">View</a>`;
-          if (m.link_url) actionLink = `<a href="${m.link_url}" target="_blank" class="btn btn-ghost btn-sm" style="color:var(--accent);">Open</a>`;
+          const fileUrl = esc(safeUrl(m.file_url) || '');
+          const linkUrl = esc(safeUrl(m.link_url) || '');
+          if (fileUrl) actionLink = `<a href="${fileUrl}" target="_blank" class="btn btn-ghost btn-sm" style="color:var(--accent);">View</a>`;
+          if (linkUrl) actionLink = `<a href="${linkUrl}" target="_blank" class="btn btn-ghost btn-sm" style="color:var(--accent);">Open</a>`;
           return `
           <tr>
-            <td><span style="font-size:.8rem;color:var(--muted);">${courseName}</span></td>
-            <td>${m.teacher_name}</td>
-            <td><strong>${m.title}</strong>${m.description ? `<br><span style="font-size:.75rem;color:var(--muted);">${m.description.slice(0,60)}${m.description.length>60?'...':''}</span>` : ''}</td>
-            <td><span class="badge badge-blue" style="font-size:.72rem;">${typeIcon} ${m.material_type}</span></td>
+            <td><span style="font-size:.8rem;color:var(--muted);">${esc(courseName)}</span></td>
+            <td>${esc(m.teacher_name)}</td>
+            <td><strong>${esc(m.title)}</strong>${m.description ? `<br><span style="font-size:.75rem;color:var(--muted);">${esc(m.description.slice(0,60))}${m.description.length>60?'...':''}</span>` : ''}</td>
+            <td><span class="badge badge-blue" style="font-size:.72rem;">${typeIcon} ${esc(m.material_type)}</span></td>
             <td>
               <button onclick="adminTogglePin('${m.id}', ${m.is_pinned})" class="btn btn-ghost btn-sm" style="color:${m.is_pinned ? 'var(--gold)' : 'var(--muted)'};" title="${m.is_pinned ? 'Unpin' : 'Pin'}">
                 📌
@@ -3526,7 +3531,7 @@
           </tr>`;
         }).join('');
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--red);padding:2rem;">Error: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--red);padding:2rem;">Error: ${esc(err.message)}</td></tr>`;
       }
     }
 
@@ -3620,8 +3625,8 @@
         <span class="alert-icon">🎁</span>
         <div>
           <div style="font-size:.8rem; opacity:.85; margin-bottom:.15rem;">New Free Trial Request</div>
-          <div>${req.full_name} wants to try <strong>${req.course_name}</strong></div>
-          <div style="font-size:.8rem; opacity:.8; margin-top:.2rem;">📞 ${req.phone} &nbsp;|&nbsp; ⏰ ${req.preferred_time}</div>
+          <div>${esc(req.full_name)} wants to try <strong>${esc(req.course_name)}</strong></div>
+          <div style="font-size:.8rem; opacity:.8; margin-top:.2rem;">📞 ${esc(req.phone)} &nbsp;|&nbsp; ⏰ ${esc(req.preferred_time)}</div>
         </div>
         <span class="alert-close" onclick="dismissTrialBanner()">✕</span>
       `;

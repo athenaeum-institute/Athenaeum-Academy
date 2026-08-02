@@ -846,7 +846,7 @@
         const todayStr = new Date().toDateString();
         if (joinedDate === todayStr && !sessionStorage.getItem('ai_welcomed')) {
           setTimeout(() => {
-            openUstadAI(false, `Welcome to Athenaeum, ${data.profile.full_name.split(' ')[0]}! 🎉\nI am Athenaeum Assistant — your personal teacher.\nI am here to help you with Math, Science, and English.\nAsk me anything! 😊`);
+            openUstadAI(false, `Welcome to Athenaeum, ${esc(data.profile.full_name.split(' ')[0])}! 🎉\nI am Athenaeum Assistant — your personal teacher.\nI am here to help you with Math, Science, and English.\nAsk me anything! 😊`);
             sessionStorage.setItem('ai_welcomed', 'true');
           }, 2000);
         }
@@ -897,8 +897,8 @@
 
         list.innerHTML = notifs.map(n => `
           <div style="padding:.5rem; border-radius:8px; background:${n.is_read ? 'transparent' : 'rgba(0, 210, 255, 0.1)'}; border:1px solid ${n.is_read ? 'var(--border)' : 'rgba(0, 210, 255, 0.3)'}; font-size:0.85rem; cursor:pointer;" onclick="markAsRead('${n.id}', ${n.is_read})">
-            <div style="font-weight:bold; color:var(--text); margin-bottom:.2rem;">${n.title}</div>
-            <div style="color:var(--muted); line-height:1.3">${n.message}</div>
+            <div style="font-weight:bold; color:var(--text); margin-bottom:.2rem;">${esc(n.title)}</div>
+            <div style="color:var(--muted); line-height:1.3">${esc(n.message)}</div>
             <div style="font-size:0.7rem; color:var(--muted); margin-top:.3rem;">${new Date(n.created_at).toLocaleString()}</div>
           </div>
         `).join('');
@@ -1063,10 +1063,10 @@
             <div>
               ${isLive ? '<span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:20px; font-size:0.75rem; font-weight:600;">🔴 LIVE</span>' : ''}
               <h4 style="margin:6px 0 4px; color:#0d1b4b;">
-                ${cls.title}
+                ${esc(cls.title)}
               </h4>
               <p style="margin:0; color:#666; font-size:0.85rem;">
-                ${cls.courses?.title || ''} · ${cls.teacher_name}
+                ${esc(cls.courses?.title || '')} · ${esc(cls.teacher_name)}
               </p>
               <p style="margin:4px 0 0; color:#888; font-size:0.82rem;">
                 📅 ${dateStr}<br>⏰ ${timeStr}
@@ -1109,7 +1109,7 @@
         const trialStatus = window.checkTrialStatus(profile);
         if (!trialStatus.active) {
           const overlay = document.getElementById('trial-expired-overlay');
-          document.getElementById('expired-name').innerText = `${profile.full_name?.split(' ')[0] || 'Student'}, you made great progress during your trial period!`;
+          document.getElementById('expired-name').innerText = `${esc(profile.full_name?.split(' ')[0] || 'Student')}, you made great progress during your trial period!`;
           overlay.style.display = 'flex';
         } else {
           document.getElementById('trial-banner').style.display = 'flex';
@@ -1208,14 +1208,14 @@
           
         return `
         <div class="course-card" style="${isPending ? 'opacity:0.8; filter:grayscale(0.5);' : ''}">
-          <img src="${c.thumbnail_url || 'https://via.placeholder.com/250x120'}" class="course-img" loading="lazy" decoding="async">
+          <img src="${esc(safeUrl(c.thumbnail_url) || 'https://via.placeholder.com/250x120')}" class="course-img" loading="lazy" decoding="async">
           <div class="course-body">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem">
-              <div style="font-size:0.75rem; color:var(--accent); font-weight:800; text-transform:uppercase;">${c.subject || c.category}</div>
+              <div style="font-size:0.75rem; color:var(--accent); font-weight:800; text-transform:uppercase;">${esc(c.subject || c.category)}</div>
               ${isFreeTrial ? `<div style="font-size:0.65rem; background:rgba(210,153,34,0.2); color:#d29922; padding:0.1rem 0.4rem; border-radius:4px; font-weight:700;">TRIAL</div>` : ''}
               ${isPending ? `<div style="font-size:0.65rem; background:rgba(239,68,68,0.1); color:#ef4444; padding:0.1rem 0.4rem; border-radius:4px; font-weight:700;">VERIFICATION PENDING</div>` : ''}
             </div>
-            <h4 style="margin-bottom:1rem; font-size:1.1rem">${c.title}</h4>
+            <h4 style="margin-bottom:1rem; font-size:1.1rem">${esc(c.title)}</h4>
             <div style="display:flex; gap:0.5rem;">
               ${primaryBtnHTML}
               ${startBtnHTML}
@@ -1234,7 +1234,7 @@
       container.innerHTML = exams.map(e => `
         <div class="list-item" style="padding:0.75rem 0">
           <div>
-            <div style="font-weight:700">${e.exams?.title || 'Mock Exam'}</div>
+            <div style="font-weight:700">${esc(e.exams?.title || 'Mock Exam')}</div>
             <div style="font-size:0.8rem; color:var(--muted)">${new Date(e.completed_at).toLocaleDateString()}</div>
           </div>
           <div style="text-align:right">
@@ -1258,9 +1258,9 @@
           <div class="list-item ${isMe ? 'lb-highlight' : ''}">
             <div style="display:flex; align-items:center; gap:0.75rem;">
               <div class="rank-num rank-${idx + 1}">${idx + 1}</div>
-              <div class="lb-avatar-wrap">${p.full_name.substring(0, 1)}</div>
+              <div class="lb-avatar-wrap">${esc(p.full_name.substring(0, 1))}</div>
               <div>
-                <div style="font-weight:700; font-size:0.9rem;">${isMe ? 'You' : p.full_name.split(' ')[0]}</div>
+                <div style="font-weight:700; font-size:0.9rem;">${esc(isMe ? 'You' : p.full_name.split(' ')[0])}</div>
                 <div style="font-size:0.7rem; color:var(--muted)">${lInfo.name}</div>
               </div>
             </div>
@@ -1284,8 +1284,8 @@
       container.innerHTML = visible.map(a => `
         <div class="ann-card" id="ann-${a.id}">
           <div>
-            <strong style="display:block; margin-bottom:0.25rem">${a.title}</strong>
-            <span style="font-size:0.9rem">${a.message}</span>
+            <strong style="display:block; margin-bottom:0.25rem">${esc(a.title)}</strong>
+            <span style="font-size:0.9rem">${esc(a.message)}</span>
           </div>
           <button class="ann-close" onclick="dismissAnn('${a.id}')"><span class="material-symbols-outlined">close</span></button>
         </div>
@@ -1365,7 +1365,7 @@
         if (chipsContainer) {
           chipsContainer.innerHTML = `<button onclick="filterStudentMaterials('all')" id="chip-all" style="padding:.35rem .85rem;border-radius:20px;font-size:.78rem;font-weight:700;cursor:pointer;border:1px solid var(--accent);background:rgba(0,210,255,.1);color:var(--primary);transition:.2s;">All Courses</button>` +
             Object.entries(uniqueCourses).map(([cid, ctitle]) =>
-              `<button onclick="filterStudentMaterials('${cid}')" id="chip-${cid}" style="padding:.35rem .85rem;border-radius:20px;font-size:.78rem;font-weight:700;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:.2s;">${ctitle}</button>`
+              `<button onclick="filterStudentMaterials('${cid}')" id="chip-${cid}" style="padding:.35rem .85rem;border-radius:20px;font-size:.78rem;font-weight:700;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:.2s;">${esc(ctitle)}</button>`
             ).join('');
         }
 
@@ -1419,13 +1419,18 @@
           const timeAgo = studentTimeAgo(m.created_at);
 
           // Action button
+          // Material URLs are typed by teachers, so they go through safeUrl before
+          // reaching an href — a "javascript:" link here would run on click.
+          const fileUrl = esc(safeUrl(m.file_url) || '');
+          const linkUrl = esc(safeUrl(m.link_url) || '');
+
           let actionHTML = '';
           if (m.material_type === 'pdf') {
-            actionHTML = m.file_url ? `<a href="${m.file_url}" download target="_blank" style="display:inline-flex;align-items:center;gap:.4rem;background:var(--primary);color:#fff;padding:.45rem 1rem;border-radius:8px;text-decoration:none;font-weight:700;font-size:.85rem;"><span class="material-symbols-outlined" style="font-size:1rem;">download</span> Download PDF</a>` : '';
+            actionHTML = fileUrl ? `<a href="${fileUrl}" download target="_blank" style="display:inline-flex;align-items:center;gap:.4rem;background:var(--primary);color:#fff;padding:.45rem 1rem;border-radius:8px;text-decoration:none;font-weight:700;font-size:.85rem;"><span class="material-symbols-outlined" style="font-size:1rem;">download</span> Download PDF</a>` : '';
           } else if (m.material_type === 'image') {
-            actionHTML = m.file_url ? `<a href="${m.file_url}" target="_blank" style="display:inline-flex;align-items:center;gap:.4rem;background:var(--purple);color:#fff;padding:.45rem 1rem;border-radius:8px;text-decoration:none;font-weight:700;font-size:.85rem;"><span class="material-symbols-outlined" style="font-size:1rem;">open_in_new</span> View Image</a>` : '';
+            actionHTML = fileUrl ? `<a href="${fileUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:.4rem;background:var(--purple);color:#fff;padding:.45rem 1rem;border-radius:8px;text-decoration:none;font-weight:700;font-size:.85rem;"><span class="material-symbols-outlined" style="font-size:1rem;">open_in_new</span> View Image</a>` : '';
           } else if (m.material_type === 'link') {
-            actionHTML = m.link_url ? `<a href="${m.link_url}" target="_blank" style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(0,210,255,.1);color:var(--primary);border:1px solid rgba(0,210,255,.3);padding:.45rem 1rem;border-radius:8px;text-decoration:none;font-weight:700;font-size:.85rem;"><span class="material-symbols-outlined" style="font-size:1rem;">open_in_new</span> Open Resource →</a>` : '';
+            actionHTML = linkUrl ? `<a href="${linkUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(0,210,255,.1);color:var(--primary);border:1px solid rgba(0,210,255,.3);padding:.45rem 1rem;border-radius:8px;text-decoration:none;font-weight:700;font-size:.85rem;"><span class="material-symbols-outlined" style="font-size:1rem;">open_in_new</span> Open Resource →</a>` : '';
           }
           // Announcement type - no button, just shows text
 
@@ -1435,12 +1440,12 @@
             <div style="display:flex;align-items:flex-start;gap:.75rem;margin-bottom:.75rem;">
               <div style="width:40px;height:40px;border-radius:10px;background:${m.material_type==='pdf'?'rgba(239,68,68,.1)':m.material_type==='image'?'rgba(139,92,246,.1)':m.material_type==='link'?'rgba(0,210,255,.1)':'rgba(249,115,22,.1)'};display:grid;place-items:center;font-size:1.3rem;flex-shrink:0;">${typeIcons[m.material_type] || '📁'}</div>
               <div style="flex:1;min-width:0;">
-                <div style="font-weight:800;font-size:.95rem;line-height:1.3;margin-bottom:.2rem;">${m.title}</div>
-                <div style="font-size:.75rem;color:var(--muted);">Shared by ${m.teacher_name} · ${timeAgo}</div>
-                <div style="font-size:.72rem;color:var(--accent);font-weight:700;margin-top:.15rem;">${courseName}</div>
+                <div style="font-weight:800;font-size:.95rem;line-height:1.3;margin-bottom:.2rem;">${esc(m.title)}</div>
+                <div style="font-size:.75rem;color:var(--muted);">Shared by ${esc(m.teacher_name)} · ${esc(timeAgo)}</div>
+                <div style="font-size:.72rem;color:var(--accent);font-weight:700;margin-top:.15rem;">${esc(courseName)}</div>
               </div>
             </div>
-            ${m.description ? `<p style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;line-height:1.4;border-left:3px solid var(--border);padding-left:.75rem;">${m.description}</p>` : ''}
+            ${m.description ? `<p style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;line-height:1.4;border-left:3px solid var(--border);padding-left:.75rem;">${esc(m.description)}</p>` : ''}
             ${actionHTML ? `<div style="margin-top:.5rem;">${actionHTML}</div>` : ''}
           </div>`;
         }).join('')}

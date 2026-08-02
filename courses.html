@@ -400,13 +400,13 @@
           <article class="course-card" >
             <a href="course-details.html?id=${course.id}" style="text-decoration: none; color: inherit; display: block; flex: 1;">
               <div class="course-thumb">
-                <img src="${course.thumbnail_url || 'https://via.placeholder.com/400x250'}" alt="${course.title}" loading="lazy" />
+                <img src="${esc(safeUrl(course.thumbnail_url) || 'https://via.placeholder.com/400x250')}" alt="${esc(course.title)}" loading="lazy" />
                 <span class="board-badge" style="${badgeStyle}">${badgeLabel}</span>
               </div>
               <div class="course-body" >
-                <h3 class="course-title" >${course.title}</h3>
+                <h3 class="course-title" >${esc(course.title)}</h3>
                 <div class="course-meta" >
-                  <span><span class="material-symbols-outlined" style="font-size:18px;">book</span> ${course.subject || 'General'}</span>
+                  <span><span class="material-symbols-outlined" style="font-size:18px;">book</span> ${esc(course.subject || 'General')}</span>
                 </div>
                 <div class="course-footer" >
                   <span class="course-price" >${priceDisplay}</span>

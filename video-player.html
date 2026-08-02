@@ -781,7 +781,7 @@
               <a href="?courseId=${course.id}&lessonId=${lesson.id}" class="lesson-item ${isCompleted ? 'done' : ''} ${isCurrent ? 'active' : ''}" style="text-decoration:none; color:inherit; display:flex;">
                 <div class="l-num">${iconHtml}</div>
                 <div class="l-info">
-                  <div class="l-title">${lesson.title}</div>
+                  <div class="l-title">${esc(lesson.title)}</div>
                   <div class="l-duration"><span class="material-symbols-outlined">schedule</span> ${lesson.duration_minutes}:00</div>
                 </div>
               </a>

@@ -224,12 +224,12 @@ async function updateNavbar() {
       userWrapper.className = 'nav-user-wrapper';
       userWrapper.innerHTML = `
         <button class="nav-user-btn" onclick="document.getElementById('nav-user-dropdown').classList.toggle('show')">
-          <div class="nav-user-avatar" style="transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">${initial}</div>
-          ${firstName} <span class="material-symbols-outlined" style="font-size:18px">expand_more</span>
+          <div class="nav-user-avatar" style="transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">${esc(initial)}</div>
+          ${esc(firstName)} <span class="material-symbols-outlined" style="font-size:18px">expand_more</span>
         </button>
         <div id="nav-user-dropdown" class="nav-user-dropdown">
           <div style="padding: 10px 12px; display:flex; flex-direction:column; gap:2px;">
-            <strong style="color: var(--clr-primary); font-size: 14px;">👤 ${profile?.full_name || 'Student'}</strong>
+            <strong style="color: var(--clr-primary); font-size: 14px;">👤 ${esc(profile?.full_name || 'Student')}</strong>
             <span style="font-size: 11px; color: var(--clr-on-surface-var);">${badgeText}</span>
           </div>
           <hr>

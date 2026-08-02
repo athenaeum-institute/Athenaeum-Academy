@@ -761,9 +761,9 @@
 
         grid.innerHTML = exams.map(e => `
           <div class="exam-card">
-            <h3>${e.title}</h3>
+            <h3>${esc(e.title)}</h3>
             <div class="exam-meta">
-              <span><span class="material-symbols-outlined" style="font-size:1.1rem">menu_book</span> ${e.courses?.title || 'General'}</span>
+              <span><span class="material-symbols-outlined" style="font-size:1.1rem">menu_book</span> ${esc(e.courses?.title || 'General')}</span>
               <span><span class="material-symbols-outlined" style="font-size:1.1rem">timer</span> ${e.duration_minutes} mins · ${e.total_marks} Marks</span>
             </div>
             ${e.bestScore !== null ? `<div style="margin-bottom:1rem; font-size:.85rem; color:var(--green); font-weight:700;">Best Score: ${e.bestScore}%</div>` : '<div style="margin-bottom:1rem;"></div>'}
@@ -775,7 +775,7 @@
           </div>
         `).join('');
       } catch (e) {
-        grid.innerHTML = `<div style="color:var(--red)">Error: ${e.message}</div>`;
+        grid.innerHTML = `<div style="color:var(--red)">Error: ${esc(e.message)}</div>`;
       }
     }
 
@@ -841,12 +841,12 @@
       qlist.innerHTML = currentQuestions.map((q, idx) => `
         <div class="q-card" id="qcard-${q.id}">
           <span class="q-number">Question ${idx + 1} of ${currentQuestions.length} <span style="float:right">${q.marks} Marks</span></span>
-          <div class="q-text">${q.question_text}</div>
+          <div class="q-text">${esc(q.question_text)}</div>
           <div class="options-grid">
-            <button class="option-btn" id="opt-${q.id}-A" onclick="selectOption('${q.id}', 'A')"><div class="opt-label">A</div> ${q.option_a}</button>
-            <button class="option-btn" id="opt-${q.id}-B" onclick="selectOption('${q.id}', 'B')"><div class="opt-label">B</div> ${q.option_b}</button>
-            <button class="option-btn" id="opt-${q.id}-C" onclick="selectOption('${q.id}', 'C')"><div class="opt-label">C</div> ${q.option_c}</button>
-            <button class="option-btn" id="opt-${q.id}-D" onclick="selectOption('${q.id}', 'D')"><div class="opt-label">D</div> ${q.option_d}</button>
+            <button class="option-btn" id="opt-${q.id}-A" onclick="selectOption('${q.id}', 'A')"><div class="opt-label">A</div> ${esc(q.option_a)}</button>
+            <button class="option-btn" id="opt-${q.id}-B" onclick="selectOption('${q.id}', 'B')"><div class="opt-label">B</div> ${esc(q.option_b)}</button>
+            <button class="option-btn" id="opt-${q.id}-C" onclick="selectOption('${q.id}', 'C')"><div class="opt-label">C</div> ${esc(q.option_c)}</button>
+            <button class="option-btn" id="opt-${q.id}-D" onclick="selectOption('${q.id}', 'D')"><div class="opt-label">D</div> ${esc(q.option_d)}</button>
           </div>
         </div>
       `).join('');
@@ -967,13 +967,13 @@
           } else if (opt === studentAns && !isCorrect) {
             cls = 'incorrect'; icon = '<span class="material-symbols-outlined">cancel</span>';
           }
-          return `<div class="opt-review ${cls}"><span><strong>${opt}:</strong> ${val}</span> ${icon}</div>`;
+          return `<div class="opt-review ${cls}"><span><strong>${opt}:</strong> ${esc(val)}</span> ${icon}</div>`;
         }).join('');
 
         return `
           <div class="review-card">
             <span class="q-number">Question ${idx + 1} <span style="float:right;color:${isCorrect ? 'var(--green)' : 'var(--red)'}">${isCorrect ? q.marks : '0'} / ${q.marks} Marks</span></span>
-            <div class="q-text" style="font-size:1.1rem">${q.question_text}</div>
+            <div class="q-text" style="font-size:1.1rem">${esc(q.question_text)}</div>
             <div style="margin-top:1rem;">${optsHtml}</div>
           </div>
         `;

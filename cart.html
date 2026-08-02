@@ -306,16 +306,16 @@
         const price = c.price || 0;
         total += price;
         const priceFmt = price === 0 ? 'FREE' : 'Rs. ' + price.toLocaleString();
-        const categoryBadge = c.category ? `<span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px; font-weight:600; font-size:0.75rem;">${c.category.toUpperCase()}</span>` : '';
+        const categoryBadge = c.category ? `<span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px; font-weight:600; font-size:0.75rem;">${esc(c.category.toUpperCase())}</span>` : '';
         
         html += `
           <div class="cart-item">
-            <img src="${c.thumbnail_url || 'https://via.placeholder.com/120x80'}" alt="${c.title}" class="cart-item-thumb">
+            <img src="${esc(safeUrl(c.thumbnail_url) || 'https://via.placeholder.com/120x80')}" alt="${esc(c.title)}" class="cart-item-thumb">
             <div class="cart-item-details">
-              <div class="cart-item-title">${c.title}</div>
+              <div class="cart-item-title">${esc(c.title)}</div>
               <div class="cart-item-meta">
                 ${categoryBadge}
-                <span><span class="material-symbols-outlined" style="font-size:14px; vertical-align:middle;">book</span> ${c.subject || 'General'}</span>
+                <span><span class="material-symbols-outlined" style="font-size:14px; vertical-align:middle;">book</span> ${esc(c.subject || 'General')}</span>
               </div>
               <div class="cart-item-price">${priceFmt}</div>
             </div>
@@ -327,7 +327,7 @@
         
         summaryHtml += `
           <div class="summary-line">
-            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60%;" title="${c.title}">${c.title}</span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60%;" title="${esc(c.title)}">${esc(c.title)}</span>
             <span>${priceFmt}</span>
           </div>
         `;

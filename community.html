@@ -919,8 +919,8 @@ function renderUserPill() {
 
   wrap.innerHTML = `
     <div class="user-pill">
-      <div class="user-avatar-sm" style="background:${color};">${initial}</div>
-      <span style="font-size:0.83rem;">${name}</span>
+      <div class="user-avatar-sm" style="background:${color};">${escHtml(initial)}</div>
+      <span style="font-size:0.83rem;">${escHtml(name)}</span>
     </div>`;
 }
 
@@ -1175,12 +1175,12 @@ function buildPostCard(post) {
   div.innerHTML = `
     <div class="post-inner">
       <div class="post-author-row">
-        <div class="post-avatar" style="background:${color};">${initial}</div>
+        <div class="post-avatar" style="background:${color};">${escHtml(initial)}</div>
         <div class="post-meta">
           <div class="post-author-name">${escHtml(post.author_name)}</div>
           <div class="post-meta-row">
-            <span class="role-badge ${role}">${roleEmoji(role)} ${capitalize(role)}</span>
-            <span class="cat-badge">${catMeta.emoji} ${catMeta.label}</span>
+            <span class="role-badge ${escAttr(role)}">${roleEmoji(role)} ${escHtml(capitalize(role))}</span>
+            <span class="cat-badge">${escHtml(catMeta.emoji)} ${escHtml(catMeta.label)}</span>
             <span class="post-time">${timeAgo(post.created_at)}</span>
           </div>
         </div>
@@ -1189,9 +1189,9 @@ function buildPostCard(post) {
 
       ${post.content ? `<div class="post-content">${escHtml(post.content)}</div>` : ''}
 
-      ${post.image_url ? `
-        <div class="post-img-wrap" onclick="openLightbox('${escAttr(post.image_url)}')">
-          <img src="${escAttr(post.image_url)}" alt="Post image" loading="lazy">
+      ${safeUrl(post.image_url) ? `
+        <div class="post-img-wrap" onclick="openLightbox('${escAttr(safeUrl(post.image_url))}')">
+          <img src="${escAttr(safeUrl(post.image_url))}" alt="Post image" loading="lazy">
         </div>` : ''}
 
       <div class="engage-bar">
@@ -1236,8 +1236,18 @@ function buildPostCard(post) {
 function escHtml(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+// Escaping only the double quote was not enough: post.image_url is dropped into
+// onclick="openLightbox('...')", where the value sits inside a single-quoted JS
+// string. A URL containing  ');alert(1);//  closed that string and ran. Escape
+// the full set so the value is inert in both attribute and inline-handler
+// positions.
 function escAttr(s) {
-  return String(s||'').replace(/"/g,'&quot;');
+  return String(s||'')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#x27;');
 }
 function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 function roleEmoji(r) { return r==='teacher'?'🎓':r==='admin'?'🛡️':'📚'; }
@@ -1328,9 +1338,9 @@ async function loadComments(postId) {
       const init  = avatarInitials(c.author_name || 'U');
       return `
         <div class="comment-item">
-          <div class="comment-avatar" style="background:${color};">${init}</div>
+          <div class="comment-avatar" style="background:${color};">${escHtml(init)}</div>
           <div class="comment-body">
-            <div class="comment-author">${escHtml(c.author_name)} <span style="font-weight:500;font-size:0.72rem;color:var(--text2);">(${capitalize(role)})</span></div>
+            <div class="comment-author">${escHtml(c.author_name)} <span style="font-weight:500;font-size:0.72rem;color:var(--text2);">(${escHtml(capitalize(role))})</span></div>
             <div class="comment-text">${escHtml(c.content)}</div>
             <div class="comment-time">${timeAgo(c.created_at)}</div>
           </div>

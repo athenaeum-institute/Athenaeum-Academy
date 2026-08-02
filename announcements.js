@@ -170,8 +170,8 @@ class AthenaeumAnnouncements {
         <div style="display:flex; gap:1rem;">
           <span class="material-symbols-outlined" style="font-size:1.5rem">${icon}</span>
           <div>
-            <strong style="display:block; margin-bottom:0.25rem">${a.title}</strong>
-            <span style="font-size:0.9rem">${a.message}</span>
+            <strong style="display:block; margin-bottom:0.25rem">${esc(a.title)}</strong>
+            <span style="font-size:0.9rem">${esc(a.message)}</span>
             <div style="font-size:0.75rem; margin-top:0.5rem; opacity:0.8;">${timeAgo}</div>
           </div>
         </div>
@@ -205,7 +205,7 @@ class AthenaeumAnnouncements {
         const isRead = dismissed.includes(a.id);
         return `
           <div style="padding:1rem; border-bottom:1px solid var(--border); background:${isRead ? 'transparent' : 'rgba(0,210,255,0.05)'}; cursor:pointer;" onclick="document.getElementById('ann-banner-${a.id}')?.scrollIntoView({behavior:'smooth', block:'center'})">
-            <strong style="display:block; font-size:0.9rem; margin-bottom:0.25rem">${a.title}</strong>
+            <strong style="display:block; font-size:0.9rem; margin-bottom:0.25rem">${esc(a.title)}</strong>
             <div style="font-size:0.8rem; color:var(--muted)">${this.timeSince(new Date(a.created_at))}</div>
           </div>
         `;
@@ -252,7 +252,7 @@ class AthenaeumAnnouncements {
         
         // Show toast for new
         if (payload.eventType === 'INSERT') {
-          this.showToast(`New Announcement: ${payload.new.title}`);
+          this.showToast(`New Announcement: ${esc(payload.new.title)}`);
         }
       })
       .subscribe();

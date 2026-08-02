@@ -206,7 +206,7 @@
 
       } catch (err) {
         console.error('Error fetching classes:', err);
-        document.getElementById('classes-container').innerHTML = `<div style="color:red">Error loading classes: ${err.message}</div>`;
+        document.getElementById('classes-container').innerHTML = `<div style="color:red">Error loading classes: ${esc(err.message)}</div>`;
       }
     }
 
@@ -323,12 +323,12 @@
 
       return `
         <div class="class-card" id="card-${c.id}">
-          <div class="subject-badge" style="background:${subjColors.bg}; color:${subjColors.color}">${c.subject || 'General'}</div>
+          <div class="subject-badge" style="background:${subjColors.bg}; color:${subjColors.color}">${esc(c.subject || 'General')}</div>
           ${statusHtml}
-          <h3 class="class-title">${c.title}</h3>
-          <div class="class-teacher"><span class="material-symbols-outlined" style="font-size:16px">school</span> ${c.teacher_name}</div>
+          <h3 class="class-title">${esc(c.title)}</h3>
+          <div class="class-teacher"><span class="material-symbols-outlined" style="font-size:16px">school</span> ${esc(c.teacher_name)}</div>
           <div class="class-time"><span class="material-symbols-outlined" style="font-size:18px; color:var(--primary)">schedule</span> ${formatDateTime(c.start_time, c.end_time)}</div>
-          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem; flex-grow:1;">${c.description || ''}</p>
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem; flex-grow:1;">${esc(c.description || '')}</p>
           ${actionHtml}
         </div>
       `;
