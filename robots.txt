@@ -1,9 +1,8 @@
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /student-dashboard
-Disallow: /teacher-dashboard
-Disallow: /parent-dashboard
-Disallow: /login
-Disallow: /signup
+
+# Logged-in and transactional pages are excluded with a noindex meta tag on
+# the page itself, not with Disallow. Blocking the crawl here would stop
+# Googlebot reading that tag, which is what removes them from the index.
+
 Sitemap: https://athenaeumacademy.com/sitemap.xml

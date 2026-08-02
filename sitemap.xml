@@ -1,37 +1,148 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://athenaeumacademy.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-<url><loc>https://athenaeumacademy.com/courses.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-<url><loc>https://athenaeumacademy.com/about.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://athenaeumacademy.com/contact.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://athenaeumacademy.com/become-a-teacher.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-<url><loc>https://athenaeumacademy.com/blog/best-o-level-online-academy-pakistan.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-<url><loc>https://athenaeumacademy.com/blog/o-level-mathematics-online-tuition-pakistan.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-<url><loc>https://athenaeumacademy.com/blog/a-level-physics-online-tuition-pakistan.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-<url><loc>https://athenaeumacademy.com/blog/matric-online-tuition-lahore-pakistan.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-<url><loc>https://athenaeumacademy.com/blog/mdcat-preparation-online-pakistan.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-
+  <url>
+    <loc>https://athenaeumacademy.com/</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/courses.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/subjects/a-level-mathematics.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/subjects/a-level-physics.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/subjects/o-level-biology.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/subjects/o-level-chemistry.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/subjects/o-level-mathematics.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/subjects/o-level-physics.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/blog/a-level-physics-online-tuition-pakistan.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/blog/best-o-level-online-academy-pakistan.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
   <url>
     <loc>https://athenaeumacademy.com/blog/best-online-academy-pakistan-2025.html</loc>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
-
-  <url>
-    <loc>https://athenaeumacademy.com/blog/o-level-online-tuition-pakistan.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
   <url>
     <loc>https://athenaeumacademy.com/blog/matric-online-preparation-pakistan.html</loc>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
-
+  <url>
+    <loc>https://athenaeumacademy.com/blog/matric-online-tuition-lahore-pakistan.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
   <url>
     <loc>https://athenaeumacademy.com/blog/mdcat-online-preparation-pakistan.html</loc>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/blog/mdcat-preparation-online-pakistan.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/blog/o-level-mathematics-online-tuition-pakistan.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/blog/o-level-online-tuition-pakistan.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/blog/online-tuition-lahore-pakistan.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/about.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/about/pakistan-education-guide.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/become-a-teacher.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/contact.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/community.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/press.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/cookie.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/privacy.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/refund.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/security.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://athenaeumacademy.com/terms.html</loc>
+    <lastmod>2026-08-03</lastmod>
+    <priority>0.3</priority>
   </url>
 </urlset>

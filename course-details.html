@@ -10,6 +10,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png">
   <title>Course Details | Athenaeum</title>
+  <meta name="twitter:image" content="https://athenaeumacademy.com/favicon-512x512.png">
+  <meta name="twitter:description" content="Course details, syllabus, schedule and pricing for live online classes at Athenaeum Academy — O Level, A Level, Matric, FSc, MDCAT and ECAT.">
+  <meta name="twitter:title" content="Course Details | Athenaeum">
+  <meta name="description" content="Course details, syllabus, schedule and pricing for live online classes at Athenaeum Academy — O Level, A Level, Matric, FSc, MDCAT and ECAT.">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -247,8 +251,8 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Athenaeum Academy">
   <meta property="og:title" content="Course Details | Athenaeum">
-  <meta property="og:description" content="Pakistan's top online academy. Expert teachers, live classes.">
-  <meta property="og:image" content="https://athenaeumacademy.com/assets/logo.png">
+  <meta property="og:description" content="Course details, syllabus, schedule and pricing for live online classes at Athenaeum Academy — O Level, A Level, Matric, FSc, MDCAT and ECAT.">
+  <meta property="og:image" content="https://athenaeumacademy.com/favicon-512x512.png">
   <meta property="og:locale" content="en_PK">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="dns-prefetch" href="https://hgbaqaofrkljmrvcaisp.supabase.co">
@@ -427,6 +431,37 @@
         badgeEl.style = getCategoryBadgeStyle(course.category);
 
         document.getElementById('cd-title').textContent = course.title;
+
+        // This page renders a different course per ?id=, so its SEO tags have to be
+        // set at runtime. A static canonical in the <head> would tell Google that
+        // every course is the same URL and collapse them into one result.
+        (function setCourseSeo() {
+          const url = 'https://athenaeumacademy.com/course-details.html?id=' + encodeURIComponent(course.id);
+          const pageTitle = course.title + ' | Athenaeum Academy';
+          document.title = pageTitle;
+
+          const summary = (course.description || '')
+            .replace(/\s+/g, ' ').trim().slice(0, 155) || 'Live online classes at Athenaeum Academy.';
+
+          const put = (selector, attr, value, make) => {
+            let el = document.head.querySelector(selector);
+            if (!el) { el = make(); document.head.appendChild(el); }
+            el.setAttribute(attr, value);
+          };
+          put('link[rel="canonical"]', 'href', url,
+              () => Object.assign(document.createElement('link'), { rel: 'canonical' }));
+          put('meta[name="description"]', 'content', summary,
+              () => Object.assign(document.createElement('meta'), { name: 'description' }));
+          put('meta[property="og:url"]', 'content', url,
+              () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:url'); return m; });
+          put('meta[property="og:title"]', 'content', pageTitle,
+              () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:title'); return m; });
+          put('meta[property="og:description"]', 'content', summary,
+              () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:description'); return m; });
+          const thumb = typeof safeUrl === 'function' ? safeUrl(course.thumbnail_url) : null;
+          if (thumb) put('meta[property="og:image"]', 'content', thumb,
+              () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:image'); return m; });
+        })();
 
         // We do not have ratings in the new schema, hardcoding 4.9 for UI sake
         document.getElementById('cd-rating').textContent = '4.9';
