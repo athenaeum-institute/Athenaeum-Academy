@@ -932,7 +932,7 @@
         .from('enrollments')
         .select('course_id')
         .eq('student_id', user.id)
-        .in('payment_status', ['paid', 'free']);
+        .in('payment_status', ['paid', 'free', 'trial']);
 
       if (!enrollments || enrollments.length === 0) {
         showNoClasses('Enroll in a course to see live classes.');
@@ -1176,7 +1176,7 @@
       const now = new Date();
       
       container.innerHTML = courses.map(c => {
-        const isFreeTrial = c.payment_status === 'free';
+        const isFreeTrial = c.payment_status === 'free' || c.payment_status === 'trial';
         const isPending = c.payment_status === 'pending';
         
         // Find if there's an active/upcoming live class for this course

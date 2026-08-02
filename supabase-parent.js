@@ -53,7 +53,8 @@ class AthenaeumParentService {
       .eq('student_id', studentId);
 
     const pProgress = this.client.from('user_progress')
-      .select('lesson_id, completed, updated_at, lessons(id, title, module_id, modules(course_id, courses(title)))')
+      // Column is completed_at, not updated_at; the wrong name failed the query.
+      .select('lesson_id, completed, completed_at, lessons(id, title, module_id, modules(course_id, courses(title)))')
       .eq('student_id', studentId);
 
     const pExams = this.client.from('exam_results')
@@ -77,9 +78,9 @@ class AthenaeumParentService {
       const pct = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
       
       // Last watched
-      const sortedProg = [...cProg].sort((a,b) => new Date(b.updated_at) - new Date(a.updated_at));
+      const sortedProg = [...cProg].sort((a,b) => new Date(b.completed_at) - new Date(a.completed_at));
       const lastWatched = sortedProg.length > 0 ? sortedProg[0].lessons?.title : 'Not started';
-      const lastDate = sortedProg.length > 0 ? new Date(sortedProg[0].updated_at) : new Date(e.enrolled_at);
+      const lastDate = sortedProg.length > 0 ? new Date(sortedProg[0].completed_at) : new Date(e.enrolled_at);
 
       return {
         ...course,
@@ -101,7 +102,7 @@ class AthenaeumParentService {
         title: `Completed lesson: ${p.lessons?.title || 'Unknown'}`,
         icon: 'check_circle',
         color: '#3fb950', // green
-        date: new Date(p.updated_at)
+        date: new Date(p.completed_at)
       });
     });
 

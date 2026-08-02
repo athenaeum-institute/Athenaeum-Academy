@@ -1701,7 +1701,9 @@
       const originalText = btn.innerHTML;
       btn.innerHTML = '<span class="material-symbols-outlined spin">sync</span> Generating...';
       btn.disabled = true;
-      
+
+      let saved = 0;
+
       try {
         const title = document.getElementById('exam-editor-title').innerText.replace(' - Questions', '');
         const prompt = `You are an expert teacher. Generate 3 multiple choice questions for the course "${title}". 
@@ -1712,6 +1714,8 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            // /api/gemini streams by default; this caller reads one whole JSON body.
+            stream: false,
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: { maxOutputTokens: 1000, temperature: 0.7 }
           })
@@ -1725,6 +1729,7 @@
         
         let order = 1;
         for (let q of questions) {
+          saved++;
           await svc.saveQuestion({
             exam_id: currentExamId,
             order_index: order++,
@@ -1733,7 +1738,7 @@
             option_b: q.option_b,
             option_c: q.option_c,
             option_d: q.option_d,
-            correct_option: q.correct_option.toLowerCase(),
+            correct_option: String(q.correct_option || 'a').toLowerCase(),
             marks: q.marks || 10
           });
         }
@@ -1741,6 +1746,14 @@
         loadQuestions();
       } catch (e) {
         console.error(e);
+        // Only substitute the placeholder set when nothing was written. Otherwise a
+        // failure halfway through the loop would append 3 more questions on top of
+        // the ones already saved, with colliding order_index values.
+        if (saved > 0) {
+          showToast('Some AI questions could not be saved', 'error');
+          loadQuestions();
+          return;
+        }
         showToast('Using fallback AI questions', 'success');
         const mockQuestions = [
           { exam_id: currentExamId, order_index: 1, question_text: "What is a fundamental concept of this course?", option_a: "Advanced Theory", option_b: "Basic Principles", option_c: "Unrelated Data", option_d: "None", correct_option: "b", marks: 10 },
@@ -2124,33 +2137,38 @@
       }
     }
 
+    // Was querying enrollments.user_id and enrollments.status and profiles.email —
+    // none of those columns exist (they are student_id, payment_status, and there is
+    // no email on profiles at all), so the query always errored and no student was
+    // ever notified. Student email addresses live in auth.users and are not readable
+    // from the browser, so this writes in-app notifications, which the student
+    // dashboard already reads from the notifications table.
     async function sendMaterialNotifications(courseId, courseName, materialTitle, materialType, teacherName) {
       try {
-        if (typeof emailjs === 'undefined') return;
-        emailjs.init(EMAILJS_PUBLIC_KEY);
-
-        const { data: enrolled } = await window.supabaseClient
+        const { data: enrolled, error } = await window.supabaseClient
           .from('enrollments')
-          .select('user_id, profiles(email, full_name)')
+          .select('student_id')
           .eq('course_id', courseId)
-          .in('status', ['paid', 'active', 'free_trial']);
+          .in('payment_status', ['paid', 'free', 'trial']);
 
-        if (!enrolled) return;
-        enrolled.forEach(student => {
-          if (student.profiles?.email) {
-            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_MATERIAL_TEMPLATE_ID, {
-              student_name: student.profiles.full_name || 'Student',
-              student_email: student.profiles.email,
-              teacher_name: teacherName,
-              course_name: courseName,
-              material_title: materialTitle,
-              material_type: materialType,
-              dashboard_link: 'https://athenaeumacademy.com/dashboard-student.html'
-            }).catch(() => {}); // fail silently
-          }
-        });
+        if (error) throw error;
+        if (!enrolled || enrolled.length === 0) return;
+
+        const rows = enrolled
+          .filter(e => e.student_id)
+          .map(e => ({
+            user_id: e.student_id,
+            title: `New ${materialType} in ${courseName}`,
+            message: `${teacherName} posted "${materialTitle}".`,
+            type: 'material'
+          }));
+
+        if (rows.length === 0) return;
+
+        const { error: notifyError } = await window.supabaseClient.from('notifications').insert(rows);
+        if (notifyError) throw notifyError;
       } catch (e) {
-        console.warn('Email notification failed:', e);
+        console.warn('Material notification failed:', e);
       }
     }
 

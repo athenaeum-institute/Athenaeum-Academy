@@ -328,6 +328,8 @@ Rules:
     const prompt = buildQuizPrompt(subject, topic, state.studentName);
 
     const requestBody = {
+      // The quiz is parsed as one JSON document, so ask the proxy not to stream.
+      stream: false,
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.4,

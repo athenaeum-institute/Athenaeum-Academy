@@ -27,30 +27,41 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'GEMINI_API_KEY environment variable is missing.' });
   }
 
+  // Callers that need one complete answer (quiz / exam-question generation) send
+  // `stream: false` and read the response with response.json(). `stream` is not a
+  // Gemini field, so it is stripped before the body is forwarded upstream.
+  const { stream, ...geminiBody } = req.body || {};
+  const wantStream = stream !== false;
+
   try {
     const GEMINI_MODEL = 'gemini-2.5-flash';
-    // Use the streaming endpoint with SSE
-    const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse&key=${GEMINI_API_KEY}`;
+    const GEMINI_ENDPOINT = wantStream
+      ? `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse&key=${GEMINI_API_KEY}`
+      : `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
 
     const response = await fetch(GEMINI_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(req.body)
+      body: JSON.stringify(geminiBody)
     });
 
     if (!response.ok) {
       // In case of error, we can't stream JSON easily. We read as normal.
       const errorData = await response.json().catch(() => ({}));
-      
+
       // Fallback Interception: If quota exceeded or Too Many Requests
       if (response.status === 429 || (errorData.error && errorData.error.message && errorData.error.message.toLowerCase().includes('quota'))) {
         console.warn('Gemini Quota Exceeded. Switching to Fallback API...');
-        return await handleFallback(req, res);
+        return await handleFallback(geminiBody, wantStream, res);
       }
-      
+
       return res.status(response.status).json(errorData);
+    }
+
+    if (!wantStream) {
+      return res.status(200).json(await response.json());
     }
 
     // Set streaming headers
@@ -115,7 +126,7 @@ async function processStream(response, res, isGemini) {
 // ----------------------------------------------------------------------
 // FALLBACK HANDLER (Uses Groq LLaMA-3 by default)
 // ----------------------------------------------------------------------
-async function handleFallback(req, res) {
+async function handleFallback(geminiBody, wantStream, res) {
   const FALLBACK_API_KEY = process.env.FALLBACK_API_KEY;
   if (!FALLBACK_API_KEY) {
     if (!res.headersSent) {
@@ -125,7 +136,6 @@ async function handleFallback(req, res) {
   }
 
   try {
-    const geminiBody = req.body;
     const messages = [];
 
     // 1. Translate System Instruction
@@ -147,12 +157,15 @@ async function handleFallback(req, res) {
     }
 
     // 3. Prepare OpenAI-compatible payload (works for OpenRouter, Groq, TogetherAI)
+    // "openrouter/free" is not a real model slug — OpenRouter rejects it with a 400,
+    // so the fallback never actually answered. Use a concrete free model, overridable
+    // from the environment when the free tier for it changes.
     const openAiPayload = {
-      model: 'openrouter/free', // Automatically routes to the best available free model
+      model: process.env.FALLBACK_MODEL || 'meta-llama/llama-3.3-70b-instruct:free',
       messages: messages,
       temperature: geminiBody.generationConfig?.temperature || 0.7,
       max_tokens: geminiBody.generationConfig?.maxOutputTokens || 1024,
-      stream: true // ENABLE STREAMING
+      stream: wantStream
     };
 
     // 4. Execute Fetch to OpenRouter
@@ -175,6 +188,16 @@ async function handleFallback(req, res) {
         });
       }
       return res.end();
+    }
+
+    // Non-streaming callers expect the Gemini response shape, so reshape it here
+    // rather than making every caller understand two formats.
+    if (!wantStream) {
+      const json = await fallbackResponse.json();
+      const text = json.choices?.[0]?.message?.content || '';
+      return res.status(200).json({
+        candidates: [{ content: { parts: [{ text }] } }]
+      });
     }
 
     // Set streaming headers

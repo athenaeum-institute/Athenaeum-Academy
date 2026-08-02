@@ -2940,12 +2940,14 @@
     // -----------------------------------------
     let liveTeachersData = [];
     let liveCoursesData = [];
+    let liveClassesData = [];
 
     async function loadLiveClasses() {
       const tb = document.getElementById('t-live-body');
       tb.innerHTML = '<tr><td colspan="6" class="empty-state">Loading...</td></tr>';
       const res = await window.AthenaeumAdmin.getLiveClasses();
       if (res.status === 'success') {
+        liveClassesData = res.data || [];
         const tb = document.getElementById('t-live-body');
         if (res.data.length === 0) {
           tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted)">No Live Classes found.</td></tr>';
@@ -3020,6 +3022,15 @@
       }
     }
 
+    // <input type="datetime-local"> wants local wall-clock time, not the UTC ISO
+    // string Supabase returns, so shift by the offset before slicing.
+    function toLocalDateTimeValue(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
+
     async function openLiveClassModal(classId = null) {
       try {
         const modal = document.getElementById('live-modal');
@@ -3043,7 +3054,24 @@
         }
 
         document.getElementById('lc-teacher').innerHTML = (liveTeachersData || []).map(t => `<option data-id="${t.id}" value="${t.full_name}"></option>`).join('');
-        document.getElementById('lc-course').innerHTML = '<option value="" disabled selected>Select Course...</option>' + (liveCoursesData || []).map(c => `<option value="${c.id}" data-subject="${c.subject}">${c.title}</option>`).join('');
+        document.getElementById('lc-course').innerHTML = '<option value="" disabled selected>Select Course...</option>' + (liveCoursesData || []).map(c => `<option value="${c.id}" data-subject="${c.subject || ''}">${c.title}</option>`).join('');
+
+        // Edit used to open a completely blank form, so saving always failed the
+        // required-field check. Populate it from the row being edited.
+        if (classId) {
+          const existing = (liveClassesData || []).find(c => String(c.id) === String(classId));
+          if (existing) {
+            document.getElementById('lc-teacher-input').value = existing.teacher_name || '';
+            document.getElementById('lc-course').value = existing.course_id || '';
+            document.getElementById('lc-title').value = existing.title || '';
+            document.getElementById('lc-desc').value = existing.description || '';
+            document.getElementById('lc-start').value = toLocalDateTimeValue(existing.start_time);
+            document.getElementById('lc-end').value = toLocalDateTimeValue(existing.end_time);
+            document.getElementById('lc-link').value = existing.meeting_link || '';
+          }
+        } else {
+          document.getElementById('lc-teacher-input').value = '';
+        }
 
         document.getElementById('live-modal').classList.add('open');
       } catch (err) {
@@ -3065,7 +3093,10 @@
       
       const cSelect = document.getElementById('lc-course');
       const courseId = cSelect.value;
-      const subject = cSelect.options[cSelect.selectedIndex]?.getAttribute('data-subject');
+      // Courses without a subject render data-subject="undefined"; treat that as unset
+      // so the string "undefined" never reaches the live_classes row.
+      const rawSubject = cSelect.options[cSelect.selectedIndex]?.getAttribute('data-subject');
+      const subject = (!rawSubject || rawSubject === 'undefined' || rawSubject === 'null') ? 'General' : rawSubject;
       
       const title = document.getElementById('lc-title').value;
       const desc = document.getElementById('lc-desc').value;

@@ -616,7 +616,7 @@
                 let buttonsHtml = '';
                 const enrollRecord = userEnrollments[course.id];
                 const isPaid = enrollRecord && enrollRecord.payment_status === 'paid';
-                const isTrial = enrollRecord && enrollRecord.payment_status === 'free';
+                const isTrial = enrollRecord && (enrollRecord.payment_status === 'free' || enrollRecord.payment_status === 'trial');
 
                 if (isPaid) {
                   buttonsHtml = `

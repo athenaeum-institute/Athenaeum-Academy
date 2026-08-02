@@ -1169,7 +1169,8 @@ function buildPostCard(post) {
   const isLiked = userLikes.has(post.id);
   const isOwner = currentUser && currentUser.id === post.user_id;
 
-  const canDelete = isOwner || (userProfile && userProfile.role === 'admin');
+  // Role casing is inconsistent in the table, so compare case-insensitively.
+  const canDelete = isOwner || (userProfile && (userProfile.role || '').toLowerCase() === 'admin');
 
   div.innerHTML = `
     <div class="post-inner">

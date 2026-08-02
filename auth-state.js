@@ -39,9 +39,12 @@ async function getUserProfile(userId) {
  * Redirect based on user role
  */
 function redirectBasedOnRole(role) {
-  if (role === 'Admin') return 'admin.html';
-  if (role === 'Teacher') return 'dashboard-teacher.html';
-  if (role === 'Parent') return 'dashboard-parent.html';
+  // profiles.role is stored with mixed casing ('Teacher' and 'teacher' both exist),
+  // so an exact match sent teachers and admins to the student dashboard.
+  const r = (role || '').toLowerCase();
+  if (r === 'admin') return 'admin.html';
+  if (r === 'teacher') return 'dashboard-teacher.html';
+  if (r === 'parent') return 'dashboard-parent.html';
   return 'dashboard-student.html';
 }
 
@@ -67,9 +70,11 @@ async function isFirstLogin(userId) {
 function checkTrialStatus(profile) {
   if (!profile || profile.plan_type !== 'trial') return { active: false, daysLeft: 0 };
   
+  // The column is trial_end, not trial_end_date — the old name is never present,
+  // so every trial silently fell back to created_at + 72h.
   let endDate;
-  if (profile.trial_end_date) {
-    endDate = new Date(profile.trial_end_date);
+  if (profile.trial_end) {
+    endDate = new Date(profile.trial_end);
   } else if (profile.created_at) {
     endDate = new Date(profile.created_at);
     endDate.setTime(endDate.getTime() + (3 * 24 * 60 * 60 * 1000)); // Exactly 72 hours
@@ -404,12 +409,18 @@ document.addEventListener('DOMContentLoaded', () => {
 window.startCourse = async function(courseId) {
   if (!courseId) return;
   try {
+    // "live" is never written to the status column — every screen derives it from the
+    // start/end window instead, so matching on status here found nothing and this
+    // always fell through to the mock exam. Match the time window the same way.
+    const nowIso = new Date().toISOString();
     const { data: liveClasses } = await window.supabaseClient
       .from('live_classes')
       .select('*')
       .eq('course_id', courseId)
-      .eq('status', 'live');
-      
+      .neq('status', 'cancelled')
+      .lte('start_time', nowIso)
+      .gte('end_time', nowIso);
+
     const meetLink = liveClasses && liveClasses.length
       ? window.safeMeetingLink(liveClasses[0].meeting_link)
       : null;

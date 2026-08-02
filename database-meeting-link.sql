@@ -16,7 +16,8 @@ COMMENT ON COLUMN live_classes.meeting_link IS
   'Google Meet (or other) URL pasted by the teacher when scheduling the class.';
 
 --  jitsi_room_name was created as UNIQUE NOT NULL. Nothing generates one any more,
---  so scheduling a class would fail on the not-null constraint. The column is kept
---  (old classes still resolve by it) but is no longer required.
+--  so scheduling a class would fail on the not-null constraint. The column has been
+--  dropped; live-class.html now resolves a class by its id. IF EXISTS keeps this
+--  script re-runnable.
 ALTER TABLE live_classes
-  ALTER COLUMN jitsi_room_name DROP NOT NULL;
+  DROP COLUMN IF EXISTS jitsi_room_name;

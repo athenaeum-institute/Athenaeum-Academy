@@ -105,19 +105,25 @@
         actionEl.style.display = 'inline-flex';
       }
 
-      const room = new URLSearchParams(window.location.search).get('room');
+      // jitsi_room_name has been dropped from live_classes, so the old ?room=
+      // lookup errored on every request. Classes are addressed by id now; a stale
+      // ?room= bookmark just goes back to the class list.
+      const params = new URLSearchParams(window.location.search);
+      const classId = params.get('id') || params.get('class');
 
-      if (!room) {
+      if (!classId) {
         window.location.replace('student-live-classes.html');
         return;
       }
 
       try {
-        const { data } = await window.supabaseClient
+        const { data, error } = await window.supabaseClient
           .from('live_classes')
           .select('title, teacher_name, meeting_link')
-          .eq('jitsi_room_name', room)
+          .eq('id', classId)
           .maybeSingle();
+
+        if (error) throw error;
 
         if (!data) {
           stop('Class not found', 'We could not find that class. It may have been cancelled or removed.');

@@ -38,7 +38,9 @@
         try {
           const pending = JSON.parse(pendingStr);
 
-          const searchPattern = '%' + pending.courseName.replace(/\\s+/g, '%') + '%';
+          // /\\s+/ matched a literal backslash followed by "s", so the pattern was
+          // never actually loosened. \s+ is what was meant.
+          const searchPattern = '%' + pending.courseName.replace(/\s+/g, '%') + '%';
           const { data: coursesData } = await window.supabaseClient
             .from('courses')
             .select('id')
@@ -84,6 +86,16 @@
       }
     }
 
+    function sendWelcomeEmail(user, studentName) {
+      return emailjs.send('service_kzzgnik', 'template_vpoq0ne', {
+        subject: 'Welcome to Athenaeum Academy',
+        message: 'Hi ' + studentName + ', welcome to Athenaeum Academy! Your account is ready — head to your dashboard to see your courses and live classes.',
+        from_email: user.email,
+        student_name: studentName,
+        student_email: user.email
+      });
+    }
+
     // Bump the login streak. Runs on every sign-in, once per calendar day.
     async function updateLoginStreak(userId, profile) {
       if (!profile) return;
@@ -112,7 +124,15 @@
       }).eq('id', userId);
     }
 
+    // Both DOMContentLoaded and the SIGNED_IN listener call this on a Google return.
+    // Without a guard the profile upsert, streak bump, free-trial enrolment and
+    // confirmation email all ran twice.
+    let authRedirectStarted = false;
+
     async function handleAuthRedirect(user) {
+      if (authRedirectStarted) return;
+      authRedirectStarted = true;
+
       let role = 'Student';
       let profile = await getUserProfile(user.id);
       const isNewUser = !profile;
@@ -122,9 +142,10 @@
         localStorage.removeItem('oauthSelectedRole');
         role = storedRole === 'Teacher' ? 'student' : storedRole;
 
-        // Do not downgrade a verified Teacher
-        if (profile && profile.role === 'Teacher') {
-          role = 'Teacher';
+        // Do not downgrade a verified Teacher. Role casing is inconsistent in the
+        // table ('Teacher', 'teacher', 'student', 'Student'), so compare loosely.
+        if (profile && (profile.role || '').toLowerCase() === 'teacher') {
+          role = profile.role;
         }
       } else if (profile && profile.role) {
         role = profile.role;
@@ -138,26 +159,27 @@
       try {
         if (isNewUser) {
           // First Google sign-in doubles as sign-up: create the profile with trial limits.
+          // Column names must match the table: it has trial_start / trial_end and
+          // no email column at all. The old payload used trial_start_date /
+          // trial_end_date / email, so this upsert failed outright (42703) and new
+          // Google users ended up with no profile row.
           const trialEnd = new Date(Date.now() + (3 * 24 * 60 * 60 * 1000)); // Exactly 72 hours
           await window.supabaseClient.from('profiles').upsert({
             id: user.id,
             full_name: fullName,
-            email: user.email,
             role: role,
             plan_type: 'trial',
-            trial_start_date: new Date().toISOString(),
-            trial_end_date: trialEnd.toISOString(),
+            trial_start: new Date().toISOString(),
+            trial_end: trialEnd.toISOString(),
             xp: 0,
             streak_days: 1,
-            last_login_date: new Date().toISOString(),
-            created_at: new Date().toISOString()
+            last_login_date: new Date().toISOString()
           }, { onConflict: 'id' });
         } else if (storedRole) {
           // Update profile with the stored role
           await window.supabaseClient.from('profiles').upsert({
             id: user.id,
             full_name: fullName,
-            email: user.email,
             role: role
           }, { onConflict: 'id' });
         }
@@ -169,6 +191,19 @@
         try {
           await updateLoginStreak(user.id, profile);
         } catch (e) { console.error('Streak update failed', e); }
+      }
+
+      // Runs here, after the profile row is guaranteed to exist. It used to run in
+      // the SIGNED_IN listener, which read the profile before it was created, so a
+      // brand-new Google user never received the welcome email.
+      if (!profile || !profile.welcome_sent) {
+        try {
+          await sendWelcomeEmail(user, fullName);
+          await window.supabaseClient
+            .from('profiles')
+            .update({ welcome_sent: true })
+            .eq('id', user.id);
+        } catch (e) { console.error('Welcome email failed:', e); }
       }
 
       let dashboardUrl = 'dashboard-student.html';
@@ -348,44 +383,8 @@
       }
     }
 
-    // Welcome Email Logic (runs on OAuth or successful login/signup)
     window.supabaseClient.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
-        try {
-          const user = session.user;
-          const { data: profile } = await window.supabaseClient
-            .from('profiles')
-            .select('welcome_sent, full_name, role')
-            .eq('id', user.id)
-            .single();
-
-          if (profile && !profile.welcome_sent) {
-            const studentName = profile.full_name
-              || user.user_metadata?.full_name
-              || user.email.split('@')[0]
-              || 'Student';
-
-            emailjs.send(
-              'service_kzzgnik',
-              'YOUR_WELCOME_TEMPLATE_ID',
-              {
-                student_name: studentName,
-                student_email: user.email
-              }
-            )
-              .then(() => {
-                window.supabaseClient
-                  .from('profiles')
-                  .update({ welcome_sent: true })
-                  .eq('id', user.id)
-                  .then(() => console.log('Welcome email status updated'));
-              })
-              .catch(err => console.error('Welcome email failed:', err));
-          }
-        } catch (err) {
-          console.error('Error checking welcome email status:', err);
-        }
-
         // Trigger redirect when SIGNED_IN fires (This is what fixes Google OAuth)
         try {
           await handleAuthRedirect(session.user);

@@ -27,7 +27,9 @@ class AthenaeumAnnouncements {
       // Fetch Profile for role/plan
       const { data: profile } = await this.client.from('profiles').select('role, plan_type').eq('id', this.userId).single();
       if (profile) {
-        this.userRole = profile.role || 'student';
+        // Every comparison below is lowercase, but the column stores 'Teacher'
+        // and 'Student' too, so a capitalised role matched none of them.
+        this.userRole = (profile.role || 'student').toLowerCase();
         this.planType = profile.plan_type || 'trial';
       }
 

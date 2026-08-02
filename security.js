@@ -38,35 +38,46 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Session exists. Check user role
   const user = session.user;
   
-  // Explicitly check for master admin email
-  let role = (user.user_metadata?.role || 'student').toLowerCase();
+  // The role lives in the profiles table. This used to read user_metadata.role,
+  // which the Google sign-in flow never sets, so every user came back as 'student'
+  // and none of the checks below could ever fire — the guard was a login check
+  // only, and any signed-in student could open dashboard-teacher.html.
+  const { data: profile } = await window.supabaseClient
+    .from('profiles')
+    .select('role, full_name')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  // Stored casing is inconsistent ('Teacher' and 'teacher' both occur).
+  let role = (profile?.role || 'student').toLowerCase();
   if (user.email === 'athenaeum.institute@gmail.com') {
     role = 'admin';
   }
-  
-  const fullName = user.user_metadata?.full_name || user.email.split('@')[0];
+
+  const fullName = profile?.full_name || user.user_metadata?.full_name || user.email.split('@')[0];
   const currentPath = window.location.pathname.toLowerCase();
-  
-  // Route enforcement
-  if (role === 'admin' && !currentPath.includes('admin.html')) {
-    window.location.href = 'admin.html';
-    return;
-  }
-  if (role === 'student' && currentPath.includes('admin.html')) {
-    window.location.href = 'dashboard-student.html';
-    return;
-  }
-  if (role === 'teacher' && !currentPath.includes('teacher')) {
-    // If teacher tries to access admin, send them to teacher dashboard (assuming you have one)
+
+  // Route enforcement. Admins are the superuser and may view any dashboard, so
+  // they are never bounced. Everyone else is kept out of pages above their level.
+  const homeFor = {
+    admin: 'admin.html',
+    teacher: 'dashboard-teacher.html',
+    parent: 'dashboard-parent.html',
+    student: 'dashboard-student.html'
+  };
+
+  if (role !== 'admin') {
     if (currentPath.includes('admin.html')) {
-        window.location.href = 'dashboard-teacher.html';
-        return;
+      window.location.href = homeFor[role] || homeFor.student;
+      return;
     }
-  }
-  if (role === 'parent' && !currentPath.includes('parent')) {
-    if (currentPath.includes('admin.html')) {
-        window.location.href = 'dashboard-parent.html';
-        return;
+    if (currentPath.includes('teacher') && role !== 'teacher') {
+      window.location.href = homeFor[role] || homeFor.student;
+      return;
+    }
+    if (currentPath.includes('parent') && role !== 'parent') {
+      window.location.href = homeFor[role] || homeFor.student;
+      return;
     }
   }
 

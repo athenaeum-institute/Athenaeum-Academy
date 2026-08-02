@@ -180,7 +180,7 @@
         if (enrollError) throw enrollError;
 
         // Filter valid enrollments (paid or free trial active)
-        const validCourseIds = enrollments.filter(e => e.payment_status === 'paid' || e.payment_status === 'free').map(e => e.course_id);
+        const validCourseIds = enrollments.filter(e => e.payment_status === 'paid' || e.payment_status === 'free' || e.payment_status === 'trial').map(e => e.course_id);
 
         if (validCourseIds.length === 0) {
           renderEmptyState();
@@ -192,6 +192,7 @@
           .from('live_classes')
           .select('*')
           .in('course_id', validCourseIds)
+          .neq('status', 'cancelled')
           .order('start_time', { ascending: true });
 
         if (classesError) throw classesError;
@@ -221,7 +222,9 @@
     }
 
     function getSubjectColor(subject) {
-      const s = subject.toLowerCase();
+      // Classes scheduled from the admin panel can have a null subject; without this
+      // guard one such row threw and blanked the entire list.
+      const s = (subject || '').toLowerCase();
       if (s.includes('math')) return { bg: '#FFD700', color: '#000' };
       if (s.includes('phys')) return { bg: '#005088', color: '#FFF' };
       if (s.includes('bio')) return { bg: '#10B981', color: '#FFF' };
@@ -320,7 +323,7 @@
 
       return `
         <div class="class-card" id="card-${c.id}">
-          <div class="subject-badge" style="background:${subjColors.bg}; color:${subjColors.color}">${c.subject}</div>
+          <div class="subject-badge" style="background:${subjColors.bg}; color:${subjColors.color}">${c.subject || 'General'}</div>
           ${statusHtml}
           <h3 class="class-title">${c.title}</h3>
           <div class="class-teacher"><span class="material-symbols-outlined" style="font-size:16px">school</span> ${c.teacher_name}</div>

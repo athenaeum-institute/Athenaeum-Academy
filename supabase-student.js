@@ -41,9 +41,12 @@ class AthenaeumStudentService {
 
     // 3. User Progress (for lessons completed and Last Lesson)
     const pProgress = this.client.from('user_progress')
-      .select('lesson_id, completed, updated_at, lessons(title, module_id, modules(course_id, courses(title)))')
+      // user_progress has completed_at, not updated_at — selecting/ordering by the
+      // wrong name failed the whole query, so lessons-completed and "last lesson"
+      // were always empty.
+      .select('lesson_id, completed, completed_at, lessons(title, module_id, modules(course_id, courses(title)))')
       .eq('student_id', sid)
-      .order('updated_at', { ascending: false });
+      .order('completed_at', { ascending: false });
 
     // 4. Exam Results
     const pExams = this.client.from('exam_results')
@@ -182,13 +185,14 @@ class AthenaeumStudentService {
 
     if (enrollError) throw enrollError;
 
-    const validCourseIds = enrollments.filter(e => e.payment_status === 'paid' || e.payment_status === 'free').map(e => e.course_id);
+    const validCourseIds = enrollments.filter(e => e.payment_status === 'paid' || e.payment_status === 'free' || e.payment_status === 'trial').map(e => e.course_id);
 
     if (validCourseIds.length === 0) return [];
 
     const { data, error } = await this.client.from('live_classes')
       .select('*, courses(title)')
       .in('course_id', validCourseIds)
+      .neq('status', 'cancelled')
       .order('start_time', { ascending: true });
       
     if (error) throw error;

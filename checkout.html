@@ -641,6 +641,7 @@ ${studentName || 'Applicant'}`
     async function processPayment(e) {
       e.preventDefault();
       const btn = document.getElementById('pay-submit-btn');
+      const originalPayBtnHTML = btn.innerHTML;
       btn.innerHTML = '<span class="material-symbols-outlined rotate">sync</span> Processing securely...';
       btn.disabled = true;
       document.body.style.cursor = 'wait';
@@ -672,7 +673,12 @@ ${studentName || 'Applicant'}`
           const urlParams = new URLSearchParams(window.location.search);
           const courseId = urlParams.get('course');
 
-          if (user) {
+          // Nothing can be enrolled without an account. This used to fall straight
+          // through to the success screen, so the student saw a receipt and got
+          // no course.
+          if (!user) throw new Error('You need to be signed in to complete this purchase.');
+
+          {
             const finalPaymentStatus = (currentMethod === 'local') ? 'pending' : 'paid';
             const tidVal = (currentMethod === 'local') ? document.getElementById('local-tid').value : null;
 
@@ -705,11 +711,20 @@ ${studentName || 'Applicant'}`
               if (enrollError) throw enrollError;
             }
 
-            // Update plan_type to paid so the trial banner disappears
-            await window.supabaseClient.from('profiles').update({ plan_type: 'paid' }).eq('id', user.id);
+            // Only a confirmed payment upgrades the plan. A local transfer is still
+            // 'pending' review, and marking it paid here handed out full access
+            // before anyone verified the transaction.
+            if (finalPaymentStatus === 'paid') {
+              await window.supabaseClient.from('profiles').update({ plan_type: 'paid' }).eq('id', user.id);
+            }
           }
         } catch (err) {
           console.error('Enrollment failed after payment:', err);
+          // Never show a receipt for an enrolment that did not happen.
+          alert(err.message || 'We could not complete your enrolment. Please contact support before paying again.');
+          btn.innerHTML = originalPayBtnHTML;
+          btn.disabled = false;
+          return;
         }
 
         document.getElementById('checkout-main').style.display = 'none';
