@@ -444,7 +444,7 @@ Rules:
         <!-- Trial Banner -->
         <div id="ustad-trial-banner" class="hidden">
           <span class="trial-text">⚡ <span id="ustad-q-remaining">5</span> questions remaining today</span>
-          <a href="courses.html" class="trial-upgrade">Upgrade</a>
+          <a href="/courses" class="trial-upgrade">Upgrade</a>
         </div>
 
         <!-- Subject Pills -->
@@ -490,7 +490,7 @@ Rules:
         <p class="ustad-disclaimer">AI can make mistakes. Always verify important information.</p>
       </div>
 
-      <button id="assistant-fab" class="${(window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/Academy/')) ? '' : 'round-fab'}" title="Open Athenaeum Assistant">
+      <button id="assistant-fab" class="${(window.location.pathname.endsWith('/') || window.location.pathname === '/' || window.location.pathname.endsWith('/Academy/')) ? '' : 'round-fab'}" title="Open Athenaeum Assistant">
         <div class="teaser-icon"><img src="logo_transparent.png" alt="Athenaeum"></div>
         <div class="teaser-text">
           <strong>Athenaeum Assistant Personal Teacher</strong>
@@ -593,7 +593,7 @@ Rules:
     teaser.id = 'ustad-teaser-btn';
     teaser.style.border = 'none';
     teaser.style.cursor = 'pointer';
-    const isIndex = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/Academy/');
+    const isIndex = window.location.pathname.endsWith('/') || window.location.pathname === '/' || window.location.pathname.endsWith('/Academy/');
     teaser.className = isIndex ? '' : 'round-fab';
     teaser.innerHTML = `
       <div class="teaser-icon">🔒</div>
@@ -627,8 +627,8 @@ Rules:
         Start your free trial today — it's completely free! <img src="logo_transparent.png" alt="Athenaeum" style="height:18px; vertical-align:middle;">
       </p>
       <div style="display:flex; flex-direction:column; gap:0.5rem;">
-        <a href="auth.html?mode=register&ref=teaser" class="btn btn-primary" style="display:block; text-decoration:none; padding:0.5rem;">Start Free Trial</a>
-        <a href="auth.html?mode=login&ref=teaser" class="btn btn-ghost" style="display:block; text-decoration:none; padding:0.5rem;">Login</a>
+        <a href="/auth?mode=register&ref=teaser" class="btn btn-primary" style="display:block; text-decoration:none; padding:0.5rem;">Start Free Trial</a>
+        <a href="/auth?mode=login&ref=teaser" class="btn btn-ghost" style="display:block; text-decoration:none; padding:0.5rem;">Login</a>
       </div>
     `;
     
@@ -644,7 +644,7 @@ Rules:
      WELCOME MESSAGE
   ────────────────────────────────────────────────────────── */
   function showWelcomeMessage(name) {
-    const isIndex = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/Academy/');
+    const isIndex = window.location.pathname.endsWith('/') || window.location.pathname === '/' || window.location.pathname.endsWith('/Academy/');
     const messagesEl = document.getElementById('ustad-messages');
     const typing = document.getElementById('ustad-typing');
 
@@ -929,7 +929,7 @@ Rules:
           Your free trial allows ${FREE_TRIAL_QUESTIONS_PER_DAY} AI questions per day.<br><br>
           Purchase a course for unlimited access to Athenaeum Assistant, mock exams, and all lessons for that subject!
         </p>
-        <a href="courses.html" class="btn btn-primary" style="display:block; margin-bottom: 0.5rem; text-decoration:none;">Browse Courses ✨</a>
+        <a href="/courses" class="btn btn-primary" style="display:block; margin-bottom: 0.5rem; text-decoration:none;">Browse Courses ✨</a>
         <button class="btn btn-ghost full-width" onclick="this.parentElement.remove()">Maybe Tomorrow</button>
       `;
     } else {
@@ -939,7 +939,7 @@ Rules:
           Your free trial allows ${FREE_TRIAL_QUIZZES_PER_DAY} quizzes per day.<br><br>
           Purchase a course for unlimited practice!
         </p>
-        <a href="courses.html" class="btn btn-primary" style="display:block; margin-bottom: 0.5rem; text-decoration:none;">Browse Courses ✨</a>
+        <a href="/courses" class="btn btn-primary" style="display:block; margin-bottom: 0.5rem; text-decoration:none;">Browse Courses ✨</a>
         <button class="btn btn-ghost full-width" onclick="this.parentElement.remove()">Maybe Tomorrow</button>
       `;
     }

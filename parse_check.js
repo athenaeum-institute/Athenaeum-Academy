@@ -1,5 +1,5 @@
 const fs = require('fs');
-const html = fs.readFileSync('admin.html', 'utf8');
+const html = fs.readFileSync('/admin', 'utf8');
 const scriptMatches = html.match(/<script>([\s\S]*?)<\/script>/gi);
 if (scriptMatches) {
   scriptMatches.forEach((script, i) => {

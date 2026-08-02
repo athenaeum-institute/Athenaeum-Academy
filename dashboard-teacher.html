@@ -652,7 +652,7 @@
       <span class="material-symbols-outlined">quiz</span>
       <span>Mock Exams</span>
     </div>
-    <div class="nav-item" onclick="window.location.href='community.html'">
+    <div class="nav-item" onclick="window.location.href='/community'">
       <span class="material-symbols-outlined">forum</span>
       <span>Community Feed</span>
     </div>
@@ -734,7 +734,7 @@
       <div id="panel-courses" class="panel">
         <div class="section-header">
           <div class="section-title">My Courses</div>
-          <button class="btn btn-primary" onclick="window.location.href='teacher-verify.html'">
+          <button class="btn btn-primary" onclick="window.location.href='/teacher-verify'">
             <span class="material-symbols-outlined">add</span> Claim New Course
           </button>
         </div>
@@ -1350,7 +1350,7 @@
 
     async function logout() {
       await window.supabaseClient.auth.signOut();
-      window.location.href = 'index.html';
+      window.location.href = '/';
     }
 
     // Load Data

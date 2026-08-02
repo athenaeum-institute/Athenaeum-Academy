@@ -1,11 +1,11 @@
 const fs = require("fs");
-let html = fs.readFileSync("admin.html", "utf8");
+let html = fs.readFileSync("/admin", "utf8");
 
 // Update adminLogout
 const logoutRegex = /async function adminLogout\(\) \{[\s\S]*?\n\}/;
 const newLogout = `async function adminLogout() {
   await window.supabaseClient.auth.signOut();
-  window.location.href = "index.html";
+  window.location.href = "/";
 }`;
 html = html.replace(logoutRegex, newLogout);
 
@@ -14,7 +14,7 @@ const sessionRegex = /window\.addEventListener\('DOMContentLoaded', async \(\) =
 const newSession = `window.addEventListener('DOMContentLoaded', async () => {
   const { data: { session } } = await window.supabaseClient.auth.getSession();
   if (!session || session?.user?.email !== ADMIN_EMAIL) {
-    window.location.href = 'index.html';
+    window.location.href = '/';
     return;
   }
   document.getElementById('sidebar-email').textContent = session.user.email;
@@ -27,4 +27,4 @@ const newSession = `window.addEventListener('DOMContentLoaded', async () => {
 });`;
 html = html.replace(sessionRegex, newSession);
 
-fs.writeFileSync("admin.html", html);
+fs.writeFileSync("/admin", html);

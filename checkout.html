@@ -62,8 +62,8 @@
 
     <!-- ── Nav ─────────────────────────────────────────────── -->
     <nav class="page-nav">
-      <a href="index.html" class="brand">🎓 Athenaeum Checkout</a>
-      <a href="courses.html"
+      <a href="/" class="brand">🎓 Athenaeum Checkout</a>
+      <a href="/courses"
         style="color:rgba(255,255,255,.8); font-size:.9rem; font-weight:600; display:flex; align-items:center; gap:.25rem;">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">arrow_back</span> Cancel
       </a>
@@ -285,8 +285,8 @@
                 <span class="material-symbols-outlined">lock</span> Pay Rs. 2,499
               </button>
               <p style="text-align:center; font-size:.75rem; color:var(--clr-muted);">
-                By clicking "Pay", you agree to our <a href="terms.html" target="_blank"
-                  style="text-decoration:underline;">Terms of Service</a> and <a href="privacy.html" target="_blank"
+                By clicking "Pay", you agree to our <a href="/terms" target="_blank"
+                  style="text-decoration:underline;">Terms of Service</a> and <a href="/privacy" target="_blank"
                   style="text-decoration:underline;">Refund Policy</a>.
               </p>
 
@@ -298,7 +298,7 @@
         <aside class="order-summary">
           <div class="order-header">
             <h3>Order Summary</h3>
-            <a href="courses.html" class="order-edit">Change</a>
+            <a href="/courses" class="order-edit">Change</a>
           </div>
           <div class="order-body">
 
@@ -403,7 +403,7 @@
         </div>
 
         <div class="confirm-actions">
-          <a href="dashboard-student.html" class="btn btn-primary btn-lg" style="width:100%; justify-content:center;">
+          <a href="/dashboard-student" class="btn btn-primary btn-lg" style="width:100%; justify-content:center;">
             <span class="material-symbols-outlined">dashboard</span> Go to Dashboard
           </a>
         </div>
@@ -455,7 +455,7 @@
             document.getElementById('pay-submit-btn').innerHTML = '<span class="material-symbols-outlined">lock</span> Pay Rs. ' + basePrice.toLocaleString();
           } else {
             alert('Your cart is empty');
-            window.location.href = 'courses.html';
+            window.location.href = '/courses';
           }
         } else if (courseId) {
           const { data: course, error } = await window.supabaseClient.from('courses').select('*').eq('id', courseId).single();

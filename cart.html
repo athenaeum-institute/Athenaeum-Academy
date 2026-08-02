@@ -148,38 +148,38 @@
   
   <header id="navbar" class="navbar">
     <nav class="container nav-inner">
-      <a href="index.html" class="logo" id="nav-logo">
+      <a href="/" class="logo" id="nav-logo">
         <img src="logo_transparent.png" alt="Athenaeum Logo" style="height: 40px; width: auto; object-fit: contain;" loading="lazy" decoding="async" />
         <span class="logo-text">Athenaeum</span>
       </a>
 
       <ul class="nav-links" id="nav-links">
-        <li><a href="courses.html" class="nav-link">Courses</a></li>
+        <li><a href="/courses" class="nav-link">Courses</a></li>
         <li class="nav-dropdown">
           <a href="javascript:void(0)" class="nav-link has-dropdown">Academics <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle; margin-top:-3px;">keyboard_arrow_down</span></a>
           <ul class="dropdown-menu">
-            <li><a href="courses.html">O/A Levels</a></li>
-            <li><a href="courses.html">Matric/Inter</a></li>
+            <li><a href="/courses">O/A Levels</a></li>
+            <li><a href="/courses">Matric/Inter</a></li>
           </ul>
         </li>
-        <li><a href="courses.html?tab=tech" class="nav-link">Tech Skills</a></li>
-        <li><a href="community.html" class="nav-link">Community Feed</a></li>
-        <li><a href="about.html" class="nav-link">About</a></li>
-        <li><a href="contact.html" class="nav-link">Contact</a></li>
+        <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
+        <li><a href="/community" class="nav-link">Community Feed</a></li>
+        <li><a href="/about" class="nav-link">About</a></li>
+        <li><a href="/contact" class="nav-link">Contact</a></li>
       </ul>
 
       <div class="nav-actions">
         <div class="header-actions">
           <div id="notification-bell"></div>
-          <a href="cart.html" class="icon-btn" aria-label="Cart" style="position: relative;">
+          <a href="/cart" class="icon-btn" aria-label="Cart" style="position: relative;">
             <span class="material-symbols-outlined">shopping_bag</span>
             <span class="cart-badge-count" style="display:none; position:absolute; top:-5px; right:-5px; background:#ef4444; color:white; font-size:10px; font-weight:bold; border-radius:50%; width:18px; height:18px; align-items:center; justify-content:center;">0</span>
           </a>
-          <a href="auth.html" class="icon-btn" aria-label="Logout">
+          <a href="/auth" class="icon-btn" aria-label="Logout">
             <span class="material-symbols-outlined">logout</span>
           </a>
         </div>
-        <a href="auth.html?mode=login" class="btn btn-ghost" id="btn-login">Login / Register</a>
+        <a href="/auth?mode=login" class="btn btn-ghost" id="btn-login">Login / Register</a>
       </div>
     </nav>
   </header>
@@ -211,11 +211,11 @@
           <span>Total</span>
           <span id="summary-total-price">Rs. 0</span>
         </div>
-        <a href="checkout.html?cart=true" class="btn btn-primary full-width" style="margin-top: 1.5rem; justify-content:center; padding:1rem; font-size:1.1rem;">
+        <a href="/checkout?cart=true" class="btn btn-primary full-width" style="margin-top: 1.5rem; justify-content:center; padding:1rem; font-size:1.1rem;">
           Proceed to Payment &rarr;
         </a>
         <div style="text-align:center; margin-top:1rem;">
-          <a href="courses.html" style="color:var(--clr-primary); text-decoration:none; font-weight:600; font-size:0.9rem;">Continue Shopping</a>
+          <a href="/courses" style="color:var(--clr-primary); text-decoration:none; font-weight:600; font-size:0.9rem;">Continue Shopping</a>
         </div>
       </div>
     </div>
@@ -224,14 +224,14 @@
       <span class="material-symbols-outlined" style="font-size:4rem; color:var(--clr-muted); margin-bottom:1rem;">shopping_bag</span>
       <h2>Your cart is empty.</h2>
       <p style="color:var(--clr-muted); margin-bottom: 2rem;">Looks like you haven't added any courses to your cart yet.</p>
-      <a href="courses.html" class="btn btn-primary">Browse Courses &rarr;</a>
+      <a href="/courses" class="btn btn-primary">Browse Courses &rarr;</a>
     </div>
   </main>
 
   <footer class="footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <a href="index.html" class="logo footer-logo">
+        <a href="/" class="logo footer-logo">
           <img src="logo_transparent.png" alt="Athenaeum Logo" style="height: 50px; width: auto; object-fit: contain;" loading="lazy" decoding="async" />
           <span class="logo-text">Athenaeum</span>
         </a>
@@ -249,7 +249,7 @@
     document.addEventListener("DOMContentLoaded", async () => {
       const user = await getCurrentUser();
       if (!user) {
-        window.location.href = 'auth.html?mode=login&redirect=cart.html';
+        window.location.href = '/auth?mode=login&redirect=/cart';
         return;
       }
       loadCartItems(user.id);

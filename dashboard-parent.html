@@ -378,10 +378,10 @@
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <a href="index.html" class="sidebar-brand" style="font-family:'Merriweather',serif">🎓 Athenaeum</a>
+      <a href="/" class="sidebar-brand" style="font-family:'Merriweather',serif">🎓 Athenaeum</a>
     </div>
     <div class="sidebar-nav">
-      <a href="dashboard-parent.html" class="nav-item active"><span class="material-symbols-outlined">dashboard</span>
+      <a href="/dashboard-parent" class="nav-item active"><span class="material-symbols-outlined">dashboard</span>
         Overview</a>
       <a href="javascript:void(0)" onclick="alert('Coming Soon!')" class="nav-item"
         onclick="alert('Feature coming soon!')"><span class="material-symbols-outlined">payments</span> Billing</a>
@@ -619,7 +619,7 @@
     async function init() {
       try {
         const profile = await svc.getProfile();
-        if (!profile) return window.location.href = 'auth.html';
+        if (!profile) return window.location.href = '/auth';
 
         document.getElementById('greeting').innerText = getGreeting(profile.full_name || 'Parent');
         document.getElementById('sb-name').innerText = profile.full_name || 'Parent';
@@ -834,7 +834,7 @@
           <div style="background:rgba(210,153,34,0.1); border:1px solid rgba(210,153,34,0.3); padding:1rem; border-radius:8px;">
             <div style="color:#d29922; font-weight:800; margin-bottom:0.5rem;">Free Trial Active</div>
             <p style="font-size:0.9rem; margin-bottom:1rem;">Fatima's trial expires in 2 days. Purchase a course to avoid interruption.</p>
-            <button class="btn btn-primary" onclick="window.location.href='courses.html'">Browse Courses</button>
+            <button class="btn btn-primary" onclick="window.location.href='/courses'">Browse Courses</button>
           </div>
         `;
       }
@@ -866,7 +866,7 @@
 
     async function logout() {
       await window.supabaseClient.auth.signOut();
-      window.location.href = 'index.html';
+      window.location.href = '/';
     }
 
     window.onload = init;

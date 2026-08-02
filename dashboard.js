@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Trigger rendering if we are on student dashboard
-  if (window.location.pathname.includes('dashboard-student.html')) {
+  if (window.location.pathname.includes('/dashboard-student')) {
     renderDashboardStats();
   }
 });

@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Ensure supabaseClient is loaded
   if (!window.supabaseClient) {
     console.error('Supabase client not loaded. Guard failed.');
-    window.location.href = 'auth.html';
+    window.location.href = '/auth';
     return;
   }
 
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         alert("Google Login Error: Please check Supabase Redirect URLs configuration.");
     }
     console.warn('Unauthorized access attempt. Redirecting to auth...');
-    window.location.href = 'auth.html';
+    window.location.href = '/auth';
     return;
   }
 
@@ -55,19 +55,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const fullName = profile?.full_name || user.user_metadata?.full_name || user.email.split('@')[0];
-  const currentPath = window.location.pathname.toLowerCase();
+  // URLs are extensionless (vercel.json cleanUrls), so /admin — not /admin.html —
+  // is what reaches the browser. The extension is stripped anyway so this still
+  // matches a .html URL opened directly, before the redirect fires.
+  const currentPath = window.location.pathname.toLowerCase().replace(/\.html$/, '');
 
   // Route enforcement. Admins are the superuser and may view any dashboard, so
   // they are never bounced. Everyone else is kept out of pages above their level.
   const homeFor = {
-    admin: 'admin.html',
-    teacher: 'dashboard-teacher.html',
-    parent: 'dashboard-parent.html',
-    student: 'dashboard-student.html'
+    admin: '/admin',
+    teacher: '/dashboard-teacher',
+    parent: '/dashboard-parent',
+    student: '/dashboard-student'
   };
 
   if (role !== 'admin') {
-    if (currentPath.includes('admin.html')) {
+    if (currentPath.includes('/admin')) {
       window.location.href = homeFor[role] || homeFor.student;
       return;
     }

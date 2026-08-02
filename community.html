@@ -9,14 +9,14 @@
   <meta name="twitter:description" content="Athenaeum Academy Community — share notes, doubts, results, and announcements with teachers, students, and admins.">
   <meta name="twitter:title" content="Community Feed | Athenaeum Academy">
   <meta name="twitter:card" content="summary_large_image">
-  <meta property="og:url" content="https://athenaeumacademy.com/community.html">
+  <meta property="og:url" content="https://athenaeumacademy.com/community">
   <meta property="og:locale" content="en_PK">
   <meta property="og:image" content="https://athenaeumacademy.com/favicon-512x512.png">
   <meta property="og:description" content="Athenaeum Academy Community — share notes, doubts, results, and announcements with teachers, students, and admins.">
   <meta property="og:title" content="Community Feed | Athenaeum Academy">
   <meta property="og:site_name" content="Athenaeum Academy">
   <meta property="og:type" content="website">
-  <link rel="canonical" href="https://athenaeumacademy.com/community.html">
+  <link rel="canonical" href="https://athenaeumacademy.com/community">
   <meta name="description" content="Athenaeum Academy Community — share notes, doubts, results, and announcements with teachers, students, and admins.">
 
   <!-- Favicons -->
@@ -763,7 +763,7 @@
     <a href="javascript:history.back()" class="nav-back">
       <span class="material-symbols-outlined">arrow_back</span> Back
     </a>
-    <a href="index.html" class="nav-logo">Athenaeum</a>
+    <a href="/" class="nav-logo">Athenaeum</a>
   </div>
   <div class="nav-right">
     <div id="user-pill-wrap"></div>
@@ -921,7 +921,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 function renderUserPill() {
   const wrap = document.getElementById('user-pill-wrap');
   if (!currentUser || !userProfile) {
-    wrap.innerHTML = `<a href="auth.html" style="background:linear-gradient(135deg,#005088,#00D2FF);color:#fff;border-radius:50px;padding:0.35rem 0.9rem;font-weight:800;font-size:0.83rem;text-decoration:none;">Login</a>`;
+    wrap.innerHTML = `<a href="/auth" style="background:linear-gradient(135deg,#005088,#00D2FF);color:#fff;border-radius:50px;padding:0.35rem 0.9rem;font-weight:800;font-size:0.83rem;text-decoration:none;">Login</a>`;
     return;
   }
   const role   = (userProfile.role || 'student').toLowerCase();
@@ -943,7 +943,7 @@ function renderComposer() {
     wrap.innerHTML = `
       <div class="login-gate">
         <p>🔒 Login to start posting!</p>
-        <a href="auth.html">Login / Sign Up</a>
+        <a href="/auth">Login / Sign Up</a>
       </div>`;
     return;
   }
@@ -1238,7 +1238,7 @@ function buildPostCard(post) {
           <button class="comment-send-btn" onclick="sendComment('${post.id}')">
             <span class="material-symbols-outlined">send</span>
           </button>
-        </div>` : `<p style="font-size:0.8rem;color:var(--text2);margin-top:0.5rem;"><a href="auth.html" style="color:var(--accent);">Login</a> to comment</p>`}
+        </div>` : `<p style="font-size:0.8rem;color:var(--text2);margin-top:0.5rem;"><a href="/auth" style="color:var(--accent);">Login</a> to comment</p>`}
     </div>`;
 
   return div;

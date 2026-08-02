@@ -524,25 +524,25 @@
     <p id="expired-name" style="font-size:1.2rem; margin-bottom:1rem; color:var(--text);"></p>
     <p style="color:var(--muted); margin-bottom:2rem;">Purchase a course to continue your learning journey without any
       interruptions.</p>
-    <a href="courses.html" class="btn btn-primary btn-lg"
+    <a href="/courses" class="btn btn-primary btn-lg"
       style="margin-bottom:1rem; font-size: 1.1rem; padding: 1rem 2rem;">Browse Courses 🚀</a>
-    <a href="courses.html" class="btn btn-ghost" style="color:var(--muted);">View All Courses</a>
+    <a href="/courses" class="btn btn-ghost" style="color:var(--muted);">View All Courses</a>
   </div>
 
   <!-- ── Sidebar ──────────────────────────────────────────── -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <a href="index.html" class="sidebar-brand" style="font-family:'Merriweather',serif">🎓 Athenaeum</a>
+      <a href="/" class="sidebar-brand" style="font-family:'Merriweather',serif">🎓 Athenaeum</a>
     </div>
     <div class="sidebar-nav">
-      <a id="tour-overview" href="dashboard-student.html" class="nav-item active"><span class="material-symbols-outlined">dashboard</span>
+      <a id="tour-overview" href="/dashboard-student" class="nav-item active"><span class="material-symbols-outlined">dashboard</span>
         Overview</a>
-      <a id="tour-courses" href="courses.html" class="nav-item"><span class="material-symbols-outlined">menu_book</span> My Courses</a>
+      <a id="tour-courses" href="/courses" class="nav-item"><span class="material-symbols-outlined">menu_book</span> My Courses</a>
       <a id="tour-materials" href="#student-materials" class="nav-item" onclick="document.getElementById('student-materials').scrollIntoView({behavior:'smooth'}); return false;"><span class="material-symbols-outlined">folder_shared</span> Course Materials</a>
-      <a id="tour-live" href="student-live-classes.html" class="nav-item"><span class="material-symbols-outlined">videocam</span> Live
+      <a id="tour-live" href="/student-live-classes" class="nav-item"><span class="material-symbols-outlined">videocam</span> Live
         Classes</a>
-      <a id="tour-exams" href="mock-exam.html" class="nav-item"><span class="material-symbols-outlined">quiz</span> Mock Exams</a>
-      <a id="tour-community" href="community.html" class="nav-item"><span class="material-symbols-outlined">forum</span> Community Feed</a>
+      <a id="tour-exams" href="/mock-exam" class="nav-item"><span class="material-symbols-outlined">quiz</span> Mock Exams</a>
+      <a id="tour-community" href="/community" class="nav-item"><span class="material-symbols-outlined">forum</span> Community Feed</a>
     </div>
     <div class="sidebar-footer">
       <div class="user-profile">
@@ -566,7 +566,7 @@
       <div class="header-actions" style="display:flex; align-items:center; gap:1rem;">
 
         <!-- Glass Home Button -->
-        <a href="index.html" class="glass-btn">
+        <a href="/" class="glass-btn">
           <span class="material-symbols-outlined">home</span> Home
         </a>
 
@@ -626,7 +626,7 @@
           <p style="color:var(--text); font-size:0.9rem">You are experiencing limited access. Purchase a course to
             unlock Unlimited Exams, AI, and Live Classes for that subject!</p>
         </div>
-        <button class="btn btn-primary" onclick="window.location.href='courses.html'"
+        <button class="btn btn-primary" onclick="window.location.href='/courses'"
           style="white-space:nowrap; background:#d29922; color:#000">Browse Courses</button>
       </div>
 
@@ -639,7 +639,7 @@
           <h2 id="hero-lesson-title" style="font-family:'Merriweather',serif; margin-bottom:0.5rem; font-size:2rem;">
             Lesson Title</h2>
           <p id="hero-course-title" style="color:rgba(255,255,255,0.7); margin-bottom:1.5rem">Course Title</p>
-          <a href="student-live-classes.html" class="btn" style="background:#fff; color:var(--primary)">
+          <a href="/student-live-classes" class="btn" style="background:#fff; color:var(--primary)">
             <span class="material-symbols-outlined">play_arrow</span> Join Live Class
           </a>
         </div>
@@ -676,10 +676,10 @@
       <!-- QUICK ACTIONS -->
       <h3 style="margin-bottom:1rem; font-size:1.1rem">Quick Actions</h3>
       <div class="qa-grid fade-in">
-        <a href="courses.html" class="qa-btn"><span class="material-symbols-outlined">library_books</span> Browse
+        <a href="/courses" class="qa-btn"><span class="material-symbols-outlined">library_books</span> Browse
           Courses</a>
-        <a href="mock-exam.html" class="qa-btn"><span class="material-symbols-outlined">quiz</span> Take Mock Exam</a>
-        <a href="student-live-classes.html" class="qa-btn"><span class="material-symbols-outlined">co_present</span>
+        <a href="/mock-exam" class="qa-btn"><span class="material-symbols-outlined">quiz</span> Take Mock Exam</a>
+        <a href="/student-live-classes" class="qa-btn"><span class="material-symbols-outlined">co_present</span>
           Live Classes</a>
         <a href="javascript:void(0)" onclick="alert('Coming Soon!')" class="qa-btn" onclick="openUstadAI(true)"><span
             class="material-symbols-outlined">smart_toy</span> Ask Athenaeum Assistant</a>
@@ -689,7 +689,7 @@
       <div class="panel fade-in" style="margin-bottom:2rem;">
         <div class="panel-header">
           <div class="panel-title">My Courses</div>
-          <a href="courses.html"
+          <a href="/courses"
             style="color:var(--accent); text-decoration:none; font-size:0.9rem; font-weight:700">View All →</a>
         </div>
         <div class="course-row" id="courses-row">
@@ -1169,7 +1169,7 @@
     function renderCourses(courses, liveClassesData = []) {
       const container = document.getElementById('courses-row');
       if (!courses.length) {
-        container.innerHTML = '<div style="color:var(--muted); padding:1rem;">You are not enrolled in any courses yet. <a href="courses.html" style="color:var(--accent)">Browse Courses</a></div>';
+        container.innerHTML = '<div style="color:var(--muted); padding:1rem;">You are not enrolled in any courses yet. <a href="/courses" style="color:var(--accent)">Browse Courses</a></div>';
         return;
       }
       
@@ -1197,7 +1197,7 @@
         } else if (isCurrentlyLive) {
           primaryBtnHTML = `<button disabled class="btn btn-disabled" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; background:#e5e7eb; color:#9ca3af; cursor:not-allowed;">Link not posted</button>`;
         } else if (isFreeTrial) {
-          primaryBtnHTML = `<a href="checkout.html?course=${c.id}" class="btn btn-primary" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; background: #d29922; color:#000;"><span class="material-symbols-outlined" style="font-size:1rem; margin-right:4px;">upgrade</span> Upgrade</a>`;
+          primaryBtnHTML = `<a href="/checkout?course=${c.id}" class="btn btn-primary" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; background: #d29922; color:#000;"><span class="material-symbols-outlined" style="font-size:1rem; margin-right:4px;">upgrade</span> Upgrade</a>`;
         } else {
           primaryBtnHTML = `<button disabled class="btn btn-disabled" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; background:#e5e7eb; color:#9ca3af; cursor:not-allowed;">No Class Today</button>`;
         }
@@ -1323,7 +1323,7 @@
 
     async function logout() {
       await window.supabaseClient.auth.signOut();
-      window.location.href = 'index.html';
+      window.location.href = '/';
     }
 
     // ── COURSE MATERIALS (Student) ───────────────────────────────────────

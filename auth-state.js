@@ -42,10 +42,10 @@ function redirectBasedOnRole(role) {
   // profiles.role is stored with mixed casing ('Teacher' and 'teacher' both exist),
   // so an exact match sent teachers and admins to the student dashboard.
   const r = (role || '').toLowerCase();
-  if (r === 'admin') return 'admin.html';
-  if (r === 'teacher') return 'dashboard-teacher.html';
-  if (r === 'parent') return 'dashboard-parent.html';
-  return 'dashboard-student.html';
+  if (r === 'admin') return '/admin';
+  if (r === 'teacher') return '/dashboard-teacher';
+  if (r === 'parent') return '/dashboard-parent';
+  return '/dashboard-student';
 }
 
 /**
@@ -129,13 +129,13 @@ window.handleLogout = async function() {
     document.body.appendChild(toast);
     
     setTimeout(() => {
-      window.location.href = 'index.html';
+      window.location.href = '/';
     }, 1500);
     
   } catch (error) {
     console.error("Error logging out:", error);
     alert("Logout failed. Please try again.");
-    window.location.href = 'index.html';
+    window.location.href = '/';
   }
 }
 
@@ -194,7 +194,7 @@ async function updateNavbar() {
         console.warn("User profile not found. Force logging out stale session.");
       }
       
-      window.location.href = 'index.html';
+      window.location.href = '/';
       return;
     }
     // ────────────────────────────────────────────────────────
@@ -236,13 +236,13 @@ async function updateNavbar() {
           <a href="${dashboardUrl}">
             <span class="material-symbols-outlined">space_dashboard</span> My Dashboard
           </a>
-          <a href="courses.html">
+          <a href="/courses">
             <span class="material-symbols-outlined">library_books</span> My Courses
           </a>
           <a href="#" onclick="if(window.toggleUstadAI) toggleUstadAI(); return false;">
             <span class="material-symbols-outlined">smart_toy</span> Athenaeum Assistant
           </a>
-          <a href="community.html">
+          <a href="/community">
             <span class="material-symbols-outlined">forum</span> Community Feed
           </a>
           <a href="#">
@@ -321,7 +321,7 @@ async function updateHeroSection() {
         <a href="${dashboardUrl}" class="btn btn-primary btn-lg">
           Go to Dashboard <span class="material-symbols-outlined">rocket_launch</span>
         </a>
-        <a href="courses.html" class="btn btn-outline btn-lg">
+        <a href="/courses" class="btn btn-outline btn-lg">
           Browse Courses
         </a>
       `;
@@ -428,10 +428,10 @@ window.startCourse = async function(courseId) {
     if (meetLink) {
       window.open(meetLink, '_blank', 'noopener');
     } else {
-      window.location.href = 'mock-exam.html';
+      window.location.href = '/mock-exam';
     }
   } catch (e) {
     console.error(e);
-    window.location.href = 'mock-exam.html';
+    window.location.href = '/mock-exam';
   }
 };

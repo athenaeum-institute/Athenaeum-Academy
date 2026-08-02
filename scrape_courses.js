@@ -1,5 +1,5 @@
 const fs = require('fs');
-const html = fs.readFileSync('courses.html', 'utf8');
+const html = fs.readFileSync('/courses', 'utf8');
 
 const categories = [...html.matchAll(/class="filter-btn[^>]*>([^<]+)<\/button>/g)].map(m => m[1].trim());
 console.log("CATEGORIES:\n", categories);

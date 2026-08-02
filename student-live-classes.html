@@ -97,13 +97,13 @@
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <a href="index.html" class="sidebar-brand" style="font-family:'Merriweather',serif">🎓 Athenaeum</a>
+      <a href="/" class="sidebar-brand" style="font-family:'Merriweather',serif">🎓 Athenaeum</a>
     </div>
     <div class="sidebar-nav">
-      <a href="dashboard-student.html" class="nav-item"><span class="material-symbols-outlined">dashboard</span> Overview</a>
-      <a href="courses.html" class="nav-item"><span class="material-symbols-outlined">menu_book</span> My Courses</a>
-      <a href="student-live-classes.html" class="nav-item active"><span class="material-symbols-outlined">videocam</span> Live Classes</a>
-      <a href="mock-exam.html" class="nav-item"><span class="material-symbols-outlined">quiz</span> Mock Exams</a>
+      <a href="/dashboard-student" class="nav-item"><span class="material-symbols-outlined">dashboard</span> Overview</a>
+      <a href="/courses" class="nav-item"><span class="material-symbols-outlined">menu_book</span> My Courses</a>
+      <a href="/student-live-classes" class="nav-item active"><span class="material-symbols-outlined">videocam</span> Live Classes</a>
+      <a href="/mock-exam" class="nav-item"><span class="material-symbols-outlined">quiz</span> Mock Exams</a>
     </div>
     <div class="sidebar-footer">
       <div class="user-profile">
@@ -123,7 +123,7 @@
         <h1>Live Classes</h1>
       </div>
       <div class="header-actions" style="display:flex; align-items:center; gap:1rem;">
-        <a href="index.html" class="glass-btn">
+        <a href="/" class="glass-btn">
           <span class="material-symbols-outlined">home</span> Home
         </a>
         <button class="icon-btn" title="Logout" onclick="logout()">
@@ -151,7 +151,7 @@
       // 1. Get user profile
       const userRes = await window.supabaseClient.auth.getUser();
       if (!userRes.data.user) {
-        window.location.href = 'auth.html';
+        window.location.href = '/auth';
         return;
       }
       const user = userRes.data.user;
@@ -209,7 +209,7 @@
           <span class="material-symbols-outlined empty-icon">event_busy</span>
           <h2 style="margin-bottom:1rem; font-family:'Merriweather';">No Enrolled Courses</h2>
           <p style="color:var(--muted); margin-bottom:1.5rem;">You have no live classes yet. Enroll in a course to access live sessions.</p>
-          <a href="courses.html" class="btn btn-primary" style="font-size:1.1rem; padding:0.75rem 2rem;">Browse Courses</a>
+          <a href="/courses" class="btn btn-primary" style="font-size:1.1rem; padding:0.75rem 2rem;">Browse Courses</a>
         </div>
       `;
     }
@@ -357,7 +357,7 @@
 
     async function logout() {
       await window.supabaseClient.auth.signOut();
-      window.location.href = 'index.html';
+      window.location.href = '/';
     }
 
     window.onload = init;

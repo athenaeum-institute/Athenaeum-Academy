@@ -557,7 +557,7 @@ if (btnSearch && searchOverlay) {
       resultsContainer.style.display = 'block';
       if (filtered.length > 0) {
         resultsContainer.innerHTML = filtered.map(c => `
-          <a href="course-details.html?id=${c.id}" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--clr-surface-high); text-decoration: none; color: inherit; transition: background 0.2s;">
+          <a href="/course-details?id=${c.id}" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--clr-surface-high); text-decoration: none; color: inherit; transition: background 0.2s;">
             <img src="${esc(safeUrl(c.thumbnail_url) || 'https://via.placeholder.com/60x40')}" style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;">
             <div>
               <div style="font-weight: 600; font-size: 14px; color: var(--clr-primary);">${esc(c.title)}</div>

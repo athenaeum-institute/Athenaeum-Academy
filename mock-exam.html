@@ -558,7 +558,7 @@
 <body>
 
   <nav class="exam-nav">
-    <a href="dashboard-student.html" class="nav-brand">🎓 Athenaeum</a>
+    <a href="/dashboard-student" class="nav-brand">🎓 Athenaeum</a>
     <div class="nav-center" id="nav-center-info">
       <span class="badge badge-warn"><span class="material-symbols-outlined" style="font-size:1rem;">quiz</span> Mock
         Exam Center</span>
@@ -587,7 +587,7 @@
     <h2 style="margin-bottom:1rem">Daily Limit Reached</h2>
     <p style="color:var(--muted); margin-bottom:2rem; line-height:1.5;">Free trial users can only take 2 exams per day.
       Upgrade to Premium for unlimited access!</p>
-    <a href="dashboard-student.html" class="btn btn-primary" style="width:100%">Upgrade Now</a>
+    <a href="/dashboard-student" class="btn btn-primary" style="width:100%">Upgrade Now</a>
   </div>
 
   <!-- SCREEN 2: INSTRUCTIONS -->
@@ -706,7 +706,7 @@
         Assalam o Alaikum! Maine dekha tumne exam diya. Koi question explain karwana hai?
       </div>
       <div style="padding:1rem; border-top:1px solid var(--border); background:var(--bg)">
-        <a href="dashboard-student.html" class="btn btn-outline"
+        <a href="/dashboard-student" class="btn btn-outline"
           style="width:100%; font-size:.85rem; justify-content:center;">Open Full Chat</a>
       </div>
     </div>
@@ -733,7 +733,7 @@
         loadExamList();
       } catch (e) {
         console.error(e);
-        window.location.href = 'auth.html';
+        window.location.href = '/auth';
       }
     }
 
@@ -770,7 +770,7 @@
             
             ${e.isEnrolled ?
             `<button class="btn btn-primary" onclick="openInstructions('${e.id}')">Start Exam</button>` :
-            `<a href="student-live-classes.html" class="btn btn-outline"><span class="material-symbols-outlined">videocam</span> Enroll to Unlock</a>`
+            `<a href="/student-live-classes" class="btn btn-outline"><span class="material-symbols-outlined">videocam</span> Enroll to Unlock</a>`
           }
           </div>
         `).join('');

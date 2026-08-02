@@ -34,7 +34,7 @@
     
     <div class="auth-form-wrapper" id="verify-section">
       <div class="auth-header">
-        <a href="index.html" class="auth-logo">
+        <a href="/" class="auth-logo">
           <span class="material-symbols-outlined">account_balance</span>
           Athenaeum
         </a>
@@ -72,7 +72,7 @@
       <h2 style="font-family: var(--font-heading); margin-bottom: 0.5rem; font-size: 1.8rem;">Access Granted!</h2>
       <p style="color: var(--clr-muted); margin-bottom: 2rem; line-height: 1.6;">Your teacher account has been verified. You are being redirected to your dashboard.</p>
       
-      <a id="success-dashboard-btn" href="dashboard-teacher.html" class="btn btn-primary">
+      <a id="success-dashboard-btn" href="/dashboard-teacher" class="btn btn-primary">
         Go to Dashboard (<span id="countdown">3</span>)
       </a>
     </div>
@@ -90,7 +90,7 @@
       // 1. Ensure user is logged in
       const user = await getCurrentUser();
       if (!user) {
-        window.location.href = 'auth.html';
+        window.location.href = '/auth';
         return;
       }
 
@@ -137,7 +137,7 @@
               if(counterEl) counterEl.innerText = count;
               if (count <= 0) {
                 clearInterval(interval);
-                window.location.href = 'dashboard-teacher.html';
+                window.location.href = '/dashboard-teacher';
               }
             }, 1000);
           } else {

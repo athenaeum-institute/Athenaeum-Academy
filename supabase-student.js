@@ -78,7 +78,7 @@ class AthenaeumStudentService {
         ? 'Your account has been removed. Please contact support.'
         : 'Your account has been blocked. Please contact support.';
       alert(msg);
-      window.location.href = 'index.html';
+      window.location.href = '/';
       throw new Error('Account ' + profile.status);
     }
     // ─────────────────────────────────────────────────────────

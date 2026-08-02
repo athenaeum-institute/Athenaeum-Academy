@@ -266,36 +266,36 @@
   <!-- Navbar Placeholder -->
   <header id="navbar" class="navbar">
     <nav class="container nav-inner">
-      <a href="index.html" class="logo">
+      <a href="/" class="logo">
         <img src="logo_transparent.png" alt="Athenaeum Logo" style="height: 40px; width: auto; object-fit: contain;"
           loading="lazy" decoding="async" />
         <span class="logo-text">Athenaeum</span>
       </a>
       <ul class="nav-links" id="nav-links">
-        <li><a href="courses.html" class="nav-link">Courses</a></li>
+        <li><a href="/courses" class="nav-link">Courses</a></li>
         <li class="nav-dropdown">
           <a href="javascript:void(0)" class="nav-link has-dropdown">Academics <span class="material-symbols-outlined"
               style="font-size:18px; vertical-align:middle; margin-top:-3px;">keyboard_arrow_down</span></a>
           <ul class="dropdown-menu">
-            <li><a href="courses.html">O/A Levels</a></li>
-            <li><a href="courses.html">Matric/Inter</a></li>
+            <li><a href="/courses">O/A Levels</a></li>
+            <li><a href="/courses">Matric/Inter</a></li>
           </ul>
         </li>
-        <li><a href="courses.html?tab=tech" class="nav-link">Tech Skills</a></li>
-        <li><a href="community.html" class="nav-link">Community Feed</a></li>
-        <li><a href="about.html" class="nav-link">About</a></li>
-        <li><a href="contact.html" class="nav-link">Contact</a></li>
+        <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
+        <li><a href="/community" class="nav-link">Community Feed</a></li>
+        <li><a href="/about" class="nav-link">About</a></li>
+        <li><a href="/contact" class="nav-link">Contact</a></li>
       </ul>
       <div class="nav-actions">
-        <a href="auth.html" class="btn btn-ghost" id="btn-login">Login</a>
-        <a href="courses.html" class="btn btn-primary" id="btn-start-learning">Start Learning</a>
+        <a href="/auth" class="btn btn-ghost" id="btn-login">Login</a>
+        <a href="/courses" class="btn btn-primary" id="btn-start-learning">Start Learning</a>
       </div>
     </nav>
   </header>
 
   <nav class="breadcrumbs">
     <div class="container">
-      <a href="index.html">Home</a> &gt; <a href="courses.html">Courses</a> &gt; <span id="bc-title">Loading...</span>
+      <a href="/">Home</a> &gt; <a href="/courses">Courses</a> &gt; <span id="bc-title">Loading...</span>
     </div>
   </nav>
 
@@ -357,13 +357,13 @@
   <div id="error-content" class="container text-center" style="display: none; padding: 5rem 0; min-height: 50vh;">
     <h2 style="font-family: var(--font-heading); margin-bottom: 1rem;">Course not found</h2>
     <p style="margin-bottom: 2rem;">The course you are looking for does not exist or has been removed.</p>
-    <a href="courses.html" class="btn btn-primary" style="margin: 0 auto;">Browse Courses</a>
+    <a href="/courses" class="btn btn-primary" style="margin: 0 auto;">Browse Courses</a>
   </div>
 
   <footer class="footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <a href="index.html" class="logo footer-logo">
+        <a href="/" class="logo footer-logo">
           <img src="logo_transparent.png" alt="Athenaeum Logo" style="height: 50px; width: auto; object-fit: contain;"
             loading="lazy" decoding="async" />
           <span class="logo-text">Athenaeum</span>
@@ -436,7 +436,7 @@
         // set at runtime. A static canonical in the <head> would tell Google that
         // every course is the same URL and collapse them into one result.
         (function setCourseSeo() {
-          const url = 'https://athenaeumacademy.com/course-details.html?id=' + encodeURIComponent(course.id);
+          const url = 'https://athenaeumacademy.com/course-details?id=' + encodeURIComponent(course.id);
           const pageTitle = course.title + ' | Athenaeum Academy';
           document.title = pageTitle;
 

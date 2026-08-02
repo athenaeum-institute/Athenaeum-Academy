@@ -212,13 +212,13 @@
         } catch (e) { console.error('Welcome email failed:', e); }
       }
 
-      let dashboardUrl = 'dashboard-student.html';
+      let dashboardUrl = '/dashboard-student';
       const safeRole = (role || '').toLowerCase();
 
-      if (safeRole === 'admin') dashboardUrl = 'admin.html';
-      else if (safeRole === 'teacher') dashboardUrl = 'dashboard-teacher.html';
-      else if (safeRole === 'parent') dashboardUrl = 'dashboard-parent.html';
-      else if (storedRole === 'Teacher') dashboardUrl = 'teacher-verify.html';
+      if (safeRole === 'admin') dashboardUrl = '/admin';
+      else if (safeRole === 'teacher') dashboardUrl = '/dashboard-teacher';
+      else if (safeRole === 'parent') dashboardUrl = '/dashboard-parent';
+      else if (storedRole === 'Teacher') dashboardUrl = '/teacher-verify';
 
       try {
         await processPendingFreeTrial(user.id);
@@ -274,7 +274,7 @@
   <div class="auth-container">
     <!-- Centered Auth Form (Glassmorphism) -->
     <div class="auth-form-wrapper">
-      <a href="index.html" class="auth-brand">
+      <a href="/" class="auth-brand">
         🎓 Athenaeum
       </a>
 
@@ -353,7 +353,7 @@
         const { data, error } = await window.supabaseClient.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: window.location.origin + '/auth.html', // Redirect back to auth.html to handle role processing
+            redirectTo: window.location.origin + '/auth', // Redirect back to auth.html to handle role processing
             queryParams: {
               access_type: 'offline',
               prompt: 'consent',
@@ -375,7 +375,7 @@
         if (data && data.user) {
           await processPendingFreeTrial(data.user.id);
         }
-        window.location.href = 'dashboard-student.html';
+        window.location.href = '/dashboard-student';
       } catch (err) {
         console.error("Passkey Auth Error:", err);
         alert(err.message || 'Passkey login failed. Please ensure you have registered a passkey.');

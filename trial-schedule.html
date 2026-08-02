@@ -277,8 +277,8 @@
 
     <!-- Nav -->
     <nav class="page-nav" style="background:#005088;">
-      <a href="index.html" class="brand" style="font-family:'Merriweather',serif;">🎓 Athenaeum</a>
-      <a href="courses.html"
+      <a href="/" class="brand" style="font-family:'Merriweather',serif;">🎓 Athenaeum</a>
+      <a href="/courses"
         style="color:rgba(255,255,255,.8); font-size:.9rem; font-weight:600; display:flex; align-items:center; gap:.25rem; text-decoration:none;">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">arrow_back</span> Cancel
       </a>
@@ -385,7 +385,7 @@
             Thank you <span id="success-name-display"></span>! Your free trial for <span id="success-course-display"></span> has been confirmed.<br>
             We will contact you at <span id="success-phone-display"></span> within 24 hours with your class joining details.
           </p>
-          <a href="courses.html" style="display:inline-block; margin-top:20px; padding:12px 32px; background:#1a1060; color:white; border-radius:8px; text-decoration:none;">
+          <a href="/courses" style="display:inline-block; margin-top:20px; padding:12px 32px; background:#1a1060; color:white; border-radius:8px; text-decoration:none;">
             Browse All Courses →
           </a>
         </div>
@@ -480,7 +480,7 @@
 
         if (!user) {
           localStorage.setItem('pendingFreeTrial', JSON.stringify(formData));
-          window.location.href = 'auth.html?mode=register&redirect=free-trial';
+          window.location.href = '/auth?mode=register&redirect=free-trial';
           return;
         }
 
