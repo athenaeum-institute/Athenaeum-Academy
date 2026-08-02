@@ -138,17 +138,21 @@
       const isNewUser = !profile;
 
       const storedRole = localStorage.getItem('oauthSelectedRole');
-      if (storedRole) {
-        localStorage.removeItem('oauthSelectedRole');
-        role = storedRole === 'Teacher' ? 'student' : storedRole;
+      if (storedRole) localStorage.removeItem('oauthSelectedRole');
 
-        // Do not downgrade a verified Teacher. Role casing is inconsistent in the
-        // table ('Teacher', 'teacher', 'student', 'Student'), so compare loosely.
-        if (profile && (profile.role || '').toLowerCase() === 'teacher') {
-          role = profile.role;
-        }
-      } else if (profile && profile.role) {
+      // The picker on the login page only decides where a BRAND-NEW account starts.
+      // It must never rewrite a role that already exists: the old code guarded only
+      // Teachers, so an admin who picked "Teacher" (or "Parent") had their role
+      // overwritten with 'student'. is_admin() reads profiles.role, so that silently
+      // revoked every admin RLS policy and locked them out of the admin panel until
+      // someone fixed the row by hand. A student picking "Parent" also self-promoted.
+      if (profile && profile.role) {
         role = profile.role;
+      } else if (storedRole) {
+        // Choosing "Teacher" does not grant the teacher role — that requires
+        // redeeming an access code on teacher-verify.html, which the redirect
+        // below sends them to.
+        role = storedRole === 'Teacher' ? 'Student' : storedRole;
       }
 
       const fullName = profile?.full_name
@@ -175,8 +179,10 @@
             streak_days: 1,
             last_login_date: new Date().toISOString()
           }, { onConflict: 'id' });
-        } else if (storedRole) {
-          // Update profile with the stored role
+        } else if (!profile.role) {
+          // Existing row that somehow has no role yet — seed it. Deliberately not
+          // keyed off storedRole any more, so signing in can never rewrite a role
+          // the account already has.
           await window.supabaseClient.from('profiles').upsert({
             id: user.id,
             full_name: fullName,
