@@ -115,13 +115,15 @@
       }
 
       // Fetch Real Data from Supabase
+      let classData = null;
       try {
-        const { data: classData, error } = await window.supabaseClient
+        const { data, error } = await window.supabaseClient
           .from('live_classes')
-          .select('title, teacher_name')
+          .select('title, teacher_name, teacher_id')
           .eq('jitsi_room_name', room)
           .single();
 
+        classData = data;
         if (classData) {
           document.getElementById('header-title').innerText = classData.title;
           document.getElementById('header-teacher').innerText = '• ' + classData.teacher_name;
@@ -140,7 +142,21 @@
         return;
       }
 
-      const displayName = user.user_metadata?.full_name || user.email || 'Student';
+      // Who is this person? The teacher who scheduled the class hosts it; admins can host too.
+      let profile = null;
+      try { profile = await getUserProfile(user.id); } catch (e) { console.error(e); }
+
+      const role = (profile?.role || 'Student').toLowerCase();
+      const isHost = (classData && classData.teacher_id === user.id) || role === 'admin';
+
+      const displayName = profile?.full_name
+        || user.user_metadata?.full_name
+        || user.email
+        || (isHost ? 'Teacher' : 'Student');
+
+      if (isHost) {
+        document.getElementById('header-teacher').innerText += ' • You are the host';
+      }
 
       if (window.location.protocol === 'file:') {
         alert("⚠️ WARNING: Jitsi Camera/Microphone will NOT work when opening files directly (file://). You MUST use a local server like VS Code Live Server (http://127.0.0.1:5500) or deploy to a real website (https://...) for video/audio to work.");
@@ -159,7 +175,10 @@
         configOverwrite: {
           startWithAudioMuted: false,
           startWithVideoMuted: false,
-          prejoinPageEnabled: true // Enable prejoin page to allow browser permission prompts
+          prejoinPageEnabled: true, // Enable prejoin page to allow browser permission prompts
+          // Knock straight away instead of showing a dead-end "waiting" dialog. The host
+          // auto-admits below, so nobody has to sit and wait for a manual approval.
+          lobby: { autoKnock: true, enableChat: false }
         },
         interfaceConfigOverwrite: {
           SHOW_JITSI_WATERMARK: false,
@@ -171,8 +190,53 @@
 
       const api = new JitsiMeetExternalAPI(domain, options);
 
+      // ── Host / lobby handling ──────────────────────────────────
+      // Jitsi hands moderator to whoever is in the room first. If someone else got
+      // there ahead of the teacher and left the lobby on, the teacher would be stuck
+      // knocking on the door of their own class. So the moment this client is granted
+      // moderator we turn the lobby off, and until then we queue anyone knocking and
+      // admit them as soon as we can.
+      let isModerator = false;
+      const pendingKnocks = [];
+
+      function admitKnockingParticipant(id) {
+        try {
+          api.executeCommand('answerKnockingParticipant', id, true);
+        } catch (e) {
+          console.error('Could not admit participant', e);
+        }
+      }
+
+      api.addEventListener('participantRoleChanged', (event) => {
+        if (event.role !== 'moderator') return;
+
+        isModerator = true;
+
+        if (isHost) {
+          // Open the room up so students join directly rather than asking permission.
+          try { api.executeCommand('toggleLobby', false); } catch (e) { console.error(e); }
+        }
+
+        while (pendingKnocks.length) {
+          admitKnockingParticipant(pendingKnocks.shift());
+        }
+      });
+
+      api.addEventListener('knockingParticipant', (event) => {
+        const id = event?.participant?.id;
+        if (!id) return;
+
+        if (isModerator) admitKnockingParticipant(id);
+        else pendingKnocks.push(id);
+      });
+
       api.addEventListener('readyToClose', () => {
-        window.location.href = 'dashboard-student.html';
+        let returnUrl = 'dashboard-student.html';
+        if (role === 'admin') returnUrl = 'admin.html';
+        else if (role === 'teacher') returnUrl = 'dashboard-teacher.html';
+        else if (role === 'parent') returnUrl = 'dashboard-parent.html';
+
+        window.location.href = returnUrl;
       });
     });
 
