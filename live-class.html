@@ -20,18 +20,11 @@
     rel="stylesheet">
   <link rel="stylesheet" href="lms.css">
   <link rel="stylesheet" href="athenaeum-assistant.css?v=2">
-  <style>
-    body {
-      overflow: hidden;
-    }
-  </style>
   <!-- Optimize DNS Resolution for External APIs & Assets -->
   <link rel="preconnect" href="https://hgbaqaofrkljmrvcaisp.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <!-- The Jitsi external_api.js is loaded at runtime: JaaS (8x8.vc) when a token is
-       available, otherwise the public meet.jit.si build. See loadJitsiScript(). -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
   <script src="auth-state.js"></script>
@@ -69,267 +62,85 @@
     <a href="index.html" class="brand">🎓 Athenaeum</a>
 
     <div class="nav-center">
-      <span class="live-indicator">
-        <span class="material-symbols-outlined" style="font-size:1.1rem;margin-right:4px;">radio_button_checked</span>
-        LIVE
-      </span>
-      <span id="header-title" style="font-weight:700; color:#fff;">Loading Class...</span>
+      <span id="header-title" style="font-weight:700; color:#fff;">Live Classes</span>
       <span id="header-teacher" style="opacity:.6; font-size:.8rem;"></span>
     </div>
 
     <div class="nav-right">
-      <button class="btn btn-ghost" onclick="testMedia()" style="color:var(--accent); border: 1px solid var(--accent); padding: 4px 8px; font-size: 12px; margin-right: 10px;">
-        <span class="material-symbols-outlined" style="font-size: 14px; margin-right: 4px;">science</span> Test Mic/Cam
-      </button>
-
-    <div class="nav-right">
-      <a href="javascript:history.back()" class="btn btn-ghost btn-sm">
-        <span class="material-symbols-outlined">arrow_back</span> Go Back
+      <a href="student-live-classes.html" class="btn btn-ghost btn-sm">
+        <span class="material-symbols-outlined">calendar_month</span> My Classes
       </a>
     </div>
   </nav>
 
-  <!-- ── Main Live Layout ────────────────────────────────── -->
-  <div class="live-layout">
-
-    <!-- Video Stage (Jitsi Meet Integration) -->
-    <div class="video-stage"
-      style="width: 100%; padding: 0; background: transparent; border: none; display: flex; justify-content: center; align-items: center;">
-      <div id="meet-container"
-        style="width: 100%; height: calc(100vh - 60px); border: none;">
-      </div>
+  <!-- ── Redirect notice ─────────────────────────────────── -->
+  <div class="live-layout" style="display:flex; align-items:center; justify-content:center; min-height:calc(100vh - 60px);">
+    <div style="text-align:center; max-width:460px; padding:2rem;">
+      <span class="material-symbols-outlined" style="font-size:56px; color:var(--accent);">video_camera_front</span>
+      <h1 id="status-title" style="font-family:'Merriweather'; font-size:1.4rem; margin:1rem 0 0.5rem;">
+        Opening your class…
+      </h1>
+      <p id="status-text" style="color:var(--muted); line-height:1.6;">
+        One moment while we find the meeting link.
+      </p>
+      <a id="status-action" href="student-live-classes.html" class="btn btn-primary" style="margin-top:1.25rem; display:none;">
+        Go to My Classes
+      </a>
     </div>
   </div>
 
   <script>
-    // meet.jit.si (the free public server) will not hand moderator to an anonymous
-    // guest — the host has to sign in to Jitsi once. Tell the host that instead of
-    // leaving them staring at a "waiting for a moderator" screen.
-    function showHostHint() {
-      const hint = document.createElement('div');
-      hint.id = 'host-hint';
-      hint.style.cssText = 'position:fixed; bottom:16px; left:16px; right:16px; max-width:520px; margin:0 auto; z-index:9999; background:#111827; color:#f9fafb; border:1px solid #00d2ff; border-radius:10px; padding:12px 40px 12px 14px; font-size:13px; line-height:1.5; box-shadow:0 8px 24px rgba(0,0,0,.4);';
-      hint.innerHTML = `
-        <strong style="color:#00d2ff;">You are the host of this class.</strong><br>
-        If Jitsi says <em>"Waiting for a moderator"</em> or <em>"someone will let you in"</em>,
-        click <strong>"I am the host"</strong> and sign in with Google to start the class.
-        <button type="button" aria-label="Dismiss"
-          style="position:absolute; top:8px; right:10px; background:none; border:none; color:#9ca3af; font-size:18px; cursor:pointer; line-height:1;">&times;</button>`;
-      hint.querySelector('button').onclick = () => hint.remove();
-      document.body.appendChild(hint);
-    }
-
-    function loadJitsiScript(src) {
-      return new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = src;
-        s.async = true;
-        s.onload = resolve;
-        s.onerror = () => reject(new Error('Failed to load ' + src));
-        document.head.appendChild(s);
-      });
-    }
-
-    // Ask our own backend for a JaaS token. The backend decides whether this person is
-    // the host — the browser never gets to claim it. Returns null when JaaS is not
-    // configured yet, in which case we fall back to the public meet.jit.si server.
-    async function fetchMeetingToken(room) {
-      try {
-        const { data: { session } } = await window.supabaseClient.auth.getSession();
-        if (!session?.access_token) return null;
-
-        const resp = await fetch('/api/jitsi-token', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${session.access_token}`
-          },
-          body: JSON.stringify({ room })
-        });
-
-        if (!resp.ok) {
-          if (resp.status !== 501) {
-            console.warn('Meeting token request failed:', resp.status, await resp.text());
-          }
-          return null;
-        }
-
-        return await resp.json();
-      } catch (err) {
-        console.warn('Could not reach the meeting token endpoint:', err);
-        return null;
-      }
-    }
-
-    // Jitsi Meet Integration
+    // Classes run on Google Meet now — the teacher pastes the link when scheduling.
+    // This page is kept because "Live Classes" nav links across the site point here:
+    // with ?room= it forwards to that class's meeting link, otherwise it just sends
+    // the student to their class list.
     document.addEventListener('DOMContentLoaded', async () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const room = urlParams.get('room');
-      const title = urlParams.get('title');
-      const teacher = urlParams.get('teacher');
+      const titleEl = document.getElementById('status-title');
+      const textEl = document.getElementById('status-text');
+      const actionEl = document.getElementById('status-action');
+
+      function stop(title, text) {
+        titleEl.innerText = title;
+        textEl.innerText = text;
+        actionEl.style.display = 'inline-flex';
+      }
+
+      const room = new URLSearchParams(window.location.search).get('room');
 
       if (!room) {
-        alert("Invalid class link. Please go back to dashboard and click Join Class again.");
-        window.history.back();
+        window.location.replace('student-live-classes.html');
         return;
       }
 
-      // Fetch Real Data from Supabase
-      let classData = null;
       try {
-        const { data, error } = await window.supabaseClient
+        const { data } = await window.supabaseClient
           .from('live_classes')
-          .select('title, teacher_name, teacher_id')
+          .select('title, teacher_name, meeting_link')
           .eq('jitsi_room_name', room)
-          .single();
+          .maybeSingle();
 
-        classData = data;
-        if (classData) {
-          document.getElementById('header-title').innerText = classData.title;
-          document.getElementById('header-teacher').innerText = '• ' + classData.teacher_name;
-        } else {
-          document.getElementById('header-title').innerText = 'Live Class';
+        if (!data) {
+          stop('Class not found', 'We could not find that class. It may have been cancelled or removed.');
+          return;
         }
+
+        document.getElementById('header-title').innerText = data.title || 'Live Class';
+        if (data.teacher_name) {
+          document.getElementById('header-teacher').innerText = '• ' + data.teacher_name;
+        }
+
+        const link = window.safeMeetingLink(data.meeting_link);
+        if (!link) {
+          stop('No meeting link yet', 'Your teacher has not posted the Google Meet link for this class yet. Please check back shortly.');
+          return;
+        }
+
+        window.location.replace(link);
       } catch (err) {
-        console.error("Error fetching class data", err);
-        document.getElementById('header-title').innerText = 'Live Class';
+        console.error('Could not resolve class link', err);
+        stop('Something went wrong', 'We could not open that class. Please go back and try again.');
       }
-
-      // Wait for supabase session
-      const { data: { user } } = await window.supabaseClient.auth.getUser();
-      if (!user) {
-        window.location.href = 'auth.html';
-        return;
-      }
-
-      // Who is this person? The teacher who scheduled the class hosts it; admins can host too.
-      let profile = null;
-      try { profile = await getUserProfile(user.id); } catch (e) { console.error(e); }
-
-      const role = (profile?.role || 'Student').toLowerCase();
-      const isHost = (classData && classData.teacher_id === user.id) || role === 'admin';
-
-      const displayName = profile?.full_name
-        || user.user_metadata?.full_name
-        || user.email
-        || (isHost ? 'Teacher' : 'Student');
-
-      if (isHost) {
-        document.getElementById('header-teacher').innerText += ' • You are the host';
-      }
-
-      if (window.location.protocol === 'file:') {
-        alert("⚠️ WARNING: Jitsi Camera/Microphone will NOT work when opening files directly (file://). You MUST use a local server like VS Code Live Server (http://127.0.0.1:5500) or deploy to a real website (https://...) for video/audio to work.");
-      }
-
-      // Prefer JaaS: the token names the teacher as moderator, so the room opens for
-      // them immediately and students walk straight in. Fall back to the public server
-      // when JaaS credentials are not configured on the deployment.
-      const meeting = await fetchMeetingToken(room);
-
-      let domain = 'meet.jit.si';
-      let roomName = room;
-
-      if (meeting && meeting.jwt) {
-        domain = '8x8.vc';
-        roomName = `${meeting.appId}/${room}`;
-        await loadJitsiScript(`https://8x8.vc/${meeting.appId}/external_api.js`);
-      } else {
-        // Public server: nobody is moderator until a human signs in to Jitsi itself.
-        await loadJitsiScript('https://meet.jit.si/external_api.js');
-        if (isHost) showHostHint();
-      }
-
-      const options = {
-        roomName: roomName,
-        width: '100%',
-        height: '100%',
-        parentNode: document.querySelector('#meet-container'),
-        userInfo: {
-          displayName: displayName,
-          email: user.email
-        },
-        configOverwrite: {
-          startWithAudioMuted: false,
-          startWithVideoMuted: false,
-          prejoinPageEnabled: true // Enable prejoin page to allow browser permission prompts
-          // NOTE: do NOT set lobby.autoKnock here. It silently puts everyone into the
-          // "waiting for someone to let you in" state and hides Jitsi's "I am the host"
-          // sign-in link, which is currently the only way to get a moderator into the room.
-        },
-        interfaceConfigOverwrite: {
-          SHOW_JITSI_WATERMARK: false,
-          SHOW_BRAND_WATERMARK: false,
-          SHOW_POWERED_BY: false,
-          DISABLE_JOIN_LEAVE_NOTIFICATIONS: true
-        }
-      };
-
-      if (meeting && meeting.jwt) {
-        options.jwt = meeting.jwt;
-      }
-
-      const api = new JitsiMeetExternalAPI(domain, options);
-
-      // ── Host / lobby handling ──────────────────────────────────
-      // Jitsi hands moderator to whoever is in the room first. If someone else got
-      // there ahead of the teacher and left the lobby on, the teacher would be stuck
-      // knocking on the door of their own class. So the moment this client is granted
-      // moderator we turn the lobby off, and until then we queue anyone knocking and
-      // admit them as soon as we can.
-      let isModerator = false;
-      const pendingKnocks = [];
-
-      function admitKnockingParticipant(id) {
-        try {
-          api.executeCommand('answerKnockingParticipant', id, true);
-        } catch (e) {
-          console.error('Could not admit participant', e);
-        }
-      }
-
-      api.addEventListener('participantRoleChanged', (event) => {
-        if (event.role !== 'moderator') return;
-
-        isModerator = true;
-
-        if (isHost) {
-          // Open the room up so students join directly rather than asking permission.
-          try { api.executeCommand('toggleLobby', false); } catch (e) { console.error(e); }
-        }
-
-        while (pendingKnocks.length) {
-          admitKnockingParticipant(pendingKnocks.shift());
-        }
-      });
-
-      api.addEventListener('knockingParticipant', (event) => {
-        const id = event?.participant?.id;
-        if (!id) return;
-
-        if (isModerator) admitKnockingParticipant(id);
-        else pendingKnocks.push(id);
-      });
-
-      api.addEventListener('readyToClose', () => {
-        let returnUrl = 'dashboard-student.html';
-        if (role === 'admin') returnUrl = 'admin.html';
-        else if (role === 'teacher') returnUrl = 'dashboard-teacher.html';
-        else if (role === 'parent') returnUrl = 'dashboard-parent.html';
-
-        window.location.href = returnUrl;
-      });
     });
-
-    async function testMedia() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        stream.getTracks().forEach(t => t.stop());
-        alert("Success! Your browser natively allows Camera and Microphone! ✅\nIf Jitsi still shows them disabled, it might be a Jitsi meeting policy or another app using the camera.");
-      } catch (err) {
-        alert("Failed to access Camera/Microphone directly! ❌\nError: " + err.name + " - " + err.message + "\n\nThis means the browser or OS is blocking access, OR another app is using the camera.");
-      }
-    }
   </script>
 
   <!-- Athenaeum Assistant Widget (with Supabase for auth check) -->

@@ -2100,6 +2100,10 @@
             <input class="l-input" type="datetime-local" id="lc-end">
           </div>
         </div>
+        <div class="form-group">
+          <label class="form-label">Google Meet Link</label>
+          <input class="l-input" type="url" id="lc-link" placeholder="https://meet.google.com/abc-defg-hij">
+        </div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-ghost" onclick="closeModal('live-modal')">Cancel</button>
@@ -2990,7 +2994,7 @@
               <td><span class="badge ${badge}">${status.toUpperCase()}</span></td>
               <td>
                 <div style="display:flex;gap:0.25rem;">
-                  ${status === 'live' || status === 'scheduled' ? `<a href="live-class.html?room=${encodeURIComponent(c.jitsi_room_name)}&title=${encodeURIComponent(c.title)}&teacher=${encodeURIComponent(c.teacher_name || '')}" class="btn btn-primary btn-sm" target="_blank" style="padding:4px 8px;">Join</a>` : ''}
+                  ${(status === 'live' || status === 'scheduled') && window.safeMeetingLink(c.meeting_link) ? `<a href="${window.safeMeetingLink(c.meeting_link)}" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" style="padding:4px 8px;">Join</a>` : ''}
                   <button class="btn btn-ghost btn-sm" onclick="openLiveClassModal('${c.id}')">Edit</button>
                   ${status === 'scheduled' ? `<button class="btn btn-ghost btn-sm" style="color:var(--red);" onclick="cancelLiveClass('${c.id}')">Cancel</button>` : ''}
                   <button class="btn btn-ghost btn-sm" style="color:var(--red);" onclick="deleteLiveClass('${c.id}')">Delete</button>
@@ -3027,6 +3031,7 @@
         document.getElementById('lc-desc').value = '';
         document.getElementById('lc-start').value = '';
         document.getElementById('lc-end').value = '';
+        document.getElementById('lc-link').value = '';
 
         if (liveTeachersData.length === 0) {
           const tRes = await window.AthenaeumAdmin.getAllTeachers();
@@ -3066,9 +3071,18 @@
       const desc = document.getElementById('lc-desc').value;
       const start = document.getElementById('lc-start').value;
       const end = document.getElementById('lc-end').value;
+      const rawLink = document.getElementById('lc-link').value;
 
       if (!teacherName || !courseId || !title || !start || !end) {
         return showToast('Please fill all required fields.', 'error');
+      }
+
+      let meetingLink = null;
+      if (rawLink.trim()) {
+        meetingLink = window.safeMeetingLink(rawLink);
+        if (!meetingLink) {
+          return showToast('That does not look like a valid meeting link.', 'error');
+        }
       }
 
       const payload = {
@@ -3081,11 +3095,19 @@
         start_time: new Date(start).toISOString(),
         end_time: new Date(end).toISOString()
       };
-      
+
+      // Only touch the link when one was typed, so editing a class without
+      // re-entering it does not wipe the link students are relying on.
+      if (meetingLink) {
+        payload.meeting_link = meetingLink;
+      }
+
       if (classId) {
         payload.id = classId;
       } else {
-        payload.jitsi_room_name = 'athenaeum-' + courseId.slice(0,8) + '-' + Date.now();
+        if (!meetingLink) {
+          return showToast('Please paste the Google Meet link for this class.', 'error');
+        }
         payload.status = 'scheduled';
       }
 

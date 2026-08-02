@@ -1113,6 +1113,14 @@
             <input class="form-input" type="datetime-local" id="lc-end">
           </div>
         </div>
+        <div class="form-group">
+          <label class="form-label">Google Meet Link</label>
+          <input class="form-input" type="url" id="lc-link" placeholder="https://meet.google.com/abc-defg-hij">
+          <small style="display:block; margin-top:0.35rem; color:var(--muted); font-size:0.8rem;">
+            Create the meeting in Google Meet, then paste the link here. Students open it
+            with their Join Class button.
+          </small>
+        </div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-ghost" onclick="closeModal('live-modal')">Cancel</button>
@@ -1833,6 +1841,8 @@
           const dateStr = start.toLocaleDateString(undefined, dateOpts);
           const timeStr = `${start.toLocaleTimeString(undefined, timeOpts)} – ${end.toLocaleTimeString(undefined, timeOpts)}`;
 
+          const meetLink = window.safeMeetingLink(c.meeting_link);
+
           return `
             <div class="stat-card" style="display:flex; flex-direction:column; gap:0.75rem; text-align:left;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start;">
@@ -1857,7 +1867,8 @@
               </div>
               
               <div style="display:flex; gap:0.5rem; margin-top:auto; padding-top:1rem;">
-                ${status === 'live' || status === 'scheduled' ? `<a href="live-class.html?room=${encodeURIComponent(c.jitsi_room_name)}&title=${encodeURIComponent(c.title)}&teacher=${encodeURIComponent(c.teacher_name || '')}" class="btn btn-primary" style="flex:1; justify-content:center;">Start Class</a>` : ''}
+                ${(status === 'live' || status === 'scheduled') && meetLink ? `<a href="${meetLink}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1; justify-content:center;">Start Class</a>` : ''}
+                ${(status === 'live' || status === 'scheduled') && !meetLink ? `<span class="btn btn-ghost" style="flex:1; justify-content:center; opacity:0.6; cursor:not-allowed;" title="No meeting link was saved for this class">No Meet link</span>` : ''}
                 ${status === 'scheduled' ? `<button class="btn btn-ghost" style="flex:1; color:var(--red); justify-content:center;" onclick="cancelLiveClass('${c.id}')">Cancel</button>` : ''}
               </div>
             </div>
@@ -1885,6 +1896,7 @@
       document.getElementById('lc-id').value = '';
       document.getElementById('lc-title').value = '';
       document.getElementById('lc-desc').value = '';
+      document.getElementById('lc-link').value = '';
 
       // Default times to tomorrow
       const tomorrow = new Date();
@@ -1909,9 +1921,19 @@
       const desc = document.getElementById('lc-desc').value;
       const start = document.getElementById('lc-start').value;
       const end = document.getElementById('lc-end').value;
+      const rawLink = document.getElementById('lc-link').value;
 
       if (!courseId || !title || !start || !end) {
         return showToast('Please fill all required fields', 'error');
+      }
+
+      if (!rawLink.trim()) {
+        return showToast('Please paste the Google Meet link for this class', 'error');
+      }
+
+      const meetingLink = window.safeMeetingLink(rawLink);
+      if (!meetingLink) {
+        return showToast('That does not look like a valid meeting link', 'error');
       }
 
       const classId = document.getElementById('lc-id').value;
@@ -1929,7 +1951,7 @@
           description: desc,
           start_time: new Date(start).toISOString(),
           end_time: new Date(end).toISOString(),
-          jitsi_room_name: 'athenaeum-' + courseId.slice(0,8) + '-' + Date.now(),
+          meeting_link: meetingLink,
           status: 'scheduled'
         };
         

@@ -299,11 +299,14 @@
       let statusHtml = '';
       let actionHtml = '';
       
-      const joinUrl = `live-class.html?room=${encodeURIComponent(c.jitsi_room_name)}&title=${encodeURIComponent(c.title)}&teacher=${encodeURIComponent(c.teacher_name)}`;
+      const joinUrl = window.safeMeetingLink(c.meeting_link);
 
-      if (c.computedStatus === 'live') {
+      if (c.computedStatus === 'live' && joinUrl) {
         statusHtml = `<div class="status-badge status-live"><span class="material-symbols-outlined" style="font-size:14px;">sensors</span> LIVE NOW</div>`;
-        actionHtml = `<a href="${joinUrl}" class="btn-join live">Join Class &rarr;</a>`;
+        actionHtml = `<a href="${joinUrl}" target="_blank" rel="noopener noreferrer" class="btn-join live">Join Class &rarr;</a>`;
+      } else if (c.computedStatus === 'live') {
+        statusHtml = `<div class="status-badge status-live"><span class="material-symbols-outlined" style="font-size:14px;">sensors</span> LIVE NOW</div>`;
+        actionHtml = `<button class="btn-join disabled" disabled>Link not posted yet</button>`;
       } else if (c.computedStatus === 'upcoming') {
         statusHtml = `<div class="status-badge status-upcoming"><span class="material-symbols-outlined" style="font-size:14px;">event</span> UPCOMING</div>`;
         actionHtml = `

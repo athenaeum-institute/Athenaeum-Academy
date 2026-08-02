@@ -20,6 +20,25 @@ window.supabaseClient = window.supabase.createClient(supabaseUrl, supabaseAnonKe
   }
 });
 
+// ── Meeting links ────────────────────────────────────────────
+// Teachers paste these by hand, so they are untrusted input that ends up inside an
+// href. Only http(s) is allowed through — a "javascript:" URL in a class link would
+// otherwise run as soon as a student clicked Join.
+window.safeMeetingLink = function (url) {
+  if (typeof url !== 'string') return null;
+
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    return parsed.href;
+  } catch (e) {
+    return null; // not a URL at all
+  }
+};
+
 // Global XSS Sanitization Utility
 window.sanitizeInput = function(str) {
   if (typeof str !== 'string') return '';

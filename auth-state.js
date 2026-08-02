@@ -410,8 +410,12 @@ window.startCourse = async function(courseId) {
       .eq('course_id', courseId)
       .eq('status', 'live');
       
-    if (liveClasses && liveClasses.length > 0) {
-      window.location.href = 'live-class.html?room=' + encodeURIComponent(liveClasses[0].jitsi_room_name);
+    const meetLink = liveClasses && liveClasses.length
+      ? window.safeMeetingLink(liveClasses[0].meeting_link)
+      : null;
+
+    if (meetLink) {
+      window.open(meetLink, '_blank', 'noopener');
     } else {
       window.location.href = 'mock-exam.html';
     }
