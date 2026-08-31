@@ -289,13 +289,18 @@ class AthenaeumAnnouncements {
   }
 }
 
-// Global CSS for pulse animation
-const style = document.createElement('style');
-style.innerHTML = `
-  @keyframes pulseUrgent { 0% { box-shadow: 0 0 0 0 rgba(248,81,73,0.7); } 70% { box-shadow: 0 0 0 10px rgba(248,81,73,0); } 100% { box-shadow: 0 0 0 0 rgba(248,81,73,0); } }
-  .urgent-pulse { animation: pulseUrgent 2s infinite; }
-`;
-document.head.appendChild(style);
+// Global CSS for pulse animation.
+// Scoped in a block so the name stays out of the shared global lexical scope
+// that every classic script on the page writes into — see the matching note in
+// main.js, which declared `style` too.
+{
+  const pulseStyle = document.createElement('style');
+  pulseStyle.innerHTML = `
+    @keyframes pulseUrgent { 0% { box-shadow: 0 0 0 0 rgba(248,81,73,0.7); } 70% { box-shadow: 0 0 0 10px rgba(248,81,73,0); } 100% { box-shadow: 0 0 0 0 rgba(248,81,73,0); } }
+    .urgent-pulse { animation: pulseUrgent 2s infinite; }
+  `;
+  document.head.appendChild(pulseStyle);
+}
 
 window.AthenaeumAnnManager = new AthenaeumAnnouncements();
 window.addEventListener('load', () => window.AthenaeumAnnManager.init());

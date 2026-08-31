@@ -271,8 +271,12 @@
         <a href="/courses" class="btn btn-primary" id="btn-start-learning">Start Learning</a>
       </div>
       
-      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
-        <span class="material-symbols-outlined" id="mobile-icon">menu</span>
+      <!-- .mobile-toggle is the dashboard sidebar class; styles.css has no rule
+           for it, so this button showed on desktop and did nothing anywhere.
+           .hamburger is the class styles.css already reveals below 768px and
+           that mobile-nav.js wires to the drawer. -->
+      <button class="hamburger" id="hamburger" type="button" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
       </button>
     </nav>
   </header>
@@ -504,5 +508,6 @@
       successDiv.style.display = 'block';
     });
   </script>
+  <script src="mobile-nav.js" defer></script>
 </body>
 </html>

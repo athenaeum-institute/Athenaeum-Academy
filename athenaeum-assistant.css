@@ -1262,7 +1262,7 @@
 }
 
 /* ── Responsive / Mobile ───────────────────────────────────── */
-@media (max-width: 480px) {
+@media (max-width: 768px) {
   #assistant-chat-panel {
     bottom: 0;
     right: 0;
@@ -1271,6 +1271,8 @@
     max-width: 100%;
     height: 92vh;
     max-height: 92vh;
+    height: 92dvh;
+    max-height: 92dvh;
     border-radius: 24px 24px 0 0;
     transform: scale(1) translateY(100%);
     transform-origin: bottom center;
@@ -1297,13 +1299,6 @@
     border: 1px solid rgba(255, 255, 255, 0.5);
   }
 
-  #assistant-chat-panel {
-    right: 20px;
-    bottom: 160px;
-    width: calc(100vw - 40px);
-    height: 500px;
-  }
-
   #ustad-quiz-modal {
     align-items: flex-end;
     padding: 0;
@@ -1312,6 +1307,7 @@
   #ustad-quiz-card {
     border-radius: 24px 24px 0 0;
     max-height: 92vh;
+    max-height: 92dvh;
   }
 
   .quiz-subject-grid {
@@ -1338,4 +1334,39 @@
 
 #ustad-teaser-btn.round-fab .teaser-icon, #assistant-fab.round-fab .teaser-icon {
   margin: 0;
+}
+
+/* The assistant FAB and the WhatsApp FAB are both fixed to the bottom-right.
+   On a phone the assistant is stacked above WhatsApp rather than beside it —
+   side by side, the pair spans more than half the width of a 360px screen and
+   covers whatever sits at the bottom of the page. */
+@media (max-width: 768px) {
+  #ustad-teaser-btn, #assistant-fab {
+    bottom: 96px;
+    right: 20px;
+  }
+
+  #athenaeum-assistant-wrapper {
+    bottom: 96px;
+    right: 20px;
+  }
+
+  /* Both FABs need to clear the ~44px a fingertip reliably hits. */
+  #ustad-teaser-btn, #assistant-fab {
+    min-height: 52px;
+  }
+}
+
+/* iOS Safari zooms the viewport whenever a field under 16px takes focus, and
+   never zooms back out — so asking the assistant a question left the whole
+   page magnified with no way back. Both of its inputs are 13.5px. */
+@media (max-width: 768px) {
+  #ustad-text-input,
+  .quiz-topic-input {
+    font-size: 16px;
+  }
+
+  .quiz-topic-input {
+    min-height: 48px;
+  }
 }

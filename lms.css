@@ -918,3 +918,115 @@ input, select, textarea { font-family: var(--font-main); }
   .question-card { padding: 1.25rem; }
   .result-stats-row { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   MOBILE
+============================================================ */
+@media (max-width: 768px) {
+  /* The bar holds a brand, three icon buttons and a text button. At 360px
+     they overflow, and the overflow is unreachable because the bar does not
+     scroll. Dropping the label off the trailing button and tightening the
+     gutter brings it back inside the screen. */
+  .lms-nav {
+    padding: 0 .75rem;
+    gap: .5rem;
+  }
+
+  .lms-nav .brand {
+    font-size: 1rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lms-nav .nav-right {
+    gap: .35rem;
+    flex-shrink: 0;
+  }
+
+  .lms-nav .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* 100vh measures the viewport with the browser chrome retracted, so the
+     control bar at the bottom of a class ends up under the address bar —
+     the one control a student needs during a live class. */
+  .live-layout {
+    height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
+  }
+
+  .player-layout,
+  .exam-layout {
+    min-height: calc(100vh - 64px);
+    min-height: calc(100dvh - 64px);
+  }
+
+  /* Stacked under the video the lesson list needs a bounded height, or it
+     pushes the player off the top of the screen. */
+  .lesson-sidebar,
+  .live-sidebar {
+    max-height: 45vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Answer options and playback controls are the primary touch targets. */
+  .mcq-option,
+  .control-bar button,
+  .lesson-item {
+    min-height: 48px;
+  }
+
+  /* Four controls plus a leave button do not fit one 360px row. */
+  .control-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .5rem;
+    padding: .75rem;
+  }
+
+  /* iOS Safari zooms the viewport when a field under 16px takes focus. The
+     playback-speed select is 12px, so changing speed mid-lesson magnified
+     the page with no way back. */
+  input, select, textarea,
+  .speed-select {
+    font-size: 16px;
+  }
+
+  .speed-select {
+    min-height: 44px;
+  }
+}
+
+/* A touch screen has no hover state, so :not(:hover) matched permanently and
+   the play, seek and volume controls never became visible on a phone — the
+   video could be started but not paused, scrubbed or muted. Coarse pointers
+   get the controls pinned on instead of revealed on hover. */
+@media (hover: none), (pointer: coarse) {
+  .video-wrapper:not(:hover) .video-controls { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  /* 80px of top padding under a 64px nav, on a screen where the video itself
+     is only ~200px tall. */
+  .player-layout {
+    padding: 76px 16px 24px;
+  }
+
+  /* The seek handle and the control buttons are the small targets here. */
+  .video-controls {
+    padding: 2rem .75rem .75rem;
+  }
+
+  .video-controls button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .seek-bar-wrap {
+    padding-block: 10px;
+  }
+}

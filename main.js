@@ -21,19 +21,44 @@ window.addEventListener('scroll', () => {
 const hamburger    = document.getElementById('hamburger');
 const mobileDrawer = document.getElementById('mobile-drawer');
 
-hamburger.addEventListener('click', () => {
-  const isOpen = hamburger.classList.toggle('open');
+function setDrawerOpen(isOpen) {
+  hamburger.classList.toggle('open', isOpen);
   mobileDrawer.classList.toggle('open', isOpen);
   hamburger.setAttribute('aria-expanded', isOpen);
+  // Without this the page keeps scrolling under a finger dragged across the
+  // open drawer. mobile-nav.js does the same on the pages it handles.
+  document.body.classList.toggle('nav-open', isOpen);
+}
+
+hamburger.addEventListener('click', (e) => {
+  e.stopPropagation();
+  setDrawerOpen(!mobileDrawer.classList.contains('open'));
 });
 
-// Close drawer on nav link click
-mobileDrawer.querySelectorAll('.nav-link').forEach(link => {
-  link.addEventListener('click', () => {
-    hamburger.classList.remove('open');
-    mobileDrawer.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-  });
+// Close drawer on nav link click. Delegated, so links added to the drawer
+// after load are covered too.
+mobileDrawer.addEventListener('click', (e) => {
+  if (e.target.closest('a')) setDrawerOpen(false);
+});
+
+// Tapping the page behind an open drawer should close it, as should Escape.
+document.addEventListener('click', (e) => {
+  if (!mobileDrawer.classList.contains('open')) return;
+  if (mobileDrawer.contains(e.target) || hamburger.contains(e.target)) return;
+  setDrawerOpen(false);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mobileDrawer.classList.contains('open')) {
+    setDrawerOpen(false);
+    hamburger.focus();
+  }
+});
+
+// Rotating into landscape can cross the breakpoint with the drawer open,
+// which would leave body scroll locked on a desktop-width layout.
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 768 && mobileDrawer.classList.contains('open')) setDrawerOpen(false);
 });
 
 // ── Active nav link tracking ────────────────────────────────
@@ -87,12 +112,19 @@ sections.forEach(section => sectionObserver.observe(section));
 })();
 
 // ── Scroll-reveal animation ─────────────────────────────────
-const style = document.createElement('style');
-style.textContent = `
-  .reveal        { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-`;
-document.head.appendChild(style);
+// Scoped in a block: a bare `const style` here shares the global lexical scope
+// with every other classic script on the page, and announcements.js declares
+// the same name. On courses.html, which loads both, that SyntaxError stopped
+// this whole file from executing — the mobile menu, the Matric/Inter tabs and
+// the reveal animations all silently did nothing.
+{
+  const revealStyle = document.createElement('style');
+  revealStyle.textContent = `
+    .reveal        { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  `;
+  document.head.appendChild(revealStyle);
+}
 
 // Add reveal class to target elements
 const revealTargets = [

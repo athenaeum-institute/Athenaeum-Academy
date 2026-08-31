@@ -890,3 +890,76 @@ img { max-width:100%; }
   .security-badges { gap:.5rem; }
   .sec-divider { display:none; }
 }
+
+/* ============================================================
+   MOBILE
+============================================================ */
+@media (max-width: 768px) {
+  /* iOS Safari zooms the viewport when a field under 16px takes focus and
+     never zooms back out, so the .9rem fields trap the user mid-checkout. */
+  .field-input,
+  .form-input,
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 48px;
+  }
+
+  textarea {
+    min-height: 96px;
+  }
+
+  /* Card number / expiry / CVC sit two-up; stacked they stay tappable. */
+  .stripe-row,
+  .form-row.cols-2 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Paying is the one action on the page — full width, thumb height. */
+  .btn-lg {
+    width: 100%;
+    min-height: 52px;
+  }
+
+  .confirm-actions {
+    flex-direction: column;
+  }
+
+  .confirm-actions .btn {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .page-nav {
+    padding-inline: 1rem;
+  }
+
+  /* Copying the account number is the whole bank-transfer flow, and at .3rem
+     of padding the button is 24px tall. */
+  .copy-btn {
+    min-height: 44px;
+    padding: .5rem 1rem;
+    font-size: .8rem;
+  }
+
+  /* 100vh measures the viewport with the browser chrome retracted, so the
+     footer ends up behind the address bar. dvh tracks the chrome as it
+     slides; the vh line stays for browsers without dvh. */
+  .checkout-page {
+    min-height: calc(100vh - 68px - 72px);
+    min-height: calc(100dvh - 68px - 72px);
+  }
+}
+
+/* The comparison table cannot shrink to phone width. Scrolling it inside its
+   own box keeps every plan reachable instead of clipping the last column;
+   overflow:hidden on the table itself is what was cutting them off. */
+@media (max-width: 768px) {
+  .compare-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+}

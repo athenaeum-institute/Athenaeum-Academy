@@ -742,7 +742,73 @@
     }
     .load-more-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,210,255,0.05); }
 
-    /* ── RESPONSIVE ── */
+    /* ── RESPONSIVE ──
+       The 600px breakpoint below leaves phones between 601px and 768px on the
+       desktop layout, so the touch fixes that matter regardless of exact
+       width are grouped here at the site-wide 768px instead. */
+    @media (max-width: 768px) {
+      /* iOS Safari zooms the viewport when a field under 16px takes focus and
+         never zooms back out — writing a post is the point of this page. */
+      .composer-textarea,
+      .reply-input,
+      input, textarea, select {
+        font-size: 16px;
+      }
+
+      /* Like / reply / share and the composer's attach buttons are ~26px
+         tall — under the ~44px a fingertip reliably hits — and they sit
+         immediately next to each other, so the wrong one fires. */
+      .composer-icon-btn,
+      .engage-btn,
+      .post-btn,
+      .load-more-btn {
+        min-height: 44px;
+        padding-inline: .75rem;
+      }
+
+      .composer-bottom,
+      .composer-actions {
+        flex-wrap: wrap;
+        gap: .5rem;
+      }
+
+      .top-nav {
+        padding-inline: 1rem;
+        gap: .5rem;
+      }
+
+      /* Back is the only way out of the feed on a phone, and at 29px tall it
+         sits under the ~44px a fingertip reliably hits. */
+      .nav-back,
+      .nav-logo {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      /* The filter row scrolls horizontally, so the pills are dragged across
+         as well as tapped — 32px is too short for both. */
+      .filter-tab {
+        min-height: 44px;
+        padding: .5rem 1rem;
+      }
+
+      /* Long words and pasted links otherwise widen the whole feed. */
+      .post-content {
+        overflow-wrap: break-word;
+      }
+
+      /* The image bleeds past the card by its 1.25rem padding; on a phone
+         the card padding is smaller, so the bleed overshot the screen. */
+      .post-img-wrap {
+        margin-inline: -1rem;
+      }
+
+      .post-img-wrap img {
+        max-height: 280px;
+      }
+    }
+
     @media (max-width: 600px) {
       .feed-header h1 { font-size: 1.6rem; }
       .page-wrap { padding: 1rem 0.5rem 4rem; }

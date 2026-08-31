@@ -539,7 +539,12 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      overflow: hidden;
+      /* Vertical stays clipped so the rounded corners hold; horizontal has to
+         scroll or the trailing columns of a wide table — status, actions —
+         are unreachable on a narrow screen instead of merely off-view. */
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
@@ -980,27 +985,42 @@
     }
 
     /* RESPONSIVE */
-    @media(max-width:768px) {
-      .sidebar {
-        width: 60px;
-      }
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      padding: 0;
+      margin-right: .75rem;
+      min-width: 44px;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+    }
 
-      .sidebar .brand,
-      .nav-item span:not(.material-symbols-outlined),
-      .admin-name,
-      .admin-email,
-      .nav-section,
-      .logout-btn span {
-        display: none;
-      }
+    .sidebar-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .55);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
 
-      .main {
-        margin-left: 60px;
-      }
+    .sidebar-scrim.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
 
-      .stats-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+    body.nav-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    @media (min-width: 769px) {
+      .sidebar-scrim { display: none; }
     }
 
     .search-input {
@@ -1131,6 +1151,120 @@
       flex-shrink: 0;
     }
     #trial-alert-banner .alert-close:hover { opacity: 1; }
+
+    /* Breakpoint rules live at the end of the sheet: several component
+       rules below share their specificity, so anything declared earlier
+       loses to them on source order — .search-input was overriding the
+       16px mobile font size that keeps iOS from zooming the page. */
+    @media(max-width:768px) {
+      /* This used to shrink the sidebar to a 60px icon rail, which dropped
+         every nav label and still spent a sixth of the screen on chrome.
+         Off-canvas gives the labels back and the full width to content. */
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+        width: min(280px, 85vw);
+        z-index: 200;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, .45);
+        /* 100vh measures the viewport with the browser chrome retracted, so
+           the logout row at the bottom sat behind the address bar. */
+        height: 100vh;
+        height: 100dvh;
+      }
+
+      .sidebar.open { transform: translateX(0); }
+
+      .main { margin-left: 0; }
+
+      .mobile-toggle { display: inline-flex; }
+
+      .topbar {
+        padding: .75rem 1rem;
+        gap: .5rem;
+      }
+
+      .topbar-title {
+        font-size: 1.05rem;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .page-content { padding: 1rem; }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      /* A 240px search field cannot share a row with a filter control. */
+      .search-input {
+        width: 100%;
+        margin-left: 0 !important;
+      }
+
+      /* iOS Safari zooms the viewport when a field under 16px takes focus and
+         never zooms back out. The class rules have to be named individually —
+         a bare `input` selector loses to .form-input and .search-input. */
+      input, select, textarea,
+      .form-input,
+      .form-select,
+      .form-textarea,
+      .search-input,
+      .l-input {
+        font-size: 16px;
+        min-height: 44px;
+      }
+
+      .form-textarea { min-height: 96px; }
+
+      textarea { min-height: 96px; }
+
+      th, td {
+        padding: .7rem .75rem;
+        font-size: .8rem;
+        white-space: nowrap;
+      }
+
+      /* Some tables are not wrapped in .table-wrap, so the table itself has
+         to be the scroll container or it widens the page. */
+      table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* A nowrap row of site links with 1rem gaps runs past a 320px screen. */
+      .preview-bar {
+        flex-wrap: wrap;
+        gap: .5rem;
+        padding: .85rem 1rem;
+      }
+
+      /* 620px of dialog on a 375px screen, 90vh of which runs under the
+         browser chrome. */
+      .modal {
+        width: calc(100% - 1.5rem);
+        max-height: 88vh;
+        max-height: 88dvh;
+      }
+
+      .modal-overlay {
+        padding: 1rem 0;
+        align-items: flex-start;
+      }
+
+      .btn { min-height: 44px; }
+    }
+
+    @media(max-width:480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
   </style>
 
   <!-- Vercel Speed Insights -->
@@ -1247,6 +1381,9 @@
     <!-- MAIN -->
     <div class="main">
       <div class="topbar">
+        <button class="mobile-toggle" id="mobile-toggle" type="button" aria-label="Toggle navigation">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
         <div class="topbar-title" id="topbar-title">Dashboard</div>
         <div class="topbar-actions">
           <button class="btn btn-ghost btn-sm" onclick="window.open('/','_blank')">
@@ -3670,6 +3807,7 @@
     });
   </script>
 
+  <script src="mobile-nav.js" defer></script>
 </body>
 
 </html>

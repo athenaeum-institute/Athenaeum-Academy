@@ -527,6 +527,79 @@
     .opt-review.neutral {
       opacity: 0.6;
     }
+
+    /* ── MOBILE ──────────────────────────────────────────────
+       This page shipped no breakpoints. Everything below is about fitting an
+       exam into one hand: the bars stop stacking to a third of the screen,
+       the stat row stops overflowing, and the submit bar stops covering the
+       last question. */
+    @media (max-width: 768px) {
+      .exam-nav {
+        padding: .75rem 1rem;
+        gap: .5rem;
+      }
+
+      .nav-brand {
+        font-size: 1rem;
+        white-space: nowrap;
+      }
+
+      /* Brand, subject and user pill do not fit one 360px row; the middle
+         one is the least useful during an exam. */
+      .nav-center { display: none; }
+
+      .nav-right {
+        font-size: .8rem;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .screen { padding: 1rem; }
+
+      /* Two sticky bars 80px apart eat half a phone screen. The topbar holds
+         the timer, so it stays — but it sits directly under the nav and its
+         contents wrap rather than squeeze. */
+      .exam-topbar {
+        top: 60px;
+        padding: .75rem 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: .5rem;
+      }
+
+      .q-card { padding: 1.25rem; }
+
+      /* Answer choices are the main touch target of the page. */
+      .option-btn {
+        font-size: 1rem;
+        padding: .9rem 1rem;
+        min-height: 52px;
+        gap: .75rem;
+      }
+
+      /* The fixed submit bar is 1.5rem of padding plus a button. The 100px
+         of clearance below the questions was sized for the desktop bar. */
+      .floating-submit { padding: .85rem 1rem; }
+
+      .floating-submit .btn,
+      .floating-submit button { width: 100%; }
+
+      .q-list { padding-bottom: 120px; }
+
+      /* Three stats with 3rem between them is wider than the screen. */
+      .result-stats {
+        gap: 1.25rem;
+        flex-wrap: wrap;
+      }
+
+      .result-card { padding: 1.5rem 1rem; }
+
+      /* iOS Safari zooms the viewport when a field under 16px takes focus. */
+      input, select, textarea { font-size: 16px; }
+    }
+
   </style>
 
   <!-- Vercel Speed Insights -->

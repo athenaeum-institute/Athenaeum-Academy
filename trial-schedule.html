@@ -321,6 +321,22 @@
           display: none;
           text-align: left;
         }
+
+        /* ── MOBILE ──
+           iOS Safari zooms the viewport when a field under 16px takes focus
+           and never zooms back out — mid-booking is the worst place for it. */
+        @media (max-width: 768px) {
+          .trial-form-input {
+            font-size: 16px;
+            min-height: 48px;
+          }
+
+          .brand {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+          }
+        }
       </style>
 
       <div

@@ -301,3 +301,91 @@ body {
   .main-content { margin-left: 0; }
   .mobile-toggle { display: block; }
 }
+
+/* ============================================================
+   MOBILE
+============================================================ */
+@media (max-width: 768px) {
+  /* iOS Safari zooms the viewport when a field under 16px takes focus, and
+     offers no way back out. */
+  .form-control,
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 48px;
+  }
+
+  textarea {
+    min-height: 96px;
+  }
+
+  /* The sidebar is off-canvas here, so it has to sit above the content it
+     slides over and above the scrim mobile-nav.js drops behind it. Full
+     260px on a 320px screen leaves no page edge to tap back to. */
+  .sidebar {
+    z-index: 200;
+    width: min(280px, 85vw);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, .35);
+    /* 100vh measures the viewport with the browser chrome retracted, which
+       hides the sidebar footer behind the address bar. */
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Without this a wide child stretches the grid column instead of
+     scrolling, and the whole page pans sideways. */
+  .main-content {
+    min-width: 0;
+  }
+
+  /* The action row carries Home, Guide, a streak badge, a plan badge,
+     notifications and the avatar. Held on one nowrap line at a fixed header
+     height that came to 401px on a 375px screen, and the document scrolled
+     sideways to fit it. Letting it wrap needs the height to grow with it. */
+  .top-header {
+    height: auto;
+    min-height: var(--header-height);
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: .5rem;
+    padding: .5rem 1rem;
+    gap: .5rem;
+  }
+
+  .header-left {
+    min-width: 0;
+  }
+
+  .header-left h1 {
+    font-size: 18px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* gap is set inline on this element, so the override has to outrank it. */
+  .header-actions {
+    flex-wrap: wrap !important;
+    gap: .5rem !important;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  /* The toggle is the only route back to navigation on a phone. */
+  .mobile-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Label and value otherwise squeeze each other to nothing. */
+  .quiz-item {
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+}

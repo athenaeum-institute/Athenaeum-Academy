@@ -665,3 +665,44 @@
   .xp-card               { flex-direction: column; text-align: center; }
   .xp-stats              { justify-content: center; }
 }
+
+/* ============================================================
+   MOBILE
+============================================================ */
+@media (max-width: 768px) {
+  /* Composing a post is the point of the feed, and iOS Safari zooms the
+     viewport whenever a field under 16px takes focus. */
+  input, select, textarea,
+  .reply-input,
+  .ask-bar-input {
+    font-size: 16px;
+  }
+
+  .reply-input-row {
+    gap: .5rem;
+  }
+
+  .reply-send {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Post actions sit in a row of small text links; wrapping keeps them apart
+     enough to hit the intended one. */
+  .post-actions {
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+  }
+
+  .post-actions button,
+  .replies-toggle {
+    min-height: 44px;
+  }
+
+  /* The leaderboard podium is fixed-width by design and is the widest thing
+     on the page; scrolling it in place stops the feed panning sideways. */
+  .podium-strip {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}

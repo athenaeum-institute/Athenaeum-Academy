@@ -495,6 +495,24 @@
     .qa-btn .material-symbols-outlined {
       font-size: 1.2rem;
     }
+
+    @media (max-width: 768px) {
+      /* Part of the header action row that has to wrap onto a phone. */
+      .glass-btn {
+        padding: 0.4rem 0.7rem;
+        font-size: .8rem;
+      }
+
+      #tour-btn {
+        padding: 0.4rem 0.7rem !important;
+        font-size: .78rem !important;
+      }
+
+      .badge {
+        font-size: .75rem;
+      }
+    }
+
   </style>
 
   <!-- Vercel Speed Insights -->
@@ -1618,6 +1636,7 @@
       }, 1500);
     });
   </script>
+  <script src="mobile-nav.js" defer></script>
 </body>
 
 </html>

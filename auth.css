@@ -452,3 +452,70 @@ body {
     width: 40px; height: 40px;
   }
 }
+
+/* ============================================================
+   MOBILE
+============================================================ */
+@media (max-width: 768px) {
+  /* iOS Safari zooms the viewport whenever a field under 16px takes focus and
+     offers no way back out. The desktop 13px/38px field also sits below the
+     ~44px a fingertip reliably hits. */
+  .form-control {
+    font-size: 16px;
+    height: 48px;
+  }
+
+  /* The icon is bottom-anchored against the old 38px field, so it has to move
+     down by half the added height to stay centred. */
+  .input-icon {
+    bottom: 13px;
+  }
+
+  /* 100vh on a phone measures the viewport with the browser chrome retracted,
+     so the bottom of the card hides behind the address bar. dvh tracks the
+     chrome as it slides; the vh lines stay for browsers without dvh. */
+  body,
+  .auth-container {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* 100vw counts the scrollbar gutter, which pushes the page sideways. */
+  .auth-bg {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .auth-container {
+    padding: 2rem 1rem;
+  }
+
+  /* The orbs are decorative, so they keep their look but stop driving layout:
+     clipping them to the backdrop removes them as a source of sideways scroll,
+     and a smaller blur radius keeps three animated 60px blurs from dropping
+     frames on a mid-range phone. */
+  .orb {
+    filter: blur(40px);
+    max-width: 70vw;
+    max-height: 70vw;
+  }
+
+  .btn-submit,
+  .btn-google,
+  .auth-options a {
+    min-height: 48px;
+  }
+
+  /* The Student / Parent / Teacher pills are how an account gets the right
+     role, and 6px of padding leaves them 26px tall — half a fingertip. */
+  .role-btn {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+
+  .auth-options a {
+    display: inline-flex;
+    align-items: center;
+  }
+}

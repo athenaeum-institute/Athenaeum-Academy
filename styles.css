@@ -3475,3 +3475,295 @@ html, body {
     margin-bottom: 12px !important;
   }
 }
+
+/* ============================================================
+   MOBILE USABILITY
+   Fixes that apply site-wide. Grouped here rather than scattered
+   through the file so the mobile behaviour stays readable in one place.
+============================================================ */
+
+/* ── Drawer built by mobile-nav.js ─────────────────────────── */
+
+/* Locks the page behind an open drawer or sidebar. Without this the content
+   underneath scrolls when a finger drags across the overlay. */
+body.nav-open {
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* A short phone in landscape has ~320px of height. Left unbounded the drawer
+   runs off the bottom of the screen and the last links are unreachable. */
+.mobile-drawer {
+  max-height: calc(100vh - 70px);
+  max-height: calc(100dvh - 70px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Dropdown parents flattened into a labelled group, since a hover menu has
+   no equivalent on touch. */
+.mobile-links .mobile-group > strong {
+  display: block;
+  padding: var(--sp-3) 0 var(--sp-2);
+  color: var(--clr-primary);
+  font-size: var(--fs-md);
+}
+
+.mobile-links .mobile-group ul {
+  list-style: none;
+  padding-left: var(--sp-4);
+  margin: 0;
+}
+
+.mobile-links .mobile-group ul .nav-link {
+  font-size: 0.95em;
+}
+
+/* Off-canvas dashboard sidebars sit at z-index 100. */
+.sidebar-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 99;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+
+.sidebar-scrim.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (min-width: 769px) {
+  /* The sidebar is docked above the breakpoint, so the scrim must never show
+     even if a resize interrupts an open state. */
+  .sidebar-scrim { display: none; }
+}
+
+@media (max-width: 768px) {
+
+  /* ── Horizontal overflow ───────────────────────────────────
+     One over-wide child makes the whole document pan sideways, which reads
+     as a broken page. These are the containers that carry unconstrained
+     content: long words, embeds, and pre blocks. */
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  img, video, iframe, canvas, svg, table {
+    max-width: 100%;
+  }
+
+  pre, code {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Long unbroken strings — URLs, emails, exam codes — otherwise force the
+     viewport wider than the screen. */
+  h1, h2, h3, h4, p, li, td, th, a, span, div {
+    overflow-wrap: break-word;
+  }
+
+  /* ── Tap targets ───────────────────────────────────────────
+     38px icon buttons sit under the ~44px that a fingertip reliably hits. */
+  .icon-btn,
+  .hamburger,
+  .mobile-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  /* Adjacent links in a row need space between them or the wrong one fires. */
+  .footer-bottom-links,
+  .footer-links {
+    row-gap: var(--sp-3);
+  }
+
+  /* Footer link columns are 13px text stacked a few pixels apart, so the
+     tap area of each is about a third of a fingertip and the neighbours are
+     inside the same touch. Padding separates them without moving anything. */
+  .footer-col ul li a,
+  .footer-bottom-links a {
+    display: inline-block;
+    padding-block: 8px;
+  }
+
+  /* The tab rows on the home and course pages are 36px tall. */
+  .tab-btn {
+    min-height: 44px;
+    padding-inline: 1.25rem;
+  }
+
+  /* ── Forms ─────────────────────────────────────────────────
+     iOS Safari zooms the viewport when a field smaller than 16px takes
+     focus, and never zooms back out. Every input has to clear 16px.
+
+     --fs-base is 13px, so the class-level rules below have to be named
+     individually: a bare `input` selector loses to `.form-group input`. */
+  input, select, textarea,
+  .form-group input,
+  .form-group select,
+  .form-group textarea,
+  .form-input,
+  .form-control,
+  .search-input,
+  #global-search-input {
+    font-size: 16px;
+  }
+
+  /* 0.7rem of padding on a 16px field clears 44px on its own; textareas need
+     room for more than one line of what someone is writing. */
+  .form-group textarea,
+  textarea.form-input {
+    min-height: 96px;
+  }
+
+  /* A default checkbox is 13x13px. Six of them in a row is a form nobody can
+     fill in on a phone. The wrapping label is the real target, so it gets the
+     height while the box itself grows enough to read as checked. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    min-height: 20px;
+    flex-shrink: 0;
+  }
+
+  .checkbox-item,
+  .radio-item,
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+
+  input, select, textarea, button {
+    max-width: 100%;
+  }
+
+  /* ── Tables ────────────────────────────────────────────────
+     Narrow screens cannot show a wide table. Scrolling it inside its own
+     box keeps every column reachable and stops the page panning. */
+  .table-wrap,
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ── The navbar row ────────────────────────────────────────
+     .nav-inner is a nowrap flex row of logo, nav-actions and hamburger. The
+     logo alone measured 198px with flex-shrink:0, so on a 375px screen the
+     row needed 423px and the hamburger — last in the row — was pushed to
+     x=365, past the right edge. It was painted off-screen and could not be
+     tapped, which left the menu unreachable on every page even where the
+     markup and the handler were both correct.
+
+     So: the logo gives up its no-shrink, the row tightens, and the hamburger
+     is pinned as the one thing that must never be pushed out. */
+  .nav-inner {
+    gap: var(--sp-2);
+  }
+
+  .navbar .container {
+    padding-inline: 14px;
+  }
+
+  .logo {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .logo-text {
+    font-size: 20px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The height is set inline on the <img>, so it takes an !important to
+     trim. */
+  .logo img {
+    height: 32px !important;
+  }
+
+  .nav-actions {
+    flex-shrink: 1;
+    min-width: 0;
+    gap: var(--sp-2);
+  }
+
+  .nav-actions .btn {
+    padding-inline: 0.8rem;
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+
+  .hamburger {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* .btn-ghost is hidden in the navbar above, but that rule reaches into the
+     drawer too, where the same class carries the Login button. A logged-out
+     visitor on a phone was left with Get Started and no way to sign in. */
+  .mobile-drawer .btn-ghost {
+    display: inline-flex;
+  }
+
+  /* auth-state.js appends an account button (avatar + first name + chevron)
+     into .nav-actions once someone is signed in. At full width it painted
+     over the hamburger, so a logged-in visitor tapping the menu hit the
+     account dropdown instead. Collapsing it to the avatar alone is the usual
+     mobile treatment and gives the row its width back — the name is still on
+     the first line of the dropdown it opens. */
+  .nav-user-wrapper {
+    flex-shrink: 0;
+  }
+
+  .nav-user-btn {
+    font-size: 0;
+    gap: 0;
+    padding: 2px;
+  }
+
+  .nav-user-btn .nav-user-avatar {
+    font-size: 13px;
+  }
+
+  .nav-user-btn .material-symbols-outlined {
+    display: none;
+  }
+
+  /* The dropdown is 220px and anchored to the button's right edge, which is
+     now close enough to the screen edge that it would clip. */
+  .nav-user-dropdown {
+    right: 0;
+    max-width: calc(100vw - 28px);
+  }
+
+  /* ── Sticky headers ────────────────────────────────────────
+     A fixed navbar plus a sticky sub-bar can eat half a phone screen. */
+  .navbar { padding-block: 0; }
+}
+
+@media (max-width: 480px) {
+  /* The default gutter leaves too little room for content at this width. */
+  .container { padding-inline: 16px; }
+
+  /* Two columns of stat blocks leave no room for their labels here. */
+  .stats-grid { grid-template-columns: 1fr; }
+}
+
+/* Fine-pointer devices keep the tighter desktop sizing; the rules above are
+   width-based and would otherwise shrink a small desktop window's controls. */
+@media (hover: hover) and (pointer: fine) and (max-width: 768px) {
+  .icon-btn { min-width: 38px; min-height: 38px; }
+}

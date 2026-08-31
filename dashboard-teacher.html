@@ -594,6 +594,135 @@
       font-size: .75rem;
       color: var(--muted);
     }
+
+    /* ── MOBILE ──────────────────────────────────────────────
+       The sidebar is fixed at 240px and .main clears it with a matching
+       margin, which leaves about 135px of content on a 375px phone. Below
+       768px the sidebar slides off-canvas instead and the toggle in the
+       topbar brings it back. */
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      padding: 0;
+      margin-right: .75rem;
+      min-width: 44px;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .5);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+
+    .sidebar-scrim.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    body.nav-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    @media (min-width: 769px) {
+      .sidebar-scrim { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+        width: min(280px, 85vw);
+        z-index: 200;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, .45);
+        /* 100vh measures the viewport with the browser chrome retracted, so
+           the Logout row at the bottom sat behind the address bar. */
+        height: 100vh;
+        height: 100dvh;
+      }
+
+      .sidebar.open { transform: translateX(0); }
+
+      .main { margin-left: 0; }
+
+      .mobile-toggle { display: inline-flex; }
+
+      .topbar {
+        padding: .75rem 1rem;
+        gap: .5rem;
+      }
+
+      .topbar-title {
+        font-size: 1.05rem;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .page-content { padding: 1rem; }
+
+      /* iOS Safari zooms the viewport when a field under 16px takes focus and
+         never zooms back out. The class rules have to be named individually —
+         a bare `input` selector loses to .form-input and .form-select. */
+      input, select, textarea,
+      .form-input,
+      .form-select,
+      .form-textarea {
+        font-size: 16px;
+        min-height: 44px;
+      }
+
+      textarea, .form-textarea { min-height: 96px; }
+
+      /* Six tables of student and course data cannot fit a phone. They
+         already scroll in place; this keeps a long cell from stretching the
+         row instead of wrapping. */
+      .table-wrap { max-width: 100%; }
+
+      th, td {
+        padding: .75rem;
+        font-size: .82rem;
+        white-space: nowrap;
+      }
+
+      /* Action buttons inside a row of dialogs need a thumb-sized target. */
+      .btn, button.btn-sm, .modal button {
+        min-height: 44px;
+      }
+
+      /* A 600px dialog on a 375px screen leaves no margin, and 90vh of it
+         extends under the browser chrome. */
+      .modal {
+        width: calc(100% - 1.5rem);
+        max-width: none;
+        max-height: 88vh;
+        max-height: 88dvh;
+      }
+
+      .modal-overlay {
+        padding: 1rem 0;
+        align-items: flex-start;
+      }
+
+      .modal-footer {
+        flex-wrap: wrap;
+        gap: .5rem;
+      }
+
+      .modal-footer .btn { flex: 1 1 auto; }
+    }
+
   </style>
 
   <!-- Vercel Speed Insights -->
@@ -674,6 +803,9 @@
   <!-- MAIN -->
   <main class="main">
     <header class="topbar">
+      <button class="mobile-toggle" id="mobile-toggle" type="button" aria-label="Toggle navigation">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
       <div class="topbar-title" id="topbar-title">Overview</div>
       <button onclick="startTeacherTour()" title="Portal Guide" style="display:inline-flex; align-items:center; gap:0.4rem; background:linear-gradient(135deg,#005088,#00D2FF); color:#fff; border:none; border-radius:50px; padding:0.35rem 0.9rem; font-weight:700; font-size:0.78rem; cursor:pointer; box-shadow:0 2px 8px rgba(0,210,255,0.2); font-family:'Urbanist',sans-serif; margin-left:auto;">
         <span class="material-symbols-outlined" style="font-size:0.95rem;">help</span> Guide
@@ -2425,6 +2557,7 @@
       }, 1500);
     });
   </script>
+  <script src="mobile-nav.js" defer></script>
 </body>
 
 </html>
