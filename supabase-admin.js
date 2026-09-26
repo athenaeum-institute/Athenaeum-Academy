@@ -30,13 +30,14 @@ window.AthenaeumAdmin = (function() {
           .eq('role', 'student');
         if (e1) throw e1;
 
-        // 2. Paid Students
-        const { count: paidStudents, error: e2 } = await sb
-          .from('profiles')
-          .select('id', { count: 'exact', head: true })
-          .eq('role', 'student')
-          .eq('plan_type', 'paid');
+        // 2. Students with at least one active (paid, unexpired) course
+        const { data: activeRows, error: e2 } = await sb
+          .from('enrollments')
+          .select('student_id')
+          .eq('payment_status', 'paid')
+          .gt('expires_at', new Date().toISOString());
         if (e2) throw e2;
+        const paidStudents = new Set((activeRows || []).map(r => r.student_id)).size;
 
         // 3. Total Courses
         const { count: totalCourses, error: e3 } = await sb
@@ -100,10 +101,6 @@ window.AthenaeumAdmin = (function() {
       try {
         let query = sb.from('profiles').select('*').eq('role', 'student').order('created_at', { ascending: false });
         
-        if (filter !== 'all') {
-          query = query.eq('plan_type', filter);
-        }
-        
         const { data, error } = await query;
         if (error) throw error;
 
@@ -116,7 +113,7 @@ window.AthenaeumAdmin = (function() {
         }
 
         // Fetch Enrollments for courses
-        const { data: enrollmentsData } = await sb.from('enrollments').select('student_id, course_id, payment_status, courses(title)');
+        const { data: enrollmentsData } = await sb.from('enrollments').select('student_id, course_id, payment_status, expires_at, courses(title)');
         const enrollmentsMap = {};
         if (enrollmentsData) {
           enrollmentsData.forEach(e => {
@@ -124,7 +121,9 @@ window.AthenaeumAdmin = (function() {
             enrollmentsMap[e.student_id].push({
               course_id: e.course_id,
               title: e.courses?.title || 'Unknown Course',
-              payment_status: e.payment_status
+              payment_status: e.payment_status,
+              expires_at: e.expires_at,
+              state: window.enrollmentState(e)
             });
           });
         }
@@ -134,6 +133,12 @@ window.AthenaeumAdmin = (function() {
           usage: usageMap[p.id] || { questions_used: 0, quizzes_used: 0 },
           enrollments: enrollmentsMap[p.id] || []
         }));
+
+        // 'active' = has a paid, unexpired course; 'inactive' = has none
+        if (filter === 'active' || filter === 'inactive') {
+          const wantActive = filter === 'active';
+          students = students.filter(s => s.enrollments.some(e => e.state === 'active') === wantActive);
+        }
         
         if (searchQuery) {
           const lowerQuery = searchQuery.toLowerCase();
@@ -149,23 +154,6 @@ window.AthenaeumAdmin = (function() {
       }
     },
 
-    async updateStudentPlan(userId, newPlan) {
-      const sb = getClient();
-      if (!sb) return { status: 'error', message: 'Client not ready' };
-      
-      try {
-        const { error } = await sb.rpc('admin_update_plan', { 
-          target_user_id: userId, 
-          new_plan: newPlan 
-        });
-        if (error) throw error;
-
-        return { status: 'success' };
-      } catch (err) {
-        console.error("Error updating plan:", err);
-        return { status: 'error', message: err.message };
-      }
-    },
 
     async updateEnrollmentStatus(studentId, courseId, newStatus) {
       const sb = getClient();
@@ -411,54 +399,6 @@ window.AthenaeumAdmin = (function() {
       }
     },
 
-    // -----------------------------------------------------
-    // FREE TRIAL REQUESTS
-    // -----------------------------------------------------
-    async getFreeTrialRequests() {
-      const sb = getClient();
-      if (!sb) return [];
-      try {
-        const { data, error } = await sb.from('free_trial_requests').select('*').order('created_at', { ascending: false });
-        if (error) throw error;
-        return data || [];
-      } catch (err) {
-        console.error("Error fetching free trials:", err);
-        return [];
-      }
-    },
-
-    async updateFreeTrialStatus(id, newStatus) {
-      const sb = getClient();
-      if (!sb) return { status: 'error' };
-      try {
-        const { error } = await sb.from('free_trial_requests').update({ status: newStatus }).eq('id', id);
-        if (error) throw error;
-        
-        // Auto-enroll student when admin confirms
-        if (newStatus === 'confirmed') {
-          const { data: req } = await sb.from('free_trial_requests').select('user_id, course_name').eq('id', id).single();
-          if (req && req.user_id && req.course_name) {
-            const searchPattern = '%' + req.course_name.replace(/\\s+/g, '%') + '%';
-            const { data: courses } = await sb.from('courses').select('id').ilike('title', searchPattern).limit(1);
-            if (courses && courses.length > 0) {
-              const { error: enrollErr } = await sb.from('enrollments').insert({
-                student_id: req.user_id,
-                course_id: courses[0].id,
-                payment_status: 'free'
-              });
-              if (enrollErr && enrollErr.code !== '23505') { // ignore duplicate unique constraint
-                console.warn("Could not auto-enroll:", enrollErr);
-              }
-            }
-          }
-        }
-        
-        return { status: 'success' };
-      } catch (err) {
-        console.error("Error updating free trial:", err);
-        return { status: 'error', message: err.message };
-      }
-    },
 
     // -----------------------------------------------------
     // TEACHER CODES

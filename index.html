@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Online Tuition Pakistan | O/A Level, Matric, FSc | Athenaeum</title>
   <meta name="twitter:image" content="https://athenaeumacademy.com/favicon-512x512.png">
-  <meta name="twitter:description" content="Pakistan's top online academy. Expert teachers, live classes, free trial. O Levels, A Levels, Matric, FSc, MDCAT &amp; ECAT. Join 1000+ students today.">
+  <meta name="twitter:description" content="Pakistan's top online academy. Expert teachers, live classes, affordable fees. O Levels, A Levels, Matric, FSc, MDCAT &amp; ECAT. Join 1000+ students today.">
   <meta name="twitter:title" content="Online Tuition Pakistan | O/A Level, Matric, FSc | Athenaeum">
   <meta property="og:url" content="https://athenaeumacademy.com/">
   <meta name="description"
-    content="Pakistan's top online academy. Expert teachers, live classes, free trial. O Levels, A Levels, Matric, FSc, MDCAT & ECAT. Join 1000+ students today." />
+    content="Pakistan's top online academy. Expert teachers, live classes, affordable fees. O Levels, A Levels, Matric, FSc, MDCAT & ECAT. Join 1000+ students today." />
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">
@@ -71,7 +71,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Athenaeum Academy">
   <meta property="og:title" content="Online Tuition Pakistan | O/A Level, Matric, FSc | Athenaeum">
-  <meta property="og:description" content="Pakistan's top online academy. Expert teachers, live classes, free trial. O Levels, A Levels, Matric, FSc, MDCAT &amp; ECAT. Join 1000+ students today.">
+  <meta property="og:description" content="Pakistan's top online academy. Expert teachers, live classes, affordable fees. O Levels, A Levels, Matric, FSc, MDCAT &amp; ECAT. Join 1000+ students today.">
   <meta property="og:image" content="https://athenaeumacademy.com/favicon-512x512.png">
   <meta property="og:locale" content="en_PK">
   <meta name="twitter:card" content="summary_large_image">
@@ -224,8 +224,8 @@
           </ul>
 
           <div class="hero-ctas">
-            <a href="/auth?mode=register&ref=hero_trial" class="btn btn-primary btn-lg" id="hero-get-started">
-              Start Free Trial <span class="material-symbols-outlined">rocket_launch</span>
+            <a href="/auth?mode=register&ref=hero" class="btn btn-primary btn-lg" id="hero-get-started">
+              Get Started <span class="material-symbols-outlined">rocket_launch</span>
             </a>
             <a href="/courses" class="btn btn-outline btn-lg" id="hero-our-courses">
               Browse Courses
@@ -612,8 +612,8 @@
                 
                 let buttonsHtml = '';
                 const enrollRecord = userEnrollments[course.id];
-                const isPaid = enrollRecord && enrollRecord.payment_status === 'paid';
-                const isTrial = enrollRecord && (enrollRecord.payment_status === 'free' || enrollRecord.payment_status === 'trial');
+                const enrollState = enrollRecord ? enrollRecord.state : 'none';
+                const isPaid = enrollState === 'active';
 
                 if (isPaid) {
                   buttonsHtml = `
@@ -621,18 +621,14 @@
                       <a href="#" onclick="event.preventDefault(); window.startCourse('${course.id}')" class="btn" style="width:100%; justify-content:center; background:var(--green, #10b981); color:white; font-size:0.9rem; padding:0.6rem;">Start &rarr;</a>
                     </div>
                   `;
-                } else if (isTrial) {
+                } else if (enrollState === 'pending') {
                   buttonsHtml = `
                     <div class="course-card-buttons" style="padding: 0 1.2rem 1.2rem 1.2rem;">
-                      <div class="row-1">
-                        <a href="#" onclick="event.preventDefault(); window.startCourse('${course.id}')" class="btn" style="flex:1; justify-content:center; background:#eff6ff; color:var(--clr-primary); font-size:0.9rem; padding:0.6rem;">Continue Trial &rarr;</a>
-                        <a href="/checkout?course=${course.id}" class="btn btn-primary" style="flex:1; justify-content:center; font-size:0.9rem; padding:0.6rem;">Upgrade</a>
-                      </div>
+                      <button disabled class="btn" style="width:100%; justify-content:center; background:#e5e7eb; color:#6b7280; font-size:0.9rem; padding:0.6rem; cursor:not-allowed;">Payment Under Review</button>
                     </div>
                   `;
                 } else {
                   let checkoutUrl = window.currentUser ? `checkout.html?course=${course.id}` : `auth.html?mode=register&redirect=checkout.html?course=${course.id}`;
-                  let trialUrl = `trial-schedule.html?course=${course.id}`;
                   let cartBtnHtml = '';
                   
                   if (userCartItems.includes(course.id)) {
@@ -644,8 +640,7 @@
                   buttonsHtml = `
                     <div class="course-card-buttons" style="padding: 0 1.2rem 1.2rem 1.2rem;">
                       <div class="row-1">
-                        <a href="${trialUrl}" class="btn" style="flex:1; justify-content:center; background:#eff6ff; color:var(--clr-primary); font-size:0.9rem; padding:0.6rem;">Free Trial</a>
-                        <a href="${checkoutUrl}" class="btn btn-primary" style="flex:1; justify-content:center; font-size:0.9rem; padding:0.6rem;">Enroll Now</a>
+                        <a href="${checkoutUrl}" class="btn btn-primary" style="flex:1; justify-content:center; font-size:0.9rem; padding:0.6rem;">${enrollState === 'expired' ? 'Renew Course' : 'Enroll Now'}</a>
                       </div>
                       ${cartBtnHtml}
                     </div>
@@ -1092,7 +1087,7 @@
             <span class="material-symbols-outlined chevron" style="color: var(--clr-primary); transition: transform 0.3s;">expand_more</span>
           </div>
           <div class="faq-answer" style="max-height: 0; padding: 0 1.5rem; overflow: hidden; color: var(--clr-text-light); line-height: 1.6; transition: max-height 0.3s ease, padding 0.3s ease;">
-            <p style="padding-bottom: 1.5rem; margin: 0;">Our courses are designed to be affordable while maintaining university-grade excellence. Specific pricing varies by program (O/A Levels, Board Exams, or Entry Tests). You can start with a 3-day free trial to experience our interactive classes before committing.</p>
+            <p style="padding-bottom: 1.5rem; margin: 0;">Our courses are designed to be affordable while maintaining university-grade excellence. Specific pricing varies by program (O/A Levels, Board Exams, or Entry Tests).</p>
           </div>
         </div>
 
@@ -1308,7 +1303,7 @@
         <h4>Academy</h4>
         <ul>
           <li><a href="#how-it-works">How It Works</a></li>
-          <li><a href="/auth?mode=register">Free Trial</a></li>
+          <li><a href="/auth?mode=register">Sign Up</a></li>
           <li><a href="/live-class">Live Classes</a></li>
           <li><a href="/mock-exam">Mock Exams</a></li>
           <li><a href="#" onclick="document.getElementById('assistant-fab') ? document.getElementById('assistant-fab').click() : alert('Athenaeum Assistant is not available')">Athenaeum Assistant Tutor</a></li>

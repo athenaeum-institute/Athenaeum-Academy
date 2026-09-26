@@ -16,7 +16,7 @@ class AthenaeumExamService {
   async getProfile() {
     const sid = await this.getStudentId();
     if (!sid) return null;
-    const { data, error } = await this.client.from('profiles').select('plan_type, xp').eq('id', sid).single();
+    const { data, error } = await this.client.from('profiles').select('xp').eq('id', sid).single();
     if (error) throw error;
     return data;
   }
@@ -26,9 +26,11 @@ class AthenaeumExamService {
     const sid = await this.getStudentId();
     if (!sid) return [];
 
-    // 1. Get enrolled courses
-    const { data: enrollments } = await this.client.from('enrollments').select('course_id').eq('student_id', sid);
-    const courseIds = enrollments ? enrollments.map(e => e.course_id) : [];
+    // 1. Courses the student currently has access to (paid and not expired)
+    const { data: enrollments } = await this.client.from('enrollments')
+      .select('course_id, payment_status, expires_at')
+      .eq('student_id', sid);
+    const courseIds = (enrollments || []).filter(window.isEnrollmentActive).map(e => e.course_id);
 
     // 2. Fetch all published exams
     const { data: exams, error } = await this.client.from('exams')
@@ -59,66 +61,24 @@ class AthenaeumExamService {
     }));
   }
 
-  // Check if student can take exam today (Free trial = max 2)
-  async canTakeExamToday() {
-    const sid = await this.getStudentId();
-    const profile = await this.getProfile();
-    if (!profile) return false;
-    if (profile.plan_type === 'paid') return true; // Unlimited
 
-    // Check today's attempts
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const { count, error } = await this.client.from('exam_results')
-      .select('*', { count: 'exact', head: true })
-      .eq('student_id', sid)
-      .gte('completed_at', today.toISOString());
-    
-    if (error) throw error;
-    return (count || 0) < 2;
-  }
-
+  // Questions come from the server WITHOUT the correct answers, and only for
+  // students with an active enrollment in the exam's course.
   async getExamDetails(examId) {
-    const { data: exam, error } = await this.client.from('exams')
-      .select('*, courses(title)')
-      .eq('id', examId)
-      .single();
+    const { data, error } = await this.client.rpc('get_exam_for_student', { p_exam_id: examId });
     if (error) throw error;
-
-    const { data: questions, error: qErr } = await this.client.from('exam_questions')
-      .select('*')
-      .eq('exam_id', examId)
-      .order('order_index', { ascending: true });
-    if (qErr) throw qErr;
-
-    return { exam, questions };
+    return { exam: data?.exam, questions: data?.questions || [] };
   }
 
-  async submitExamResult(examId, score, totalMarks, percentage, timeTaken, answers, xpAwarded) {
-    const sid = await this.getStudentId();
-    if (!sid) throw new Error("Not logged in");
-
-    // 1. Save Result
-    const { data, error } = await this.client.from('exam_results').insert([{
-      student_id: sid,
-      exam_id: examId,
-      score,
-      total_marks: totalMarks,
-      percentage,
-      time_taken_minutes: timeTaken,
-      answers,
-      xp_awarded: xpAwarded
-    }]).select().single();
-    
+  // The server grades the answers, stores the result and awards XP, then returns
+  // { score, total_marks, percentage, xp_awarded, correct: { questionId: 'A' } }.
+  async submitExam(examId, answers, timeTaken) {
+    const { data, error } = await this.client.rpc('submit_exam', {
+      p_exam_id: examId,
+      p_answers: answers,
+      p_time_taken: timeTaken
+    });
     if (error) throw error;
-
-    // 2. Add XP
-    if (xpAwarded > 0) {
-      const { error: xpErr } = await this.client.rpc('add_student_xp', { amount: xpAwarded });
-      if (xpErr) console.error("Failed to add XP", xpErr);
-    }
-
     return data;
   }
 }

@@ -411,7 +411,6 @@
     </div>
   </div>
   <script>
-    let isTrialMode = false;
     let basePrice = 2499;
     let currentPrice = 2499;
     let isCartMode = false;
@@ -679,7 +678,8 @@ ${studentName || 'Applicant'}`
           if (!user) throw new Error('You need to be signed in to complete this purchase.');
 
           {
-            const finalPaymentStatus = (currentMethod === 'local') ? 'pending' : 'paid';
+            // Always pending: only an admin can mark a payment paid (enforced in the database).
+            const finalPaymentStatus = 'pending';
             const tidVal = (currentMethod === 'local') ? document.getElementById('local-tid').value : null;
 
             if (isCartMode) {
@@ -711,12 +711,9 @@ ${studentName || 'Applicant'}`
               if (enrollError) throw enrollError;
             }
 
-            // Only a confirmed payment upgrades the plan. A local transfer is still
-            // 'pending' review, and marking it paid here handed out full access
-            // before anyone verified the transaction.
-            if (finalPaymentStatus === 'paid') {
-              await window.supabaseClient.from('profiles').update({ plan_type: 'paid' }).eq('id', user.id);
-            }
+            // Access is per course: the database stamps a one-month expires_at
+            // when the enrollment becomes paid. A local transfer stays 'pending'
+            // until an admin verifies it.
           }
         } catch (err) {
           console.error('Enrollment failed after payment:', err);

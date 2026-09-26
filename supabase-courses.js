@@ -74,61 +74,25 @@ window.AthenaeumCourses = {
     return data;
   },
 
-  // Get all user enrollments for quick lookup
+  // Get all user enrollments for quick lookup.
+  // state: 'active' (paid, inside its month), 'pending' (payment under review) or 'expired'.
   async getUserEnrollmentMap(userId) {
     if (!userId) return {};
-    
-    // Check if user is a premium member
-    let isPremium = false;
-    try {
-      const { data: profile } = await window.supabaseClient.from('profiles').select('plan_type').eq('id', userId).single();
-      if (profile && profile.plan_type === 'paid') {
-        isPremium = true;
-      }
-    } catch (err) {
-      console.error("Error checking premium status:", err);
-    }
 
     const { data, error } = await window.supabaseClient
       .from('enrollments')
-      .select('course_id, payment_status')
+      .select('course_id, payment_status, expires_at')
       .eq('student_id', userId);
-    
+
     if (error) {
       console.error('Error fetching user enrollments:', error);
       return {};
     }
     const map = {};
-    if (data) {
-      data.forEach(e => {
-        map[e.course_id] = {
-          payment_status: isPremium ? 'paid' : 'free',
-          status: isPremium ? 'paid' : 'free'
-        };
-      });
-    }
+    (data || []).forEach(e => {
+      map[e.course_id] = { ...e, state: window.enrollmentState(e) };
+    });
     return map;
-  },
-
-  // Enroll a student in a course
-  async enrollStudent(userId, courseId) {
-    const { data, error } = await window.supabaseClient
-      .from('enrollments')
-      .insert([
-        { student_id: userId, course_id: courseId, payment_status: 'free' } // Free for now
-      ])
-      .select()
-      .single();
-
-    if (error) {
-      if (error.code === '23505') { // Unique violation
-        console.warn('Student is already enrolled in this course.');
-        return null;
-      }
-      console.error('Error enrolling student:', error);
-      throw error;
-    }
-    return data;
   },
 
   // Mark a lesson as complete, and award XP
@@ -194,7 +158,9 @@ window.AthenaeumCourses = {
       const { count: enrolledCount } = await window.supabaseClient
         .from('enrollments')
         .select('*', { count: 'exact', head: true })
-        .eq('student_id', userId);
+        .eq('student_id', userId)
+        .eq('payment_status', 'paid')
+        .gt('expires_at', new Date().toISOString());
 
       // Get completed lessons count
       const { count: completedLessonsCount } = await window.supabaseClient

@@ -1,37 +1,102 @@
 // api/gemini.js
 // Vercel Serverless Function to proxy Gemini API securely with Open Source Fallback
 
-module.exports = async function handler(req, res) {
-  // CORS configuration (allow frontend to call this endpoint)
-  res.setHeader('Access-Control-Allow-Credentials', true);
-  res.setHeader('Access-Control-Allow-Origin', '*'); 
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+// Public project values (the same ones the browser uses). Env overrides allowed.
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://hgbaqaofrkljmrvcaisp.supabase.co';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_FTsvy-qhy1vfn0idE04bPQ_dTLlQZm0';
+
+// Request limits: keep a single call from burning the whole API quota.
+const MAX_MESSAGES = 40;
+const MAX_TEXT_CHARS = 8000;
+const MAX_OUTPUT_TOKENS = 2048;
+
+async function supabaseGet(path, token) {
+  const r = await fetch(`${SUPABASE_URL}${path}`, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
+  });
+  if (!r.ok) return null;
+  return r.json();
+}
+
+// Who may use the assistant: any signed-in teacher/parent/admin, or a student
+// with an active (paid, unexpired) course. Checked with the caller's own token,
+// so row level security applies exactly as it does in the browser.
+async function authorize(req) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  if (!token) return { ok: false, status: 401, message: 'Please sign in to use Athenaeum Assistant.' };
+
+  const user = await supabaseGet('/auth/v1/user', token);
+  if (!user || !user.id) return { ok: false, status: 401, message: 'Your session has expired. Please sign in again.' };
+
+  const profiles = await supabaseGet(`/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=role`, token);
+  const role = ((profiles && profiles[0] && profiles[0].role) || 'student').toLowerCase();
+  if (role !== 'student') return { ok: true };
+
+  const now = encodeURIComponent(new Date().toISOString());
+  const active = await supabaseGet(
+    `/rest/v1/enrollments?student_id=eq.${encodeURIComponent(user.id)}&payment_status=eq.paid&expires_at=gt.${now}&select=course_id&limit=1`,
+    token
   );
-
-  // Handle preflight requests
-  if (req.method === 'OPTIONS') {
-    res.status(200).end();
-    return;
+  if (!active || active.length === 0) {
+    return { ok: false, status: 403, message: 'Athenaeum Assistant is included with an active course. Buy a course to unlock it.' };
   }
+  return { ok: true };
+}
 
-  // Only allow POST
+// Forward only the fields the site uses, with size caps.
+function sanitizeBody(body) {
+  const clampText = (t) => String(t == null ? '' : t).slice(0, MAX_TEXT_CHARS);
+  const contents = Array.isArray(body.contents) ? body.contents.slice(-MAX_MESSAGES) : [];
+  const clean = {
+    contents: contents.map(m => ({
+      role: m && m.role === 'model' ? 'model' : 'user',
+      parts: [{ text: clampText(m && m.parts && m.parts[0] && m.parts[0].text) }]
+    }))
+  };
+  const sys = body.system_instruction && body.system_instruction.parts && body.system_instruction.parts[0];
+  if (sys) clean.system_instruction = { parts: [{ text: clampText(sys.text) }] };
+  const g = body.generationConfig || {};
+  clean.generationConfig = {
+    temperature: Math.min(Math.max(Number(g.temperature) || 0.7, 0), 1.5),
+    maxOutputTokens: Math.min(Number(g.maxOutputTokens) || 1024, MAX_OUTPUT_TOKENS)
+  };
+  if (g.topK) clean.generationConfig.topK = Math.min(Number(g.topK) || 40, 100);
+  if (g.topP) clean.generationConfig.topP = Math.min(Number(g.topP) || 0.95, 1);
+  return clean;
+}
+
+module.exports = async function handler(req, res) {
+  // Same-origin only: no CORS headers, so other websites cannot call this
+  // endpoint from a visitor's browser.
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
   if (!GEMINI_API_KEY) {
-    return res.status(500).json({ error: 'GEMINI_API_KEY environment variable is missing.' });
+    return res.status(500).json({ error: 'AI service is not configured.' });
+  }
+
+  let access;
+  try {
+    access = await authorize(req);
+  } catch (e) {
+    console.error('Auth check failed:', e);
+    access = { ok: false, status: 503, message: 'Could not verify your access. Please try again.' };
+  }
+  if (!access.ok) {
+    return res.status(access.status).json({ error: { message: access.message } });
   }
 
   // Callers that need one complete answer (quiz / exam-question generation) send
-  // `stream: false` and read the response with response.json(). `stream` is not a
-  // Gemini field, so it is stripped before the body is forwarded upstream.
-  const { stream, ...geminiBody } = req.body || {};
-  const wantStream = stream !== false;
+  // `stream: false` and read the response with response.json().
+  const raw = req.body || {};
+  const wantStream = raw.stream !== false;
+  const geminiBody = sanitizeBody(raw);
+  if (!geminiBody.contents.length) {
+    return res.status(400).json({ error: { message: 'Empty request.' } });
+  }
 
   try {
     const GEMINI_MODEL = 'gemini-2.5-flash';
@@ -76,7 +141,7 @@ module.exports = async function handler(req, res) {
   } catch (error) {
     console.error('Error proxying to Gemini:', error);
     if (!res.headersSent) {
-      return res.status(500).json({ error: 'Internal Server Error', details: error.message });
+      return res.status(500).json({ error: 'Internal Server Error' });
     } else {
       res.end();
     }

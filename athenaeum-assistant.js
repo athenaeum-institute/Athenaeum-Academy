@@ -3,12 +3,12 @@
    JavaScript Module v1.0
    
    Features:
-   - Auth-aware: logged-in / free-trial / paid / guest
+   - Auth-aware: guest / student with an active course / student without one
    - Gemini API integration (gemini-1.5-flash)
    - Bilingual auto-detection (English / Urdu / Roman Urdu)
    - Subject context (Math, Science, English, General)
    - Practice Quiz (MCQ, 5 questions, scoring, explanations)
-   - Daily limits (5 questions / 2 quizzes for free-trial)
+   - Unlocked by an active (paid, unexpired) course enrollment
    - Student personalization (name from Supabase session)
 ============================================================ */
 
@@ -25,9 +25,8 @@
   /* ──────────────────────────────────────────────────────────
      LIMITS
   ────────────────────────────────────────────────────────── */
-  const FREE_TRIAL_QUESTIONS_PER_DAY = 999999;
-  const FREE_TRIAL_QUIZZES_PER_DAY   = 2;
-  const PAID_LIMIT                   = Infinity;
+  // No free tier: the assistant is included with an active course.
+  const PAID_LIMIT = Infinity;
 
   /* ──────────────────────────────────────────────────────────
      STATE
@@ -115,13 +114,11 @@
   }
 
   function getRemainingQuestions() {
-    if (state.isPaid) return PAID_LIMIT;
-    return Math.max(0, FREE_TRIAL_QUESTIONS_PER_DAY - state.usageToday.questions);
+    return state.isPaid ? PAID_LIMIT : 0;
   }
 
   function getRemainingQuizzes() {
-    if (state.isPaid) return PAID_LIMIT;
-    return Math.max(0, FREE_TRIAL_QUIZZES_PER_DAY - state.usageToday.quizzes);
+    return state.isPaid ? PAID_LIMIT : 0;
   }
 
   /* ──────────────────────────────────────────────────────────
@@ -162,7 +159,6 @@ PERSONA:
 WEBSITE GUIDE (IMPORTANT):
 - You must guide students on how to use the Athenaeum website.
 - If they want to buy a course, tell them to click the "Enroll Now" button on the course cards which takes them to checkout.
-- If they want a trial, tell them to click "Free Trial" to view live class timings.
 - After they purchase a course, tell them it will appear in their Student Dashboard, where they can access Live Classes, Recordings, and Mock Exams.
 - If they ask about quizzes or mock exams, tell them to go to their course dashboard after enrolling.
 - You are friendly, patient, and genuinely care about the student's success.
@@ -258,7 +254,7 @@ Rules:
 
     const response = await fetch(GEMINI_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await window.aiAuthHeaders(),
       body: JSON.stringify(requestBody)
     });
 
@@ -341,7 +337,7 @@ Rules:
 
     const response = await fetch(GEMINI_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await window.aiAuthHeaders(),
       body: JSON.stringify(requestBody)
     });
 
@@ -441,11 +437,6 @@ Rules:
           </div>
         </div>
 
-        <!-- Trial Banner -->
-        <div id="ustad-trial-banner" class="hidden">
-          <span class="trial-text">⚡ <span id="ustad-q-remaining">5</span> questions remaining today</span>
-          <a href="/courses" class="trial-upgrade">Upgrade</a>
-        </div>
 
         <!-- Subject Pills -->
         <div id="ustad-subject-pill">
@@ -624,10 +615,10 @@ Rules:
       <div style="font-size:24px; margin-bottom:10px;">🔒</div>
       <p style="color: var(--text, #f8fafc); font-size: 0.95rem; line-height: 1.5; margin-bottom: 1rem;">
         Athenaeum Assistant is exclusively available for registered students!<br><br>
-        Start your free trial today — it's completely free! <img src="logo_transparent.png" alt="Athenaeum" style="height:18px; vertical-align:middle;">
+        Sign up and buy a course to unlock it! <img src="logo_transparent.png" alt="Athenaeum" style="height:18px; vertical-align:middle;">
       </p>
       <div style="display:flex; flex-direction:column; gap:0.5rem;">
-        <a href="/auth?mode=register&ref=teaser" class="btn btn-primary" style="display:block; text-decoration:none; padding:0.5rem;">Start Free Trial</a>
+        <a href="/auth?mode=register&ref=teaser" class="btn btn-primary" style="display:block; text-decoration:none; padding:0.5rem;">Create Account</a>
         <a href="/auth?mode=login&ref=teaser" class="btn btn-ghost" style="display:block; text-decoration:none; padding:0.5rem;">Login</a>
       </div>
     `;
@@ -784,14 +775,6 @@ Rules:
   }
 
   /* ──────────────────────────────────────────────────────────
-     TRIAL BANNER UPDATE
-  ────────────────────────────────────────────────────────── */
-  function updateTrialBanner() {
-    const banner = document.getElementById('ustad-trial-banner');
-    if (banner) banner.style.display = 'none'; // Hide banner since it's unlimited now
-  }
-
-  /* ──────────────────────────────────────────────────────────
      SEND MESSAGE
   ────────────────────────────────────────────────────────── */
   async function sendMessage() {
@@ -800,8 +783,8 @@ Rules:
     const text = input.value.trim();
     if (!text || state.isTyping) return;
 
-    // Check limit for free-trial users
-    if (!state.isPaid && state.usageToday.questions >= FREE_TRIAL_QUESTIONS_PER_DAY) {
+    // The assistant needs an active course
+    if (!state.isPaid) {
       showLimitReached('questions');
       return;
     }
@@ -876,12 +859,9 @@ Rules:
         appendMessage('ai', reply);
       }
 
-      // Increment usage in Supabase DB + local state
-      if (!state.isPaid) {
-        await incrementUsageDB('questions');
-        state.usageToday.questions++;
-        updateTrialBanner();
-      }
+      // Record usage in Supabase DB + local state
+      await incrementUsageDB('questions');
+      state.usageToday.questions++;
 
     } catch (err) {
       typingEl.classList.remove('visible');
@@ -922,27 +902,15 @@ Rules:
     limitEl.style.borderRadius = '12px';
     limitEl.style.margin = '1rem';
 
-    if (type === 'questions') {
-      limitEl.innerHTML = `
-        <h4 style="margin-bottom: 0.5rem;">🔒 Daily Limit Reached!</h4>
-        <p style="margin-bottom: 1.5rem; color: var(--muted); font-size: 0.9rem;">
-          Your free trial allows ${FREE_TRIAL_QUESTIONS_PER_DAY} AI questions per day.<br><br>
-          Purchase a course for unlimited access to Athenaeum Assistant, mock exams, and all lessons for that subject!
-        </p>
-        <a href="/courses" class="btn btn-primary" style="display:block; margin-bottom: 0.5rem; text-decoration:none;">Browse Courses ✨</a>
-        <button class="btn btn-ghost full-width" onclick="this.parentElement.remove()">Maybe Tomorrow</button>
-      `;
-    } else {
-      limitEl.innerHTML = `
-        <h4 style="margin-bottom: 0.5rem;">🔒 Quiz Limit Reached!</h4>
-        <p style="margin-bottom: 1.5rem; color: var(--muted); font-size: 0.9rem;">
-          Your free trial allows ${FREE_TRIAL_QUIZZES_PER_DAY} quizzes per day.<br><br>
-          Purchase a course for unlimited practice!
-        </p>
-        <a href="/courses" class="btn btn-primary" style="display:block; margin-bottom: 0.5rem; text-decoration:none;">Browse Courses ✨</a>
-        <button class="btn btn-ghost full-width" onclick="this.parentElement.remove()">Maybe Tomorrow</button>
-      `;
-    }
+    limitEl.innerHTML = `
+      <h4 style="margin-bottom: 0.5rem;">🔒 Buy a Course to Unlock</h4>
+      <p style="margin-bottom: 1.5rem; color: var(--muted); font-size: 0.9rem;">
+        Athenaeum Assistant ${type === 'questions' ? 'chat' : 'quizzes'} are included with every course.<br><br>
+        Buy a course to unlock the assistant, live classes and mock exams for a month.
+      </p>
+      <a href="/courses" class="btn btn-primary" style="display:block; margin-bottom: 0.5rem; text-decoration:none;">Browse Courses ✨</a>
+      <button class="btn btn-ghost full-width" onclick="this.parentElement.remove()">Close</button>
+    `;
 
     messagesEl.insertBefore(limitEl, typing);
     messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -1023,11 +991,9 @@ Rules:
       renderQuizQuestions(quizData);
       showQuizScreen('questions');
 
-      // Increment quiz usage in DB + local state
-      if (!state.isPaid) {
-        await incrementUsageDB('quizzes');
-        state.usageToday.quizzes++;
-      }
+      // Record quiz usage in DB + local state
+      await incrementUsageDB('quizzes');
+      state.usageToday.quizzes++;
     } catch (err) {
       console.error('Quiz generation error:', err);
       showQuizScreen('setup');
@@ -1279,21 +1245,29 @@ Rules:
   }
 
   /* ──────────────────────────────────────────────────────────
-     GET USER PLAN — reads from Supabase profiles table
+     ACCESS — students need an active (paid, unexpired) course;
+     teachers, parents and admins are not gated
   ────────────────────────────────────────────────────────── */
-  async function getUserPlanFromDB(userId) {
+  async function hasAssistantAccess(userId) {
     try {
       const supabase = window.supabaseClient;
-      if (!supabase) return 'trial';
-      const { data, error } = await supabase
+      if (!supabase) return false;
+      const { data: profile } = await supabase
         .from('profiles')
-        .select('plan_type')
+        .select('role')
         .eq('id', userId)
         .maybeSingle();
-      if (error || !data) return 'trial'; // default to trial if no profile yet
-      return data.plan_type || 'trial';
+      if ((profile?.role || 'student').toLowerCase() !== 'student') return true;
+
+      const { count, error } = await supabase
+        .from('enrollments')
+        .select('course_id', { count: 'exact', head: true })
+        .eq('student_id', userId)
+        .eq('payment_status', 'paid')
+        .gt('expires_at', new Date().toISOString());
+      return !error && (count || 0) > 0;
     } catch {
-      return 'trial'; // safe fallback
+      return false;
     }
   }
 
@@ -1323,9 +1297,8 @@ Rules:
       const rawName = meta.full_name || meta.name || user.email?.split('@')[0] || 'Student';
       state.studentName = rawName.split(' ')[0] || rawName;
 
-      // Get plan from Supabase profiles table (real DB, not metadata)
-      const plan = await getUserPlanFromDB(user.id);
-      state.isPaid = (plan === 'paid');
+      // Access comes from an active course enrollment
+      state.isPaid = await hasAssistantAccess(user.id);
 
       // Load today's usage from DB
       state.usageToday = await getUsageFromDB();
@@ -1340,7 +1313,6 @@ Rules:
       }
 
       bindEvents();
-      updateTrialBanner();
       showWelcomeMessage(state.studentName);
 
       // Auth state change listener

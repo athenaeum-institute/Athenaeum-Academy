@@ -17,7 +17,7 @@ async function getCurrentUser() {
 }
 
 /**
- * Fetch user profile (name, plan_type)
+ * Fetch user profile (name, role)
  */
 async function getUserProfile(userId) {
   try {
@@ -62,32 +62,6 @@ async function isFirstLogin(userId) {
   if (localStorage.getItem(key)) return false;
   localStorage.setItem(key, 'false');
   return true;
-}
-
-/**
- * Check Trial Status
- */
-function checkTrialStatus(profile) {
-  if (!profile || profile.plan_type !== 'trial') return { active: false, daysLeft: 0 };
-  
-  // The column is trial_end, not trial_end_date — the old name is never present,
-  // so every trial silently fell back to created_at + 72h.
-  let endDate;
-  if (profile.trial_end) {
-    endDate = new Date(profile.trial_end);
-  } else if (profile.created_at) {
-    endDate = new Date(profile.created_at);
-    endDate.setTime(endDate.getTime() + (3 * 24 * 60 * 60 * 1000)); // Exactly 72 hours
-  } else {
-    // Fallback if neither exists
-    endDate = new Date();
-    endDate.setDate(endDate.getDate() + 3);
-  }
-  
-  const now = new Date();
-  const diffTime = endDate - now;
-  const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return { active: daysLeft > 0, daysLeft: Math.max(0, daysLeft) };
 }
 
 /**
@@ -202,10 +176,9 @@ async function updateNavbar() {
     const firstName = profile?.full_name?.split(' ')[0] || 'Student';
     const initial = firstName.charAt(0).toUpperCase();
     const role = profile?.role || 'Student';
-    const planType = profile?.plan_type || 'trial';
     
     const dashboardUrl = redirectBasedOnRole(role);
-    const badgeText = planType === 'paid' ? '✨ Premium Member' : '✨ Free Trial';
+    const badgeText = '✨ Athenaeum Member';
 
     // Update cart badge
     window.updateCartBadge(user.id);
@@ -343,14 +316,12 @@ async function showWelcomeMessage() {
   
   const profile = await getUserProfile(user.id);
   const firstName = profile?.full_name?.split(' ')[0] || 'Student';
-  const planType = profile?.plan_type || 'trial';
   const role = profile?.role || 'Student';
   const streak = profile?.streak_days || 1;
-  const trialStatus = checkTrialStatus(profile);
   
   const dashboardUrl = redirectBasedOnRole(role);
 
-  const badgeText = planType === 'paid' ? '✨ Premium Member' : `✨ Free Trial: ${trialStatus.daysLeft} days left`;
+  const badgeText = '✨ Athenaeum Member';
 
   // Build the modal
   const modal = document.createElement('div');

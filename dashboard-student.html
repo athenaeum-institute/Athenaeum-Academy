@@ -151,10 +151,10 @@
       border: 1px solid rgba(255, 215, 0, 0.3);
     }
 
-    .badge-trial {
-      background: rgba(210, 153, 34, 0.15);
-      color: #d29922;
-      border: 1px solid rgba(210, 153, 34, 0.3);
+    .badge-free {
+      background: rgba(100, 116, 139, 0.15);
+      color: #64748b;
+      border: 1px solid rgba(100, 116, 139, 0.3);
     }
 
     .badge-level {
@@ -240,18 +240,6 @@
       box-shadow: 0 -2px 10px rgba(249, 115, 22, 0.4);
     }
 
-    /* Trial Banner */
-    .trial-banner {
-      background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(249, 115, 22, 0.02));
-      border: 1px solid var(--orange);
-      border-radius: 10px;
-      padding: 1rem 1.5rem;
-      margin-bottom: 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1.5rem;
-    }
 
     /* Continue Learning Hero */
     .hero-resume {
@@ -534,19 +522,6 @@
 
 <body>
 
-  <!-- ── Trial Expiration Overlay ─────────────────────────── -->
-  <div id="trial-expired-overlay"
-    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:99999; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem;">
-    <h2 style="color:var(--primary); font-size:2rem; margin-bottom:1rem; font-family: 'Merriweather', serif;">⏰ Your
-      Free Trial Has Ended!</h2>
-    <p id="expired-name" style="font-size:1.2rem; margin-bottom:1rem; color:var(--text);"></p>
-    <p style="color:var(--muted); margin-bottom:2rem;">Purchase a course to continue your learning journey without any
-      interruptions.</p>
-    <a href="/courses" class="btn btn-primary btn-lg"
-      style="margin-bottom:1rem; font-size: 1.1rem; padding: 1rem 2rem;">Browse Courses 🚀</a>
-    <a href="/courses" class="btn btn-ghost" style="color:var(--muted);">View All Courses</a>
-  </div>
-
   <!-- ── Sidebar ──────────────────────────────────────────── -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
@@ -634,19 +609,6 @@
 
       <!-- ANNOUNCEMENTS -->
       <div id="global-announcements" style="margin-bottom: 2rem;"></div>
-
-      <!-- FREE TRIAL BANNER -->
-      <div id="trial-banner" class="trial-banner fade-in" style="display:none;">
-        <div>
-          <h3 style="color:#d29922; margin-bottom:0.5rem; display:flex; align-items:center; gap:0.5rem">
-            <span class="material-symbols-outlined">hourglass_empty</span> Free Trial Active
-          </h3>
-          <p style="color:var(--text); font-size:0.9rem">You are experiencing limited access. Purchase a course to
-            unlock Unlimited Exams, AI, and Live Classes for that subject!</p>
-        </div>
-        <button class="btn btn-primary" onclick="window.location.href='/courses'"
-          style="white-space:nowrap; background:#d29922; color:#000">Browse Courses</button>
-      </div>
 
       <!-- CONTINUE LEARNING HERO -->
       <div id="hero-resume" class="hero-resume fade-in" style="display:none;">
@@ -849,7 +811,7 @@
 
         // 2. Fetch Data
         const data = await svc.getDashboardData();
-        renderProfile(data.profile);
+        renderProfile(data.profile, data.courses);
         renderStats(data.profile.xp, data.stats);
 
         // 3. Fetch Live Classes BEFORE renderCourses
@@ -950,7 +912,8 @@
         .from('enrollments')
         .select('course_id')
         .eq('student_id', user.id)
-        .in('payment_status', ['paid', 'free', 'trial']);
+        .eq('payment_status', 'paid')
+        .gt('expires_at', new Date().toISOString());
 
       if (!enrollments || enrollments.length === 0) {
         showNoClasses('Enroll in a course to see live classes.');
@@ -1108,7 +1071,7 @@
       return `Good Night, ${firstName}! ⭐`;
     }
 
-    function renderProfile(profile) {
+    function renderProfile(profile, courses = []) {
       document.getElementById('greeting').innerText = getGreeting(profile.full_name || 'Student');
 
       const initials = (profile.full_name || 'S').substring(0, 2).toUpperCase();
@@ -1116,26 +1079,13 @@
       document.getElementById('sb-name').innerText = profile.full_name || 'Student';
 
       const planBadge = document.getElementById('plan-badge');
-      if (profile.plan_type === 'paid') {
+      const activeCount = courses.filter(c => c.state === 'active').length;
+      if (activeCount > 0) {
         planBadge.className = 'badge badge-premium';
-        planBadge.innerHTML = '✨ PREMIUM';
+        planBadge.innerHTML = `✨ ${activeCount} ACTIVE COURSE${activeCount > 1 ? 'S' : ''}`;
       } else {
-        planBadge.className = 'badge badge-trial';
-        planBadge.innerHTML = 'FREE TRIAL';
-
-        // Check if trial is expired using the global robust function
-        const trialStatus = window.checkTrialStatus(profile);
-        if (!trialStatus.active) {
-          const overlay = document.getElementById('trial-expired-overlay');
-          document.getElementById('expired-name').innerText = `${esc(profile.full_name?.split(' ')[0] || 'Student')}, you made great progress during your trial period!`;
-          overlay.style.display = 'flex';
-        } else {
-          document.getElementById('trial-banner').style.display = 'flex';
-          const bannerText = document.getElementById('trial-banner').querySelector('h3');
-          if (bannerText) {
-            bannerText.innerHTML = `<span class="material-symbols-outlined">hourglass_empty</span> Free Trial Active (${trialStatus.daysLeft} days left)`;
-          }
-        }
+        planBadge.className = 'badge badge-free';
+        planBadge.innerHTML = 'NO ACTIVE COURSE';
       }
     }
 
@@ -1194,8 +1144,9 @@
       const now = new Date();
       
       container.innerHTML = courses.map(c => {
-        const isFreeTrial = c.payment_status === 'free' || c.payment_status === 'trial';
-        const isPending = c.payment_status === 'pending';
+        const isExpired = c.state === 'expired';
+        const isPending = c.state === 'pending';
+        const expiresOn = c.expires_at ? new Date(c.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
         
         // Find if there's an active/upcoming live class for this course
         const activeClass = liveClassesData.find(lc => {
@@ -1206,32 +1157,33 @@
         
         const isCurrentlyLive = activeClass ? (now >= new Date(activeClass.start_time) && now <= new Date(activeClass.end_time)) : false;
         
-        // Show Upgrade button if on trial, otherwise show Live Class
+        // Expired courses show Renew; active ones show the live class
         let primaryBtnHTML = '';
-        if (isPending) {
+        if (isExpired) {
+          primaryBtnHTML = `<a href="/checkout?course=${c.id}" class="btn btn-primary" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; background: #d29922; color:#000;"><span class="material-symbols-outlined" style="font-size:1rem; margin-right:4px;">autorenew</span> Renew Course</a>`;
+        } else if (isPending) {
           primaryBtnHTML = `<button disabled class="btn btn-disabled" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; background:#e5e7eb; color:#9ca3af; cursor:not-allowed;">Under Review</button>`;
         } else if (isCurrentlyLive && window.safeMeetingLink(activeClass.meeting_link)) {
           primaryBtnHTML = `<a href="${window.safeMeetingLink(activeClass.meeting_link)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; background:#16a34a; color:white;">Live Class</a>`;
         } else if (isCurrentlyLive) {
           primaryBtnHTML = `<button disabled class="btn btn-disabled" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; background:#e5e7eb; color:#9ca3af; cursor:not-allowed;">Link not posted</button>`;
-        } else if (isFreeTrial) {
-          primaryBtnHTML = `<a href="/checkout?course=${c.id}" class="btn btn-primary" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; background: #d29922; color:#000;"><span class="material-symbols-outlined" style="font-size:1rem; margin-right:4px;">upgrade</span> Upgrade</a>`;
         } else {
           primaryBtnHTML = `<button disabled class="btn btn-disabled" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; background:#e5e7eb; color:#9ca3af; cursor:not-allowed;">No Class Today</button>`;
         }
 
-        let startBtnHTML = isPending 
+        let startBtnHTML = (isPending || isExpired)
           ? `<button disabled class="btn btn-outline" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem; opacity:0.5; cursor:not-allowed;">Start Course</button>`
           : `<a href="#" onclick="event.preventDefault(); window.startCourse('${c.id}')" class="btn btn-outline" style="flex:1; justify-content:center; padding:0.5rem; font-size:0.85rem">Start Course</a>`;
           
         return `
-        <div class="course-card" style="${isPending ? 'opacity:0.8; filter:grayscale(0.5);' : ''}">
+        <div class="course-card" style="${(isPending || isExpired) ? 'opacity:0.8; filter:grayscale(0.5);' : ''}">
           <img src="${esc(safeUrl(c.thumbnail_url) || 'https://via.placeholder.com/250x120')}" class="course-img" loading="lazy" decoding="async">
           <div class="course-body">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem">
               <div style="font-size:0.75rem; color:var(--accent); font-weight:800; text-transform:uppercase;">${esc(c.subject || c.category)}</div>
-              ${isFreeTrial ? `<div style="font-size:0.65rem; background:rgba(210,153,34,0.2); color:#d29922; padding:0.1rem 0.4rem; border-radius:4px; font-weight:700;">TRIAL</div>` : ''}
               ${isPending ? `<div style="font-size:0.65rem; background:rgba(239,68,68,0.1); color:#ef4444; padding:0.1rem 0.4rem; border-radius:4px; font-weight:700;">VERIFICATION PENDING</div>` : ''}
+              ${isExpired ? `<div style="font-size:0.65rem; background:rgba(239,68,68,0.1); color:#ef4444; padding:0.1rem 0.4rem; border-radius:4px; font-weight:700;">EXPIRED</div>` : ''}
+              ${(!isPending && !isExpired && expiresOn) ? `<div style="font-size:0.65rem; background:rgba(22,163,74,0.1); color:#16a34a; padding:0.1rem 0.4rem; border-radius:4px; font-weight:700;">ACCESS UNTIL ${esc(expiresOn).toUpperCase()}</div>` : ''}
             </div>
             <h4 style="margin-bottom:1rem; font-size:1.1rem">${esc(c.title)}</h4>
             <div style="display:flex; gap:0.5rem;">

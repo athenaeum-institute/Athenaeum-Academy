@@ -167,13 +167,13 @@
       try {
         const { data: enrollments, error: enrollError } = await window.supabaseClient
           .from('enrollments')
-          .select('course_id, payment_status')
+          .select('course_id, payment_status, expires_at')
           .eq('student_id', user.id);
 
         if (enrollError) throw enrollError;
 
-        // Filter valid enrollments (paid or free trial active)
-        const validCourseIds = enrollments.filter(e => e.payment_status === 'paid' || e.payment_status === 'free' || e.payment_status === 'trial').map(e => e.course_id);
+        // Only paid, unexpired enrollments grant access to live classes
+        const validCourseIds = enrollments.filter(window.isEnrollmentActive).map(e => e.course_id);
 
         if (validCourseIds.length === 0) {
           renderEmptyState();

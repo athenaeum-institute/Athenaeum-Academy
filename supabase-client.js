@@ -103,3 +103,23 @@ window.sanitizeInput = function(str) {
 function sanitizeInput(str) {
   return window.sanitizeInput(str);
 }
+
+// A course is accessible only while its enrollment is paid and inside its
+// one-month window. expires_at is stamped by the database when payment is approved.
+window.isEnrollmentActive = function (e) {
+  if (!e || e.payment_status !== 'paid') return false;
+  return !e.expires_at || new Date(e.expires_at) > new Date();
+};
+window.enrollmentState = function (e) {
+  if (!e) return 'none';
+  if (e.payment_status === 'pending') return 'pending';
+  return window.isEnrollmentActive(e) ? 'active' : 'expired';
+};
+
+// Headers for /api/gemini: the server checks this login token before using the AI key.
+window.aiAuthHeaders = async function () {
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  const headers = { 'Content-Type': 'application/json' };
+  if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
+  return headers;
+};

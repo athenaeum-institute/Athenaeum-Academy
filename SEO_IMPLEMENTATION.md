@@ -10,7 +10,7 @@ This document serves as a comprehensive log of all files modified, created, or s
 * **`courses.html`** (Title, Meta Description, E-A-T Author/Canonical tags, Open Graph tags, Image tags fixed)
 * **`about.html`** (Title, Meta Description, E-A-T Author/Canonical tags, Open Graph tags, Image tags fixed)
 * **`contact.html`** (Title, Meta Description, E-A-T Author/Canonical tags, Open Graph tags, Image tags fixed)
-* **All other public pages** (`terms.html`, `privacy.html`, `refund.html`, `cookie.html`, `security.html`, `live-class.html`, `mock-exam.html`, `trial-schedule.html`, `checkout.html`, `matric-inter.html`, `oa-levels.html`, `become-a-teacher.html`, `student-live-classes.html`): Meta tags, Open Graph, Author/Canonical injected, noindex on private dashboard pages.
+* **All other public pages** (`terms.html`, `privacy.html`, `refund.html`, `cookie.html`, `security.html`, `live-class.html`, `mock-exam.html`, `checkout.html`, `matric-inter.html`, `oa-levels.html`, `become-a-teacher.html`, `student-live-classes.html`): Meta tags, Open Graph, Author/Canonical injected, noindex on private dashboard pages.
 
 ## 2. GEO Optimization (Generative Engine Optimization)
 **Objective**: Ranking inside Google AI Overviews and Perplexity by establishing high-authority informational content and structured schema.

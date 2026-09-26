@@ -1103,55 +1103,6 @@
       color: var(--accent);
     }
 
-    /* ── FREE TRIAL REAL-TIME NOTIFICATION ── */
-    @keyframes trialPulse {
-      0%   { box-shadow: 0 0 0 0 rgba(0, 210, 255, 0.7); }
-      70%  { box-shadow: 0 0 0 10px rgba(0, 210, 255, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(0, 210, 255, 0); }
-    }
-    .trial-badge-pulse {
-      animation: trialPulse 1.2s ease-out infinite;
-    }
-
-    #trial-alert-banner {
-      display: none;
-      position: fixed;
-      top: 1rem;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 99999;
-      background: linear-gradient(135deg, #005088, #00D2FF);
-      color: #fff;
-      padding: 1rem 1.75rem;
-      border-radius: 14px;
-      box-shadow: 0 8px 32px rgba(0, 210, 255, 0.45);
-      font-size: 1rem;
-      font-weight: 700;
-      display: none;
-      align-items: center;
-      gap: .85rem;
-      cursor: pointer;
-      max-width: 480px;
-      width: 90%;
-      animation: slideDown .4s cubic-bezier(.175,.885,.32,1.275);
-    }
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
-      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-    }
-    #trial-alert-banner .alert-icon {
-      font-size: 1.6rem;
-      flex-shrink: 0;
-    }
-    #trial-alert-banner .alert-close {
-      margin-left: auto;
-      font-size: 1.2rem;
-      opacity: .7;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    #trial-alert-banner .alert-close:hover { opacity: 1; }
-
     /* Breakpoint rules live at the end of the sheet: several component
        rules below share their specificity, so anything declared earlier
        loses to them on source order — .search-input was overriding the
@@ -1336,10 +1287,6 @@
         <span class="material-symbols-outlined">school</span>
         <span>Students</span>
       </div>
-      <div class="nav-item" onclick="showPanel('freetrials')">
-        <span class="material-symbols-outlined">event_available</span>
-        <span>Free Trial Requests <span class="badge" id="trial-badge" style="background:#00D2FF; color:#0d1117; padding:2px 6px; border-radius:12px; font-size:0.75rem; margin-left:8px; font-weight:800; display:none;">0</span></span>
-      </div>
       <div class="nav-item" onclick="showPanel('approvals')">
         <span class="material-symbols-outlined">payments</span>
         <span>Payment Approvals <span class="badge" id="approvals-badge" style="background:#ef4444; color:#fff; padding:2px 6px; border-radius:12px; font-size:0.75rem; margin-left:8px; font-weight:800; display:none;">0</span></span>
@@ -1475,7 +1422,7 @@
               <thead>
                 <tr>
                   <th>Name / Email</th>
-                  <th>Plan</th>
+                  <th>Access</th>
                   <th>Joined</th>
                   <th>Action</th>
                 </tr>
@@ -1631,20 +1578,6 @@
               </div>
             </div>
 
-            <div class="ai-card">
-              <h3>🚦 Usage Limits</h3>
-              <div class="form-group" style="margin-bottom:.75rem">
-                <label class="form-label">Free Trial — Questions per Day</label>
-                <input type="number" class="form-input" id="limit-questions" value="5" min="1" max="50">
-              </div>
-              <div class="form-group" style="margin-bottom:.75rem">
-                <label class="form-label">Free Trial — Quizzes per Day</label>
-                <input type="number" class="form-input" id="limit-quizzes" value="2" min="1" max="10">
-              </div>
-              <button class="btn btn-primary" style="width:100%" onclick="saveLimits()">
-                <span class="material-symbols-outlined">save</span> Save Limits
-              </button>
-            </div>
 
             <!-- LIVE TEST -->
             <div class="ai-card" style="grid-column:1/-1">
@@ -1719,8 +1652,8 @@
 
           <div class="users-filter">
             <button class="filter-chip active" onclick="filterStudents('all',this)">All</button>
-            <button class="filter-chip" onclick="filterStudents('trial',this)">Trial</button>
-            <button class="filter-chip" onclick="filterStudents('paid',this)">Paid</button>
+            <button class="filter-chip" onclick="filterStudents('inactive',this)">No Active Course</button>
+            <button class="filter-chip" onclick="filterStudents('active',this)">Active Course</button>
             <input class="search-input" type="text" placeholder="🔍 Search by name/email..." id="student-search"
               oninput="filterStudents('search',null)" style="margin-left:auto">
           </div>
@@ -1732,7 +1665,7 @@
                   <th>#</th>
                   <th>Student</th>
                   <th>ID</th>
-                  <th>Plan</th>
+                  <th>Access</th>
                   <th>Enrolled Courses</th>
                   <th>AI Usage</th>
                   <th>Joined</th>
@@ -2005,20 +1938,6 @@
               </div>
             </div>
 
-            <div class="ai-card">
-              <h3>🚦 Usage Limits</h3>
-              <div class="form-group" style="margin-bottom:.75rem">
-                <label class="form-label">Free Trial — Questions per Day</label>
-                <input type="number" class="form-input" id="limit-questions" value="5" min="1" max="50">
-              </div>
-              <div class="form-group" style="margin-bottom:.75rem">
-                <label class="form-label">Free Trial — Quizzes per Day</label>
-                <input type="number" class="form-input" id="limit-quizzes" value="2" min="1" max="10">
-              </div>
-              <button class="btn btn-primary" style="width:100%" onclick="saveLimits()">
-                <span class="material-symbols-outlined">save</span> Save Limits
-              </button>
-            </div>
 
             <!-- LIVE TEST -->
             <div class="ai-card" style="grid-column:1/-1">
@@ -2063,8 +1982,8 @@
 
           <div class="users-filter">
             <button class="filter-chip active" onclick="filterStudents('all',this)">All</button>
-            <button class="filter-chip" onclick="filterStudents('trial',this)">Trial</button>
-            <button class="filter-chip" onclick="filterStudents('paid',this)">Paid</button>
+            <button class="filter-chip" onclick="filterStudents('inactive',this)">No Active Course</button>
+            <button class="filter-chip" onclick="filterStudents('active',this)">Active Course</button>
             <input class="search-input" type="text" placeholder="🔍 Search by name/email..." id="student-search"
               oninput="filterStudents('search',null)" style="margin-left:auto">
           </div>
@@ -2076,7 +1995,7 @@
                   <th>#</th>
                   <th>Student</th>
                   <th>ID</th>
-                  <th>Plan</th>
+                  <th>Access</th>
                   <th>Enrolled Courses</th>
                   <th>AI Usage</th>
                   <th>Joined</th>
@@ -2099,39 +2018,6 @@
           // Note: Replaced "Email" from headers with "ID" since Email is now displayed under Name, added Enrolled Courses.
         </script>
 
-        <!-- ── FREE TRIALS PANEL ── -->
-        <div id="panel-freetrials" class="panel">
-          <div class="section-header">
-            <div class="section-title">🎁 Free Trial Requests</div>
-            <div>
-              <button class="btn btn-ghost" onclick="loadFreeTrials()">
-                <span class="material-symbols-outlined">refresh</span> Refresh
-              </button>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Course</th>
-                  <th>Preferred Time</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="freetrials-body">
-                <tr>
-                  <td colspan="8" class="empty-state">Loading...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
 
         <!-- ── ANNOUNCEMENTS PANEL ── -->
         <div id="panel-announcements" class="panel">
@@ -2345,19 +2231,6 @@
           </div>
         </div>
 
-        <hr style="border-top:1px solid var(--border-color); margin:1.5rem 0;">
-
-        <div class="form-group">
-          <label class="form-label">Global Profile Plan</label>
-          <div style="display:flex;gap:0.5rem;">
-            <select class="form-select" id="upgrade-plan" style="flex:1;">
-              <option value="trial">Free Trial</option>
-              <option value="paid">Paid (Unlimited)</option>
-              <option value="free">Free (No AI)</option>
-            </select>
-            <button class="btn btn-primary" onclick="applyUpgrade()">Update Global Plan</button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -2408,8 +2281,7 @@
           <label class="form-label">Target Audience</label>
           <select class="form-select" id="a-target">
             <option value="all">All Users</option>
-            <option value="paid">Paid Students Only</option>
-            <option value="trial">Trial Students Only</option>
+            <option value="paid">Students with an Active Course</option>
           </select>
         </div>
       </div>
@@ -2562,7 +2434,7 @@
     }
 
     async function approvePayment(studentId, courseId) {
-      if(!confirm('Are you sure you want to approve this payment? The student will get full access immediately.')) return;
+      if(!confirm('Are you sure you want to approve this payment? The student gets access to this course for one month from now.')) return;
       try {
         const { error } = await window.supabaseClient
           .from('enrollments')
@@ -2612,7 +2484,6 @@
         announcements: 'Announcements',
         materials: 'Course Materials',
         live: 'Live Classes',
-        freetrials: 'Free Trial Requests',
         approvals: 'Payment Approvals'
       };
       document.getElementById('topbar-title').textContent = titles[name] || name;
@@ -2654,9 +2525,9 @@
             <strong>${esc(p.full_name || 'Unnamed')}</strong><br/>
             <span style="font-size:0.75rem; color:var(--muted);">${esc(p.email || '')}</span>
           </td>
-          <td><span class="badge ${p.plan_type === 'paid' ? 'badge-green' : 'badge-gold'}">${(p.plan_type || 'trial').toUpperCase()}</span></td>
+          <td>${accessBadge(p.enrollments)}</td>
           <td style="color:var(--muted);font-size:.8rem">${new Date(p.created_at).toLocaleDateString()}</td>
-          <td><button class="btn btn-ghost btn-sm" onclick="openUpgradeModal('${p.id}','${jsAttr(p.full_name || 'Student')}','${p.plan_type}')">Manage</button></td>
+          <td><button class="btn btn-ghost btn-sm" onclick="openUpgradeModal('${p.id}','${jsAttr(p.full_name || 'Student')}', '${encodeURIComponent(JSON.stringify(p.enrollments || []))}')">Manage</button></td>
         </tr>
       `).join('');
         } else {
@@ -2844,9 +2715,10 @@
         let enrollmentsHtml = '<span style="color:var(--muted);font-size:0.8rem">None</span>';
         if (s.enrollments && s.enrollments.length > 0) {
           enrollmentsHtml = s.enrollments.map(e => {
-            const badgeClass = e.payment_status === 'paid' ? 'badge-green' : 'badge-gold';
+            const badgeClass = e.state === 'active' ? 'badge-green' : e.state === 'pending' ? 'badge-gold' : 'badge-red';
+            const until = e.state === 'active' && e.expires_at ? ` · until ${new Date(e.expires_at).toLocaleDateString()}` : '';
             return `<div style="margin-bottom:4px;font-size:0.8rem;">
-                      ${esc(e.title)} <span class="badge ${badgeClass}" style="font-size:0.65rem;padding:2px 4px">${e.payment_status.toUpperCase()}</span>
+                      ${esc(e.title)} <span class="badge ${badgeClass}" style="font-size:0.65rem;padding:2px 4px">${e.state.toUpperCase()}${until}</span>
                     </div>`;
           }).join('');
         }
@@ -2861,13 +2733,13 @@
         <br><small style="color:var(--muted)">${esc(s.email || '')}</small>
       </td>
       <td style="color:var(--muted);font-size:.82rem">${s.id.slice(0, 8)}...</td>
-      <td><span class="badge ${s.plan_type === 'paid' ? 'badge-green' : s.plan_type === 'free' ? 'badge-gray' : 'badge-gold'}">${(s.plan_type || 'trial').toUpperCase()}</span></td>
+      <td>${accessBadge(s.enrollments)}</td>
       <td>${enrollmentsHtml}</td>
       <td style="font-size:.82rem">❓ ${s.usage?.questions_used || 0} &nbsp;📝 ${s.usage?.quizzes_used || 0}</td>
       <td style="color:var(--muted);font-size:.8rem">${new Date(s.created_at).toLocaleDateString()}</td>
       <td>
         <div style="display:flex;gap:0.5rem">
-          <button class="btn btn-ghost btn-sm" onclick="openUpgradeModal('${s.id}','${jsAttr(s.full_name || 'Student')}','${s.plan_type}', '${encodeURIComponent(JSON.stringify(s.enrollments || []))}')" title="Manage Student" ${isDeleted ? 'disabled' : ''}>✏️</button>
+          <button class="btn btn-ghost btn-sm" onclick="openUpgradeModal('${s.id}','${jsAttr(s.full_name || 'Student')}', '${encodeURIComponent(JSON.stringify(s.enrollments || []))}')" title="Manage Student" ${isDeleted ? 'disabled' : ''}>✏️</button>
           <button class="btn btn-ghost btn-sm" onclick="toggleStudentStatus('${s.id}', ${!isBlocked})" title="${isBlocked ? 'Unblock' : 'Block'}" ${isDeleted ? 'disabled' : ''}>${isBlocked ? '🔓' : '🚫'}</button>
           <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')" title="Delete" ${isDeleted ? 'disabled' : ''}>🗑️</button>
         </div>
@@ -2885,10 +2757,17 @@
       await loadStudents();
     }
 
-    function openUpgradeModal(id, name, plan, enrollmentsStr) {
+    // Number of courses a student can currently access
+    function accessBadge(enrollments) {
+      const active = (enrollments || []).filter(e => e.state === 'active').length;
+      return active
+        ? `<span class="badge badge-green">${active} ACTIVE</span>`
+        : `<span class="badge badge-gray">NONE</span>`;
+    }
+
+    function openUpgradeModal(id, name, enrollmentsStr) {
       upgradeTargetId = id;
       document.getElementById('upgrade-name').value = name;
-      document.getElementById('upgrade-plan').value = plan || 'trial';
       
       const enrollments = enrollmentsStr ? JSON.parse(decodeURIComponent(enrollmentsStr)) : [];
       const courseListEl = document.getElementById('course-management-list');
@@ -2898,10 +2777,12 @@
       } else {
         courseListEl.innerHTML = enrollments.map(e => `
           <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-dark); padding:0.5rem; border-radius:6px;">
-            <div style="font-size:0.85rem; font-weight:500;">${esc(e.title)}</div>
+            <div style="font-size:0.85rem; font-weight:500;">${esc(e.title)}
+              <div style="font-size:0.7rem; color:var(--muted);">${e.state === 'active' && e.expires_at ? 'Access until ' + new Date(e.expires_at).toLocaleDateString() : e.state === 'expired' ? 'Expired - set Paid to renew for 1 month' : 'Payment pending'}</div>
+            </div>
             <div style="display:flex; gap:0.5rem;">
-              <select class="form-select" id="course-status-${e.course_id}" style="padding:0.25rem; font-size:0.8rem; height:auto; width:80px;">
-                <option value="free" ${e.payment_status === 'free' ? 'selected' : ''}>Free</option>
+              <select class="form-select" id="course-status-${e.course_id}" style="padding:0.25rem; font-size:0.8rem; height:auto; width:95px;">
+                <option value="pending" ${e.payment_status === 'pending' ? 'selected' : ''}>Pending</option>
                 <option value="paid" ${e.payment_status === 'paid' ? 'selected' : ''}>Paid</option>
               </select>
               <button class="btn btn-primary" style="padding:0.25rem 0.5rem; font-size:0.8rem;" onclick="applyCourseUpgrade('${e.course_id}')">Save</button>
@@ -2948,20 +2829,6 @@
       }
     }
 
-    async function applyUpgrade() {
-      const plan = document.getElementById('upgrade-plan').value;
-      try {
-        const res = await window.AthenaeumAdmin.updateStudentPlan(upgradeTargetId, plan);
-        if (res.status === 'error') throw new Error(res.message);
-
-        showToast(`Plan updated to "${plan}" ✅`, 'success');
-        document.getElementById('upgrade-modal').classList.remove('open');
-        await loadStudents();
-        await loadDashboardStats();
-      } catch (e) {
-        showToast('Error: ' + e.message, 'error');
-      }
-    }
 
     async function toggleStudentStatus(id, block) {
       if (!confirm(`Are you sure you want to ${block ? 'block' : 'unblock'} this student?`)) return;
@@ -3415,12 +3282,6 @@
       showToast('AI settings saved ✅', 'success');
     }
 
-    function saveLimits() {
-      const q = document.getElementById('limit-questions').value;
-      const qz = document.getElementById('limit-quizzes').value;
-      localStorage.setItem('admin_limits', JSON.stringify({ questions: +q, quizzes: +qz }));
-      showToast(`Limits saved: ${q} questions / ${qz} quizzes per day ✅`, 'success');
-    }
 
     // ── LIVE AI TEST ──
     let testHistory = [];
@@ -3492,73 +3353,10 @@
       const item = document.createElement('div');
       item.className = `toast-item ${type}`;
       // textContent, not innerHTML: callers pass names and course titles straight
-      // from the database — including free-trial requests, which any visitor can
-      // submit — and markup in one of those would have executed here.
+      // from the database — and markup in one of those would have executed here.
       item.textContent = (type === 'success' ? '✅' : '❌') + ' ' + msg;
       container.appendChild(item);
       setTimeout(() => item.remove(), 4000);
-    }
-
-    // ── FREE TRIALS ──
-    async function loadFreeTrials() {
-      const tbody = document.getElementById('freetrials-body');
-      tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Loading...</td></tr>`;
-      
-      const trials = await window.AthenaeumAdmin.getFreeTrialRequests();
-      
-      const badge = document.getElementById('trial-badge');
-      const pendingCount = trials.filter(t => t.status === 'pending').length;
-      if (pendingCount > 0) {
-        badge.style.display = 'inline-block';
-        badge.textContent = pendingCount;
-      } else {
-        badge.style.display = 'none';
-      }
-
-      if (!trials || trials.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No free trial requests found.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = trials.map(t => {
-        let statusBadge = '';
-        if (t.status === 'pending') statusBadge = '<span style="color:#f59e0b; font-weight:bold;">Pending</span>';
-        else if (t.status === 'confirmed') statusBadge = '<span style="color:#10b981; font-weight:bold;">Confirmed</span>';
-        else if (t.status === 'contacted') statusBadge = '<span style="color:#3b82f6; font-weight:bold;">Contacted</span>';
-        else if (t.status === 'rejected') statusBadge = '<span style="color:#ef4444; font-weight:bold;">Rejected</span>';
-        else statusBadge = t.status;
-
-        return `
-          <tr>
-            <td>${esc(t.full_name)}</td>
-            <td>${esc(t.email)}</td>
-            <td>${esc(t.phone)}</td>
-            <td>${esc(t.course_name)}</td>
-            <td>${esc(t.preferred_time)}</td>
-            <td>${new Date(t.created_at).toLocaleDateString()}</td>
-            <td>${statusBadge}</td>
-            <td>
-              <select onchange="updateTrialStatus('${t.id}', this.value)" style="padding:4px; border-radius:4px; background:var(--card); color:var(--text); border:1px solid var(--border);">
-                <option value="" disabled selected>Action...</option>
-                <option value="confirmed">Confirm</option>
-                <option value="contacted">Contacted</option>
-                <option value="rejected">Reject</option>
-              </select>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    async function updateTrialStatus(id, newStatus) {
-      if (!newStatus) return;
-      const res = await window.AthenaeumAdmin.updateFreeTrialStatus(id, newStatus);
-      if (res.status === 'success') {
-        showToast('Trial status updated to ' + newStatus);
-        loadFreeTrials();
-      } else {
-        showToast('Failed to update: ' + res.message, 'error');
-      }
     }
 
     // ── TEACHER CODES ──
@@ -3698,93 +3496,6 @@
       }
     }
 
-    // ── REAL-TIME FREE TRIAL NOTIFICATIONS ──
-    function subscribeToFreeTrialRequests() {
-      try {
-        const channel = window.supabaseClient
-          .channel('admin-free-trial-watch')
-          .on(
-            'postgres_changes',
-            { event: 'INSERT', schema: 'public', table: 'free_trial_requests' },
-            (payload) => {
-              const req = payload.new;
-              if (!req) return;
-
-              // 1. Update badge count
-              const badge = document.getElementById('trial-badge');
-              const currentCount = parseInt(badge.textContent) || 0;
-              const newCount = currentCount + 1;
-              badge.textContent = newCount;
-              badge.style.display = 'inline-block';
-              badge.classList.add('trial-badge-pulse');
-              setTimeout(() => badge.classList.remove('trial-badge-pulse'), 6000);
-
-              // 2. Show persistent alert banner
-              showTrialAlertBanner(req);
-
-              // 3. Also show the standard toast
-              showToast(`🎁 New Free Trial: ${req.full_name} — ${req.course_name}`, 'success');
-
-              // 4. Play a subtle notification beep
-              try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.frequency.setValueAtTime(880, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.3);
-                gain.gain.setValueAtTime(0.3, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-                osc.start(ctx.currentTime);
-                osc.stop(ctx.currentTime + 0.5);
-              } catch (e) { /* audio not supported */ }
-            }
-          )
-          .subscribe((status) => {
-            if (status === 'SUBSCRIBED') {
-              console.log('[Admin] Subscribed to free trial real-time notifications ✅');
-            }
-          });
-      } catch (err) {
-        console.warn('[Admin] Could not subscribe to free trial realtime:', err);
-      }
-    }
-
-    function showTrialAlertBanner(req) {
-      let banner = document.getElementById('trial-alert-banner');
-      if (!banner) {
-        banner = document.createElement('div');
-        banner.id = 'trial-alert-banner';
-        document.body.appendChild(banner);
-      }
-      banner.innerHTML = `
-        <span class="alert-icon">🎁</span>
-        <div>
-          <div style="font-size:.8rem; opacity:.85; margin-bottom:.15rem;">New Free Trial Request</div>
-          <div>${esc(req.full_name)} wants to try <strong>${esc(req.course_name)}</strong></div>
-          <div style="font-size:.8rem; opacity:.8; margin-top:.2rem;">📞 ${esc(req.phone)} &nbsp;|&nbsp; ⏰ ${esc(req.preferred_time)}</div>
-        </div>
-        <span class="alert-close" onclick="dismissTrialBanner()">✕</span>
-      `;
-      banner.style.display = 'flex';
-      // Auto-dismiss after 15 seconds; clicking navigates to free trials panel
-      banner.onclick = (e) => {
-        if (!e.target.classList.contains('alert-close')) {
-          showPanel('freetrials');
-          loadFreeTrials();
-        }
-        dismissTrialBanner();
-      };
-      clearTimeout(window._trialBannerTimer);
-      window._trialBannerTimer = setTimeout(dismissTrialBanner, 15000);
-    }
-
-    function dismissTrialBanner() {
-      const banner = document.getElementById('trial-alert-banner');
-      if (banner) banner.style.display = 'none';
-    }
-
     // ── AUTO-DETECT SESSION ──
     window.addEventListener('DOMContentLoaded', async () => {
       const { data: { session } } = await window.supabaseClient.auth.getSession();
@@ -3800,9 +3511,7 @@
       loadTeachers();
       loadAnnouncements();
       loadLiveClasses();
-      loadFreeTrials();
       loadTeacherCodes();
-      subscribeToFreeTrialRequests();
       showToast('Auto-logged in as Admin 👋', 'success');
     });
   </script>

@@ -680,7 +680,7 @@
         renderExams(data.exams);
         renderTimeline(data.timeline);
         renderWeeklyReport(currentChild, data);
-        renderSubscription(currentChild);
+        renderSubscription(data.courses);
 
         // Remove skeletons
         ['stat-xp', 'stat-level', 'stat-streak', 'stat-avg'].forEach(id => document.getElementById(id).classList.remove('skeleton'));
@@ -818,22 +818,24 @@
       `;
     }
 
-    function renderSubscription(child) {
+    function renderSubscription(courses) {
       const container = document.getElementById('sub-status');
-      if (child.plan_type === 'paid') {
-        container.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+      const active = (courses || []).filter(c => c.state === 'active');
+      if (active.length) {
+        const fmt = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        container.innerHTML = active.map(c => `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
             <div>
-              <div class="badge badge-gold" style="margin-bottom:0.5rem; display:inline-block">✨ Premium</div>
-              <div style="font-size:0.9rem; color:var(--muted)">Active Subscription</div>
+              <div class="badge badge-gold" style="margin-bottom:0.25rem; display:inline-block">✨ ${esc(c.title)}</div>
+              <div style="font-size:0.9rem; color:var(--muted)">${c.expires_at ? 'Access until ' + fmt(c.expires_at) : 'Active'}</div>
             </div>
           </div>
-        `;
+        `).join('');
       } else {
         container.innerHTML = `
           <div style="background:rgba(210,153,34,0.1); border:1px solid rgba(210,153,34,0.3); padding:1rem; border-radius:8px;">
-            <div style="color:#d29922; font-weight:800; margin-bottom:0.5rem;">Free Trial Active</div>
-            <p style="font-size:0.9rem; margin-bottom:1rem;">Fatima's trial expires in 2 days. Purchase a course to avoid interruption.</p>
+            <div style="color:#d29922; font-weight:800; margin-bottom:0.5rem;">No Active Course</div>
+            <p style="font-size:0.9rem; margin-bottom:1rem;">Purchase a course to unlock live classes, unlimited exams and AI tutoring.</p>
             <button class="btn btn-primary" onclick="window.location.href='/courses'">Browse Courses</button>
           </div>
         `;

@@ -10,7 +10,6 @@ WHATSAPP: https://wa.me/923286715408
 SUBJECTS: O Level, A Level, Matric, FSc, MDCAT, ECAT
 LANGUAGES: English, Urdu
 PAYMENT: JazzCash, Easypaisa, Bank Transfer, Visa/MC
-FREE_TRIAL: Available for all courses
 AI_TUTOR: Ustad AI (Gemini-powered)
 LIVE_CLASSES: Yes (Jitsi video)
 PARENT_PORTAL: Yes

@@ -27,7 +27,9 @@ class AthenaeumTeacherService {
     if (courseIds.length > 0) {
       const { count: eCount, error: eErr } = await this.client.from('enrollments')
         .select('*', { count: 'exact', head: true })
-        .in('course_id', courseIds);
+        .in('course_id', courseIds)
+        .eq('payment_status', 'paid')
+        .gt('expires_at', new Date().toISOString());
       if (!eErr) enrolledCount = eCount || 0;
     }
 
@@ -183,7 +185,7 @@ class AthenaeumTeacherService {
 
       // Get the profiles manually since auth.users is restricted and profiles lacks email
       const studentIds = [...new Set(enrollments.map(e => e.student_id))];
-      const { data: profiles, error: pErr } = await this.client.from('profiles').select('id, full_name, plan_type').in('id', studentIds);
+      const { data: profiles, error: pErr } = await this.client.from('profiles').select('id, full_name').in('id', studentIds);
       
       if (pErr) console.warn("Could not fetch profiles:", pErr);
 
@@ -195,7 +197,7 @@ class AthenaeumTeacherService {
         course_title: courseMap[e.course_id],
         student: {
           full_name: profileMap[e.student_id]?.full_name || 'Unknown',
-          plan_type: e.payment_status || e.status || 'trial', // Use enrollment's own payment_status
+          access: window.enrollmentState(e), // active / pending / expired
           email: 'Hidden (Privacy)'
         }
       }));
@@ -222,7 +224,7 @@ class AthenaeumTeacherService {
     if (error) throw error;
     
     // Filter manually for safety: global OR teacher's specific course
-    return data.filter(a => ['all','paid','trial','free'].includes(a.target) || courseIds.includes(a.course_id));
+    return data.filter(a => ['all','paid','free'].includes(a.target) || courseIds.includes(a.course_id));
   }
 
   async postAnnouncement(courseId, title, message) {

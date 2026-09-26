@@ -35,7 +35,7 @@ class AthenaeumStudentService {
     
     // 2. Enrolled Courses
     const pCourses = this.client.from('enrollments')
-      .select('course_id, payment_status, courses(id, title, category, subject, thumbnail_url)')
+      .select('course_id, payment_status, expires_at, courses(id, title, category, subject, thumbnail_url)')
       .eq('student_id', sid)
       .order('enrolled_at', { ascending: false });
 
@@ -93,7 +93,9 @@ class AthenaeumStudentService {
       if (!e.courses) return null;
       return {
         ...e.courses,
-        payment_status: e.payment_status
+        payment_status: e.payment_status,
+        expires_at: e.expires_at,
+        state: window.enrollmentState(e)
       };
     }).filter(c => c !== null);
 
@@ -120,10 +122,10 @@ class AthenaeumStudentService {
     const recentExams = examResults.slice(0, 3);
 
     // Process Announcements (filter by target)
-    const planType = profile.plan_type || 'trial';
+    const hasActiveCourse = courses.some(c => c.state === 'active');
     const activeAnnouncements = allAnnouncements.filter(a => {
-      // If target is all, planType, or a specific course the user is enrolled in
-      if (a.target === 'all' || a.target === planType) return true;
+      // 'all', 'paid' (students with an active course), or a course the user is enrolled in
+      if (a.target === 'all' || (a.target === 'paid' && hasActiveCourse)) return true;
       if (courses.some(c => c.id === a.target)) return true; // targeted to course ID
       return false;
     });
@@ -132,7 +134,7 @@ class AthenaeumStudentService {
       profile,
       courses,
       stats: {
-        totalCourses: courses.length,
+        totalCourses: courses.filter(c => c.state === 'active').length,
         lessonsCompleted: lessonsCompletedCount,
         avgExamScore,
         examsAttempted: examResults.length
@@ -180,12 +182,12 @@ class AthenaeumStudentService {
     // Fetch valid enrollments
     const { data: enrollments, error: enrollError } = await this.client
       .from('enrollments')
-      .select('course_id, payment_status')
+      .select('course_id, payment_status, expires_at')
       .eq('student_id', sid);
 
     if (enrollError) throw enrollError;
 
-    const validCourseIds = enrollments.filter(e => e.payment_status === 'paid' || e.payment_status === 'free' || e.payment_status === 'trial').map(e => e.course_id);
+    const validCourseIds = enrollments.filter(window.isEnrollmentActive).map(e => e.course_id);
 
     if (validCourseIds.length === 0) return [];
 

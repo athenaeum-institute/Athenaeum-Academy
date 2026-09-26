@@ -653,15 +653,6 @@
     </div>
   </div>
 
-  <!-- UPGRADE OVERLAY -->
-  <div id="upgrade-banner" class="upgrade-banner" style="display:none;">
-    <div style="color:var(--gold); font-size:3rem; margin-bottom:1rem;"><span class="material-symbols-outlined"
-        style="font-size:4rem">workspace_premium</span></div>
-    <h2 style="margin-bottom:1rem">Daily Limit Reached</h2>
-    <p style="color:var(--muted); margin-bottom:2rem; line-height:1.5;">Free trial users can only take 2 exams per day.
-      Upgrade to Premium for unlimited access!</p>
-    <a href="/dashboard-student" class="btn btn-primary" style="width:100%">Upgrade Now</a>
-  </div>
 
   <!-- SCREEN 2: INSTRUCTIONS -->
   <div id="screen-instructions" class="screen">
@@ -819,13 +810,6 @@
     async function loadExamList() {
       const grid = document.getElementById('exam-grid');
       try {
-        // Check trial limit
-        const canTake = await svc.canTakeExamToday();
-        if (!canTake) {
-          document.getElementById('screen-list').classList.add('overlay-blur');
-          document.getElementById('upgrade-banner').style.display = 'block';
-        }
-
         const exams = await svc.getAvailableExams();
         if (!exams.length) {
           grid.innerHTML = '<div style="color:var(--muted)">No exams available right now.</div>';
@@ -843,7 +827,7 @@
             
             ${e.isEnrolled ?
             `<button class="btn btn-primary" onclick="openInstructions('${e.id}')">Start Exam</button>` :
-            `<a href="/student-live-classes" class="btn btn-outline"><span class="material-symbols-outlined">videocam</span> Enroll to Unlock</a>`
+            `<a href="/course-details?id=${e.course_id}" class="btn btn-outline"><span class="material-symbols-outlined">lock</span> Buy Course to Unlock</a>`
           }
           </div>
         `).join('');
@@ -961,24 +945,24 @@
       clearInterval(timerInterval);
       window.onbeforeunload = null; // Remove warning
 
-      // Calculate
-      let score = 0;
-      let earnedMarks = 0;
-      let totalMarks = currentExam.total_marks || currentQuestions.reduce((sum, q) => sum + (q.marks || 1), 0);
-      let xpAwarded = 0;
-
-      currentQuestions.forEach(q => {
-        const studentAns = answers[q.id];
-        if (studentAns && studentAns === q.correct_option) {
-          earnedMarks += (q.marks || 1);
-          xpAwarded += 10;
-        }
-      });
-      score = earnedMarks;
-      const percentage = Math.round((score / totalMarks) * 100);
-
       const endTime = new Date();
       const timeTakenMins = Math.ceil((endTime - startTime) / 60000);
+
+      // Graded on the server: the browser never had the correct answers.
+      let result;
+      try {
+        result = await svc.submitExam(currentExam.id, answers, timeTakenMins);
+      } catch (e) {
+        console.error("Failed to submit exam:", e);
+        alert('We could not submit your exam: ' + (e.message || 'please try again.'));
+        return;
+      }
+      const score = result.score;
+      const totalMarks = result.total_marks;
+      const percentage = result.percentage;
+      const xpAwarded = result.xp_awarded;
+      // Reveal the answers for the review screen now that the attempt is saved.
+      currentQuestions.forEach(q => { q.correct_option = (result.correct || {})[q.id]; });
 
       // UI Updates
       document.getElementById('res-score').innerText = score;
@@ -1007,12 +991,6 @@
 
       showScreen('results');
 
-      // Save to DB
-      try {
-        await svc.submitExamResult(currentExam.id, score, totalMarks, percentage, timeTakenMins, answers, xpAwarded);
-      } catch (e) {
-        console.error("Failed to save result:", e);
-      }
 
       // Trigger Athenaeum Assistant
       setTimeout(() => {
@@ -1029,7 +1007,7 @@
       const rlist = document.getElementById('review-list');
       rlist.innerHTML = currentQuestions.map((q, idx) => {
         const studentAns = answers[q.id];
-        const isCorrect = studentAns === q.correct_option;
+        const isCorrect = (studentAns || '').toUpperCase() === q.correct_option;
 
         const optsHtml = ['A', 'B', 'C', 'D'].map(opt => {
           const val = q[`option_${opt.toLowerCase()}`];

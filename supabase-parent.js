@@ -35,7 +35,7 @@ class AthenaeumParentService {
     if (!pid) return [];
 
     const { data, error } = await this.client.from('parent_child_links')
-      .select('student_id, is_verified, profiles!student_id(id, full_name, xp, plan_type, streak_days, last_login_date)')
+      .select('student_id, is_verified, profiles!student_id(id, full_name, xp, streak_days, last_login_date)')
       .eq('parent_id', pid)
       .eq('is_verified', true);
       
@@ -49,7 +49,7 @@ class AthenaeumParentService {
 
     // Parallel fetch: enrollments, progress, exams
     const pCourses = this.client.from('enrollments')
-      .select('course_id, enrolled_at, courses(id, title, category, subject)')
+      .select('course_id, enrolled_at, payment_status, expires_at, courses(id, title, category, subject)')
       .eq('student_id', studentId);
 
     const pProgress = this.client.from('user_progress')
@@ -84,6 +84,8 @@ class AthenaeumParentService {
 
       return {
         ...course,
+        state: window.enrollmentState(e),
+        expires_at: e.expires_at,
         progressPct: pct,
         completedLessons,
         totalLessons,

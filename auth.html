@@ -32,60 +32,6 @@
   <script src="supabase-client.js"></script>
   <script src="auth-state.js"></script>
   <script>
-    async function processPendingFreeTrial(userId) {
-      const pendingStr = localStorage.getItem('pendingFreeTrial');
-      if (pendingStr) {
-        try {
-          const pending = JSON.parse(pendingStr);
-
-          // /\\s+/ matched a literal backslash followed by "s", so the pattern was
-          // never actually loosened. \s+ is what was meant.
-          const searchPattern = '%' + pending.courseName.replace(/\s+/g, '%') + '%';
-          const { data: coursesData } = await window.supabaseClient
-            .from('courses')
-            .select('id')
-            .ilike('title', searchPattern)
-            .limit(1);
-
-          let courseId = coursesData && coursesData.length > 0 ? coursesData[0].id : null;
-
-          if (courseId) {
-            const { error: enrollErr } = await window.supabaseClient.from('enrollments').insert({
-              student_id: userId,
-              course_id: courseId,
-              payment_status: 'free'
-            });
-            if (enrollErr && enrollErr.code !== '23505') {
-              console.warn("Enrollment error:", enrollErr);
-            }
-          }
-
-          await window.supabaseClient.from('free_trial_requests').insert({
-            user_id: userId,
-            full_name: pending.fullName,
-            email: pending.email,
-            phone: pending.phone,
-            course_name: pending.courseName,
-            preferred_time: pending.preferredTime
-          });
-
-          try {
-            await emailjs.send('service_kzzgnik', 'template_vpoq0ne', {
-              subject: 'Free Trial Booking Confirmed — ' + pending.courseName,
-              message: 'Your free trial for ' + pending.courseName + ' has been booked for ' + pending.preferredTime + '. Our team will contact you within 24 hours on ' + pending.phone,
-              from_email: pending.email,
-              student_name: pending.fullName,
-              student_email: pending.email
-            });
-          } catch (e) { console.warn('EmailJS failed', e); }
-
-          localStorage.removeItem('pendingFreeTrial');
-        } catch (err) {
-          console.error("Error processing pending free trial", err);
-        }
-      }
-    }
-
     function sendWelcomeEmail(user, studentName) {
       return emailjs.send('service_kzzgnik', 'template_vpoq0ne', {
         subject: 'Welcome to Athenaeum Academy',
@@ -125,7 +71,7 @@
     }
 
     // Both DOMContentLoaded and the SIGNED_IN listener call this on a Google return.
-    // Without a guard the profile upsert, streak bump, free-trial enrolment and
+    // Without a guard the profile upsert, streak bump, enrolment and
     // confirmation email all ran twice.
     let authRedirectStarted = false;
 
@@ -162,19 +108,12 @@
 
       try {
         if (isNewUser) {
-          // First Google sign-in doubles as sign-up: create the profile with trial limits.
-          // Column names must match the table: it has trial_start / trial_end and
-          // no email column at all. The old payload used trial_start_date /
-          // trial_end_date / email, so this upsert failed outright (42703) and new
-          // Google users ended up with no profile row.
-          const trialEnd = new Date(Date.now() + (3 * 24 * 60 * 60 * 1000)); // Exactly 72 hours
+          // First Google sign-in doubles as sign-up: create the profile.
+          // The table has no email column — sending one makes the upsert fail (42703).
           await window.supabaseClient.from('profiles').upsert({
             id: user.id,
             full_name: fullName,
             role: role,
-            plan_type: 'trial',
-            trial_start: new Date().toISOString(),
-            trial_end: trialEnd.toISOString(),
             xp: 0,
             streak_days: 1,
             last_login_date: new Date().toISOString()
@@ -219,10 +158,6 @@
       else if (safeRole === 'teacher') dashboardUrl = '/dashboard-teacher';
       else if (safeRole === 'parent') dashboardUrl = '/dashboard-parent';
       else if (storedRole === 'Teacher') dashboardUrl = '/teacher-verify';
-
-      try {
-        await processPendingFreeTrial(user.id);
-      } catch (e) { console.error(e); }
 
       window.location.href = dashboardUrl;
     }
@@ -279,10 +214,6 @@
       </a>
 
       <div class="auth-header">
-        <div id="trial-banner"
-          style="display:none; background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(239,68,68,0.05)); border: 1px solid rgba(239,68,68,0.2); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; color: #ef4444; font-weight: 600; font-size: 0.95rem; text-align: center;">
-          🎁 You are one step away from your 3-Day Free Trial! Create your free account below.
-        </div>
         <h2>Welcome Back</h2>
         <p>Please select your role to continue securely.</p>
       </div>
@@ -372,9 +303,6 @@
         const { data, error } = await window.supabaseClient.auth.signInWithPasskey();
         if (error) throw error;
         // The dashboard redirect logic will be handled inside auth-state or here
-        if (data && data.user) {
-          await processPendingFreeTrial(data.user.id);
-        }
         window.location.href = '/dashboard-student';
       } catch (err) {
         console.error("Passkey Auth Error:", err);

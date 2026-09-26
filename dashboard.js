@@ -139,9 +139,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Load active announcements
     const container = document.getElementById('announcements-container');
     if (container) {
-      // Get user plan_type
-      const { data: profile } = await window.supabaseClient.from('profiles').select('plan_type').eq('id', userId).single();
-      const planType = profile?.plan_type || 'trial';
+      // 'paid' announcements go to students with an active course
+      const { count: activeCount } = await window.supabaseClient.from('enrollments')
+        .select('course_id', { count: 'exact', head: true })
+        .eq('student_id', userId)
+        .eq('payment_status', 'paid')
+        .gt('expires_at', new Date().toISOString());
+      const hasActiveCourse = (activeCount || 0) > 0;
       
       const { data: announcements } = await window.supabaseClient.from('announcements')
         .select('*')
@@ -149,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .order('created_at', { ascending: false });
         
       if (announcements && announcements.length > 0) {
-        const relevant = announcements.filter(a => a.target === 'all' || a.target === planType);
+        const relevant = announcements.filter(a => a.target === 'all' || (a.target === 'paid' && hasActiveCourse));
         if (relevant.length > 0) {
           container.innerHTML = relevant.map(a => `
             <div class="card" style="background:linear-gradient(135deg, var(--clr-primary-dark), #0f172a); border-left:4px solid var(--clr-accent); margin-bottom:1.5rem; display:flex; gap:1rem; align-items:center;">

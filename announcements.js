@@ -8,7 +8,7 @@ class AthenaeumAnnouncements {
     this.client = window.supabaseClient;
     this.userId = null;
     this.userRole = 'student';
-    this.planType = 'trial';
+    this.hasActiveCourse = false;
     this.enrolledCourseIds = [];
     this.activeAnnouncements = [];
     
@@ -24,20 +24,22 @@ class AthenaeumAnnouncements {
 
       this.userId = session.user.id;
 
-      // Fetch Profile for role/plan
-      const { data: profile } = await this.client.from('profiles').select('role, plan_type').eq('id', this.userId).single();
+      // Fetch Profile for role
+      const { data: profile } = await this.client.from('profiles').select('role').eq('id', this.userId).single();
       if (profile) {
         // Every comparison below is lowercase, but the column stores 'Teacher'
         // and 'Student' too, so a capitalised role matched none of them.
         this.userRole = (profile.role || 'student').toLowerCase();
-        this.planType = profile.plan_type || 'trial';
       }
 
-      // If student, fetch enrolled courses
+      // If student, fetch the courses they currently have access to
       if (this.userRole === 'student') {
-        const { data: enrollments } = await this.client.from('enrollments').select('course_id').eq('student_id', this.userId);
+        const { data: enrollments } = await this.client.from('enrollments')
+          .select('course_id, payment_status, expires_at')
+          .eq('student_id', this.userId);
         if (enrollments) {
-          this.enrolledCourseIds = enrollments.map(e => e.course_id);
+          this.enrolledCourseIds = enrollments.filter(window.isEnrollmentActive).map(e => e.course_id);
+          this.hasActiveCourse = this.enrolledCourseIds.length > 0;
         }
       }
 
@@ -90,8 +92,7 @@ class AthenaeumAnnouncements {
     let targetMatch = 'all';
     if (this.userRole === 'parent') targetMatch = 'parents';
     if (this.userRole === 'teacher') targetMatch = 'teachers';
-    if (this.userRole === 'student' && this.planType === 'paid') targetMatch = 'paid';
-    if (this.userRole === 'student' && this.planType === 'trial') targetMatch = 'trial';
+    if (this.userRole === 'student' && this.hasActiveCourse) targetMatch = 'paid';
 
     const now = new Date().toISOString();
 

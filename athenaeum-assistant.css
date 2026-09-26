@@ -317,41 +317,6 @@
   background: rgba(255, 255, 255, 0.25);
 }
 
-/* Trial Banner */
-#ustad-trial-banner {
-  background: linear-gradient(90deg, rgba(251, 146, 60, 0.12), rgba(239, 68, 68, 0.08));
-  border-bottom: 1px solid rgba(251, 146, 60, 0.25);
-  padding: 8px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
-}
-
-#ustad-trial-banner.hidden { display: none; }
-
-#ustad-trial-banner .trial-text {
-  font-size: 12px;
-  font-weight: 600;
-  color: #d97706;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-#ustad-trial-banner .trial-upgrade {
-  font-size: 10px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #f97316, #ef4444);
-  color: #fff;
-  padding: 3px 10px;
-  border-radius: 20px;
-  text-decoration: none;
-  transition: opacity 0.2s;
-}
-
-#ustad-trial-banner .trial-upgrade:hover { opacity: 0.85; }
-
 /* Messages Area */
 #ustad-messages {
   flex: 1;
