@@ -4,13 +4,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Online Tuition Pakistan | O/A Level, Matric, FSc | Athenaeum</title>
+  <title>Online Tuition Pakistan | O &amp; A Level | Athenaeum</title>
   <meta name="twitter:image" content="https://athenaeumacademy.com/favicon-512x512.png">
-  <meta name="twitter:description" content="Pakistan's top online academy. Expert teachers, live classes, affordable fees. O Levels, A Levels, Matric, FSc, MDCAT &amp; ECAT. Join 1000+ students today.">
-  <meta name="twitter:title" content="Online Tuition Pakistan | O/A Level, Matric, FSc | Athenaeum">
+  <meta name="twitter:description" content="Live online O Level, A Level, MDCAT &amp; ECAT classes in Pakistan. Subject-specialist teachers, mock exams and a parent portal.">
+  <meta name="twitter:title" content="Online Tuition Pakistan | O &amp; A Level | Athenaeum">
   <meta property="og:url" content="https://athenaeumacademy.com/">
   <meta name="description"
-    content="Pakistan's top online academy. Expert teachers, live classes, affordable fees. O Levels, A Levels, Matric, FSc, MDCAT & ECAT. Join 1000+ students today." />
+    content="Live online O Level, A Level, MDCAT & ECAT classes in Pakistan. Subject-specialist teachers, mock exams and a parent portal." />
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">
@@ -32,6 +32,7 @@
   
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
+  <script src="phone-prompt.js" defer></script>
   <script src="auth-state.js"></script>
   <script src="supabase-courses.js"></script>
 
@@ -49,7 +50,7 @@
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://athenaeumacademy.com/">
   <script type="application/ld+json">
-{"@context":"https://schema.org","@type":["EducationalOrganization","LocalBusiness"],"name":"Athenaeum Academy","telephone":"+923286715408","email":"support@athenaeumacademy.com","address":{"@type":"PostalAddress","addressLocality":"Lahore","addressRegion":"Punjab","addressCountry":"PK"},"geo":{"@type":"GeoCoordinates","latitude":31.5204,"longitude":74.3587},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"},"priceRange":"Rs 2,999 - Rs 4,999","paymentAccepted":"JazzCash, Easypaisa, Bank Transfer, Visa, Mastercard"}
+{"@context":"https://schema.org","@type":["EducationalOrganization","LocalBusiness"],"name":"Athenaeum Academy","telephone":"+923286715408","email":"support@athenaeumacademy.com","address":{"@type":"PostalAddress","addressLocality":"Lahore","addressRegion":"Punjab","addressCountry":"PK"},"geo":{"@type":"GeoCoordinates","latitude":31.5204,"longitude":74.3587},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"},"priceRange":"Rs 4,999 - Rs 25,000","paymentAccepted":"JazzCash, Easypaisa, Bank Transfer"}
   </script>
   <script type="application/ld+json">
   {
@@ -70,8 +71,8 @@
   </script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Athenaeum Academy">
-  <meta property="og:title" content="Online Tuition Pakistan | O/A Level, Matric, FSc | Athenaeum">
-  <meta property="og:description" content="Pakistan's top online academy. Expert teachers, live classes, affordable fees. O Levels, A Levels, Matric, FSc, MDCAT &amp; ECAT. Join 1000+ students today.">
+  <meta property="og:title" content="Online Tuition Pakistan | O &amp; A Level | Athenaeum">
+  <meta property="og:description" content="Live online O Level, A Level, MDCAT &amp; ECAT classes in Pakistan. Subject-specialist teachers, mock exams and a parent portal.">
   <meta property="og:image" content="https://athenaeumacademy.com/favicon-512x512.png">
   <meta property="og:locale" content="en_PK">
   <meta name="twitter:card" content="summary_large_image">
@@ -88,10 +89,10 @@
 
 <body>
   <div class="sr-only" aria-hidden="false">
-    Athenaeum Academy is Pakistan's leading online 
-    educational platform founded in Lahore, Punjab, Pakistan. 
+    Athenaeum Academy is an online academy 
+    based in Lahore, Punjab, Pakistan. 
     We provide online tuition for O Level, A Level, 
-    Matric, Intermediate FSc, MDCAT and ECAT students 
+    MDCAT and ECAT students 
     across Pakistan. Our expert teachers deliver live 
     online classes with real-time interaction. 
     Contact: support@athenaeumacademy.com | +92 328 6715408
@@ -116,7 +117,6 @@
           <a href="javascript:void(0)" class="nav-link has-dropdown">Academics <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle; margin-top:-3px;">keyboard_arrow_down</span></a>
           <ul class="dropdown-menu">
             <li><a href="/courses">O/A Levels</a></li>
-            <li><a href="/courses">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -169,7 +169,6 @@
           <strong style="color:var(--clr-primary);">Academics</strong>
           <ul style="padding-left: 1rem; list-style:none; margin-top:0.5rem; display:flex; flex-direction:column; gap:0.5rem;">
             <li><a href="/courses" class="nav-link" style="font-size:0.9em;">O/A Levels</a></li>
-            <li><a href="/courses" class="nav-link" style="font-size:0.9em;">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -204,7 +203,7 @@
           </div>
 
           <h1 class="hero-title">
-            <span class="sr-only">Athenaeum Academy - </span>Master O/A Levels,&nbsp;Matric &amp; Inter with
+            <span class="sr-only">Athenaeum Academy - </span>Master O &amp; A&nbsp;Levels with
             <span class="accent-text">Expert&nbsp;Guidance.</span>
           </h1>
 
@@ -252,11 +251,11 @@
             <!-- Floating bubble – students -->
             <div class="hero-bubble bubble-left glass-bubble" style="animation-delay:0s;">
               <div class="bubble-icon">
-                <span class="material-symbols-outlined">group</span>
+                <span class="material-symbols-outlined">school</span>
               </div>
               <div>
-                <p class="bubble-num">16,500+</p>
-                <p class="bubble-label">Active Students</p>
+                <p class="bubble-num">O &amp; A Level</p>
+                <p class="bubble-label">Cambridge Courses</p>
               </div>
             </div>
 
@@ -266,8 +265,8 @@
                 <span class="material-symbols-outlined">video_library</span>
               </div>
               <div>
-                <p class="bubble-num">Daily</p>
-                <p class="bubble-label">Live Sessions</p>
+                <p class="bubble-num">Live</p>
+                <p class="bubble-label">Interactive Classes</p>
               </div>
             </div>
           </div>
@@ -295,7 +294,7 @@
         </div>
         <div class="feature-item">
           <span class="material-symbols-outlined feature-icon">support_agent</span>
-          <span class="feature-label">24/7 Support</span>
+          <span class="feature-label">WhatsApp Support</span>
         </div>
         <div class="feature-item">
           <span class="material-symbols-outlined feature-icon">groups</span>
@@ -319,13 +318,13 @@
             <!-- Parent Approved badge -->
             <div class="about-badge">
               <span class="material-symbols-outlined" style="font-size:2rem;">verified</span>
-              <span class="about-badge-text">PARENT<br>APPROVED</span>
+              <span class="about-badge-text">CAMBRIDGE<br>ALIGNED</span>
             </div>
           </div>
           <!-- Years experience block -->
           <div class="experience-block">
-            <p class="exp-number">24+</p>
-            <p class="exp-label">YEARS EXPERIENCE</p>
+            <p class="exp-number">Monthly</p>
+            <p class="exp-label">PAY PER COURSE</p>
           </div>
         </div>
 
@@ -333,17 +332,17 @@
         <div class="about-copy">
           <span class="section-eyebrow">Get to know about us</span>
           <h2 class="section-title">
-            Unlock Your Potential: Comprehensive Courses from O-Levels to Intermediate.
+            Unlock Your Potential: Comprehensive Courses from O-Levels to A-Levels.
           </h2>
           <p class="section-body">
             Our academy bridges the gap between traditional learning and modern mastery. We provide tailored academic
-            paths for students across various boards, ensuring top-tier results through rigorous instruction and
+            paths for Cambridge O and A Level students, with structured instruction and
             mentorship.
           </p>
           <ul class="about-list">
             <li>
               <span class="list-check"><span class="material-symbols-outlined">check</span></span>
-              Dramatically re-engineer value added systems via mission
+              Practise with timed mock exams, graded instantly
             </li>
             <li>
               <span class="list-check"><span class="material-symbols-outlined">check</span></span>
@@ -420,78 +419,6 @@
       </div>
     </section>
 
-    <!-- ============================================================
-         MATRIC / INTER SECTION
-    ============================================================ -->
-    <section class="matric section" id="matric-inter">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow">Board Exams</span>
-          <h2 class="section-title center">Matric &amp; Intermediate Programs</h2>
-          <p class="section-subtitle">All Punjab, Sindh, KPK &amp; Federal boards covered</p>
-        </div>
-
-        <div class="matric-tabs" id="matric-tabs">
-          <button class="tab-btn active" data-tab="matric" id="tab-matric">Matric</button>
-          <button class="tab-btn" data-tab="inter" id="tab-inter">Intermediate</button>
-        </div>
-
-        <div class="matric-panels">
-          <div class="matric-panel active" id="panel-matric">
-            <div class="matric-grid">
-              <a href="/courses?tab=matric" class="matric-card" style="text-decoration: none; color: inherit; display: block;">
-                <span class="material-symbols-outlined matric-icon">bolt</span>
-                <h4>Physics (Matric)</h4>
-                <p>Punjab Board 9th &amp; 10th — mechanics, waves, optics</p>
-                <span class="chip chip--gold">Bestseller</span>
-              </a>
-              <a href="/courses?tab=matric" class="matric-card" style="text-decoration: none; color: inherit; display: block;">
-                <span class="material-symbols-outlined matric-icon">biotech</span>
-                <h4>Biology (Matric)</h4>
-                <p>Full syllabus with diagrams, MCQs and past papers</p>
-              </a>
-              <a href="/courses?tab=matric" class="matric-card" style="text-decoration: none; color: inherit; display: block;">
-                <span class="material-symbols-outlined matric-icon">history_edu</span>
-                <h4>Urdu &amp; Islamiat</h4>
-                <p>Grammar, literature, translation and nazm coverage</p>
-              </a>
-              <a href="/courses?tab=matric" class="matric-card" style="text-decoration: none; color: inherit; display: block;">
-                <span class="material-symbols-outlined matric-icon">functions</span>
-                <h4>Mathematics (Matric)</h4>
-                <p>Algebra, geometry, trigonometry with speed drills</p>
-                <span class="chip chip--gold">Bestseller</span>
-              </a>
-            </div>
-          </div>
-
-          <div class="matric-panel" id="panel-inter">
-            <div class="matric-grid">
-              <a href="/courses?tab=inter" class="matric-card" style="text-decoration: none; color: inherit; display: block;">
-                <span class="material-symbols-outlined matric-icon">science</span>
-                <h4>Chemistry (Part I &amp; II)</h4>
-                <p>Organic, inorganic and physical chemistry for FSc</p>
-                <span class="chip chip--gold">Bestseller</span>
-              </a>
-              <a href="/courses?tab=inter" class="matric-card" style="text-decoration: none; color: inherit; display: block;">
-                <span class="material-symbols-outlined matric-icon">psychology</span>
-                <h4>Biology (FSc)</h4>
-                <p>Cell biology, genetics, ecology — 11th &amp; 12th</p>
-              </a>
-              <a href="/courses?tab=inter" class="matric-card" style="text-decoration: none; color: inherit; display: block;">
-                <span class="material-symbols-outlined matric-icon">engineering</span>
-                <h4>Pre-Engineering Physics</h4>
-                <p>Full 11th–12th curriculum aligned to MDCAT &amp; ECAT</p>
-              </a>
-              <a href="/courses?tab=inter" class="matric-card" style="text-decoration: none; color: inherit; display: block;">
-                <span class="material-symbols-outlined matric-icon">account_balance</span>
-                <h4>Economics &amp; Commerce</h4>
-                <p>Micro/Macro &amp; Business Studies for F.A/F.Sc streams</p>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- ============================================================
          POPULAR COURSES SECTION
@@ -537,10 +464,10 @@
               }
 
               const oLevels = allCourses.filter(c => c.category === 'o_levels').slice(0, 2);
-              const matric = allCourses.filter(c => c.category === 'matric').slice(0, 2);
-              const inter = allCourses.filter(c => c.category === 'inter').slice(0, 2);
+              const aLevels = allCourses.filter(c => c.category === 'a_levels').slice(0, 2);
+              const skills = allCourses.filter(c => c.category === 'skill').slice(0, 2);
               
-              let featured = [...oLevels, ...matric, ...inter];
+              let featured = [...oLevels, ...aLevels, ...skills];
               
               if (featured.length === 0) {
                   featured = allCourses.slice(0, 6);
@@ -585,8 +512,6 @@
                 switch (category) {
                   case 'o_levels': return 'background: #005088; color: white; border: none;';
                   case 'a_levels': return 'background: #7B2FBE; color: white; border: none;';
-                  case 'matric':   return 'background: #00A86B; color: white; border: none;';
-                  case 'inter':    return 'background: #FF6B35; color: white; border: none;';
                   case 'skill':    return 'background: #FFD700; color: black; border: none;';
                   default:         return 'background: #eee; color: #333; border: none;';
                 }
@@ -596,8 +521,6 @@
                 switch (category) {
                   case 'o_levels': return 'O Levels';
                   case 'a_levels': return 'A Levels';
-                  case 'matric': return 'Matric';
-                  case 'inter': return 'Inter';
                   case 'skill': return 'Skills';
                   default: return (category || '').toUpperCase();
                 }
@@ -773,20 +696,20 @@
     <section class="stats-banner">
       <div class="container stats-grid">
         <div class="stat-item">
-          <p class="stat-number">16,500+</p>
-          <p class="stat-label">Active Students</p>
+          <p class="stat-number">Live</p>
+          <p class="stat-label">Interactive Classes</p>
         </div>
         <div class="stat-item">
-          <p class="stat-number">200+</p>
-          <p class="stat-label">Expert Live Tutors</p>
+          <p class="stat-number">Monthly</p>
+          <p class="stat-label">Pay Per Course</p>
         </div>
         <div class="stat-item">
-          <p class="stat-number">20k+</p>
-          <p class="stat-label">Hours of Live Sessions</p>
+          <p class="stat-number">Instant</p>
+          <p class="stat-label">Mock Exam Grading</p>
         </div>
         <div class="stat-item">
-          <p class="stat-number">98%</p>
-          <p class="stat-label">Pass Rate</p>
+          <p class="stat-number">7-Day</p>
+          <p class="stat-label">Refund Window</p>
         </div>
       </div>
     </section>
@@ -868,69 +791,38 @@
     </section>
 
     <!-- ============================================================
-         SUCCESS STORIES CAROUSEL
+         HOW IT WORKS
     ============================================================ -->
-    <section class="stories section" id="success-stories" style="padding: 4rem 0;">
+    <section class="matric section" id="how-it-works">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow">Student Achievements</span>
-          <h2 class="section-title center" style="margin-bottom: 0.5rem; font-size: 2.2rem;">Real Results. Real Students.</h2>
-          <p class="section-subtitle" style="font-size: 0.95rem; margin-bottom: 1.5rem;">Over 16,500 students have transformed their academic futures with Athenaeum</p>
+          <span class="section-eyebrow">How It Works</span>
+          <h2 class="section-title center">From Sign-Up to Your First Live Class</h2>
+          <p class="section-subtitle">No contracts. Pay for a course, learn with us for a month, renew if it's working for you.</p>
         </div>
-
-        <!-- Orbit Testimonial System -->
-        <div class="orbit-container" id="orbit-system">
-          
-          <!-- Left: Rotating Circle -->
-          <div class="orbit-left">
-            <div class="orbit-ring" id="orbit-ring">
-              <!-- Avatars -->
-              <div class="orbit-avatar-wrapper" data-index="0" style="--angle: 0deg;">
-                <div class="orbit-avatar active" style="background: linear-gradient(135deg,#005088,#11CAA0);">FA</div>
-              </div>
-              <div class="orbit-avatar-wrapper" data-index="1" style="--angle: 60deg;">
-                <div class="orbit-avatar" style="background: linear-gradient(135deg,#11CAA0,#005088);">AR</div>
-              </div>
-              <div class="orbit-avatar-wrapper" data-index="2" style="--angle: 120deg;">
-                <div class="orbit-avatar" style="background: linear-gradient(135deg,#FFD700,#005088);">ZK</div>
-              </div>
-              <div class="orbit-avatar-wrapper" data-index="3" style="--angle: 180deg;">
-                <div class="orbit-avatar" style="background: linear-gradient(135deg,#005088,#FFD700);">HS</div>
-              </div>
-              <div class="orbit-avatar-wrapper" data-index="4" style="--angle: 240deg;">
-                <div class="orbit-avatar" style="background: linear-gradient(135deg,#11CAA0,#FFD700);">NM</div>
-              </div>
-              <div class="orbit-avatar-wrapper" data-index="5" style="--angle: 300deg;">
-                <div class="orbit-avatar" style="background: linear-gradient(135deg,#005088,#11CAA0);">UI</div>
-              </div>
-            </div>
+        <div class="matric-grid">
+          <div class="matric-card">
+            <span class="material-symbols-outlined matric-icon">login</span>
+            <h4>1. Sign in with Google</h4>
+            <p>Create your account in seconds using your Google account.</p>
           </div>
-
-          <!-- Right: Text Content -->
-          <div class="orbit-right">
-            <div class="testimonial-display" id="testimonial-display">
-              <span class="orbit-quote-mark">&ldquo;</span>
-              
-              <div class="orbit-badge" id="orb-badge">A*</div>
-              
-              <p class="orbit-quote-text" id="orb-quote">
-                Athenaeum transformed my O-Level preparation completely. The structured lessons and past-paper practice gave me the confidence I needed. I achieved A* in Biology!
-              </p>
-              
-              <div class="orbit-author">
-                <h4 id="orb-name">Fatima Anwar</h4>
-                <p id="orb-detail">O-Level Biology &bull; Cambridge Board</p>
-              </div>
-              
-              <div class="orbit-results">
-                <span class="result-pill pill--astar" id="orb-pill1">A* Grade</span>
-                <span class="result-pill pill--subject" id="orb-pill2">Biology</span>
-              </div>
-            </div>
+          <div class="matric-card">
+            <span class="material-symbols-outlined matric-icon">shopping_cart</span>
+            <h4>2. Choose your course</h4>
+            <p>Pay by JazzCash, Easypaisa or bank transfer and enter your transaction ID.</p>
           </div>
-
+          <div class="matric-card">
+            <span class="material-symbols-outlined matric-icon">verified</span>
+            <h4>3. We verify your payment</h4>
+            <p>Our team checks the transaction and unlocks your course for one month.</p>
+          </div>
+          <div class="matric-card">
+            <span class="material-symbols-outlined matric-icon">videocam</span>
+            <h4>4. Join live classes</h4>
+            <p>Attend live sessions, take mock exams and use the AI assistant. Parents can follow progress.</p>
+          </div>
         </div>
-</div>
+      </div>
     </section>
 
     <!-- ============================================================
@@ -939,10 +831,9 @@
     <section class="parent-trust section section--alt" id="parent-trust" style="padding: 4rem 0;">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow">Parent Testimonials</span>
-          <h2 class="section-title center" style="margin-bottom: 0.5rem; font-size: 2.2rem;">Trusted by Parents Across Pakistan</h2>
-          <p class="section-subtitle" style="font-size: 0.95rem; margin-bottom: 1.5rem;">Parents choose Athenaeum because they see real, measurable results in their
-            children's academic performance.</p>
+          <span class="section-eyebrow">For Parents</span>
+          <h2 class="section-title center" style="margin-bottom: 0.5rem; font-size: 2.2rem;">Stay Involved in Your Child&rsquo;s Learning</h2>
+          <p class="section-subtitle" style="font-size: 0.95rem; margin-bottom: 1.5rem;">Link your account to your child's and see their courses, exam scores and progress whenever you want.</p>
         </div>
 
         <div class="parent-grid">
@@ -951,11 +842,11 @@
           <div class="trust-badges-row">
             <div class="trust-badge-item">
               <span class="material-symbols-outlined trust-icon">verified_user</span>
-              <span>100% Safe &amp; Secure</span>
+              <span>Payments Verified by Our Team</span>
             </div>
             <div class="trust-badge-item">
               <span class="material-symbols-outlined trust-icon">support_agent</span>
-              <span>24/7 Parent Helpline</span>
+              <span>WhatsApp Helpline</span>
             </div>
             <div class="trust-badge-item">
               <span class="material-symbols-outlined trust-icon">monitor_heart</span>
@@ -963,88 +854,20 @@
             </div>
             <div class="trust-badge-item">
               <span class="material-symbols-outlined trust-icon">lock</span>
-              <span>Content Moderated</span>
+              <span>Community Posts Moderated</span>
             </div>
             <div class="trust-badge-item">
               <span class="material-symbols-outlined trust-icon">payments</span>
-              <span>Money-Back Guarantee</span>
+              <span>7-Day Refund Policy</span>
             </div>
           </div>
 
-          <!-- Parent testimonial cards -->
-          <div class="parent-testimonials">
-
-            <div class="parent-card">
-              <div class="parent-card-top">
-                <div class="parent-avatar" style="background:linear-gradient(135deg,#005088,#11CAA0);">SK</div>
-                <div>
-                  <p class="parent-name">Saima Khan</p>
-                  <p class="parent-role">Mother of O-Level Student &bull; Lahore</p>
-                  <div class="parent-stars">★★★★★</div>
-                </div>
-              </div>
-              <p class="parent-quote">
-                &ldquo;My daughter's confidence skyrocketed after joining Athenaeum. Her O-Level results improved
-                dramatically. As a parent, I can track her progress anytime — that transparency is priceless.&rdquo;
-              </p>
-              <div class="parent-card-footer">
-                <span class="chip chip--teal">Verified Parent</span>
-                <span class="parent-result"><span class="material-symbols-outlined">trending_up</span> D → A* in 6
-                  months</span>
-              </div>
-            </div>
-
-            <div class="parent-card parent-card--featured">
-              <div class="featured-crown">
-                <span class="material-symbols-outlined">workspace_premium</span> Featured Review
-              </div>
-              <div class="parent-card-top">
-                <div class="parent-avatar" style="background:linear-gradient(135deg,#FFD700,#005088);">MJ</div>
-                <div>
-                  <p class="parent-name">Muhammad Javed</p>
-                  <p class="parent-role">Father of FSc Student &bull; Karachi</p>
-                  <div class="parent-stars">★★★★★</div>
-                </div>
-              </div>
-              <p class="parent-quote">
-                &ldquo;I was skeptical about online learning but Athenaeum proved me wrong. My son scored an A in FSc
-                Chemistry — something we thought impossible. The teachers genuinely care about results, not just
-                teaching.&rdquo;
-              </p>
-              <div class="parent-card-footer">
-                <span class="chip chip--gold">Top Reviewer</span>
-                <span class="parent-result"><span class="material-symbols-outlined">trending_up</span> C → A in
-                  FSc</span>
-              </div>
-            </div>
-
-            <div class="parent-card">
-              <div class="parent-card-top">
-                <div class="parent-avatar" style="background:linear-gradient(135deg,#11CAA0,#FFD700);">RA</div>
-                <div>
-                  <p class="parent-name">Rubina Aziz</p>
-                  <p class="parent-role">Mother of Matric Student &bull; Islamabad</p>
-                  <div class="parent-stars">★★★★★</div>
-                </div>
-              </div>
-              <p class="parent-quote">
-                &ldquo;The WhatsApp updates and weekly progress reports keep me in the loop. My son went from failing to
-                passing with a B+ in just one term. Absolutely worth every rupee invested.&rdquo;
-              </p>
-              <div class="parent-card-footer">
-                <span class="chip chip--teal">Verified Parent</span>
-                <span class="parent-result"><span class="material-symbols-outlined">trending_up</span> Fail → B+ in
-                  Matric</span>
-              </div>
-            </div>
-
-          </div><!-- /.parent-testimonials -->
 
           <!-- CTA row -->
           <div class="parent-cta-row">
             <div class="parent-cta-copy">
               <h3>Have questions about your child's education?</h3>
-              <p>Our parent counselors are available 7 days a week to guide you.</p>
+              <p>Message us on WhatsApp and we&rsquo;ll help you pick the right course.</p>
             </div>
             <a href="https://wa.me/923286715408"
               target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" id="parent-whatsapp-btn">
@@ -1077,7 +900,7 @@
             <span class="material-symbols-outlined chevron" style="color: var(--clr-primary); transition: transform 0.3s;">expand_more</span>
           </div>
           <div class="faq-answer" style="max-height: 0; padding: 0 1.5rem; overflow: hidden; color: var(--clr-text-light); line-height: 1.6; transition: max-height 0.3s ease, padding 0.3s ease;">
-            <p style="padding-bottom: 1.5rem; margin: 0;">Athenaeum Academy offers comprehensive online preparation for O Levels, A Levels, Matric Science/Arts, Intermediate (FSc), MDCAT, and ECAT. We also offer specialized tech skill development courses for all ages.</p>
+            <p style="padding-bottom: 1.5rem; margin: 0;">Athenaeum Academy offers comprehensive online preparation for O Levels, A Levels, MDCAT, and ECAT. We also offer specialized tech skill development courses for all ages.</p>
           </div>
         </div>
 
@@ -1087,7 +910,7 @@
             <span class="material-symbols-outlined chevron" style="color: var(--clr-primary); transition: transform 0.3s;">expand_more</span>
           </div>
           <div class="faq-answer" style="max-height: 0; padding: 0 1.5rem; overflow: hidden; color: var(--clr-text-light); line-height: 1.6; transition: max-height 0.3s ease, padding 0.3s ease;">
-            <p style="padding-bottom: 1.5rem; margin: 0;">Our courses are designed to be affordable while maintaining university-grade excellence. Specific pricing varies by program (O/A Levels, Board Exams, or Entry Tests).</p>
+            <p style="padding-bottom: 1.5rem; margin: 0;">Each course is paid monthly. O Level courses start from Rs 4,999 a month and A Level courses from Rs 8,999; the exact fee is shown on every course page.</p>
           </div>
         </div>
 
@@ -1211,15 +1034,6 @@
               style="font-size:22px;color:var(--clr-primary);">account_balance</span>
             <span>Bank Transfer</span>
           </div>
-          <!-- Visa -->
-          <div class="payment-chip" title="Visa / Mastercard">
-            <svg width="36" height="22" viewBox="0 0 54 34" fill="none" aria-hidden="true">
-              <rect width="54" height="34" rx="5" fill="#1A1F71" />
-              <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-size="14"
-                font-weight="bold" font-family="Arial" letter-spacing="1">VISA</text>
-            </svg>
-            <span>Visa / MC</span>
-          </div>
           <!-- HBL -->
           <div class="payment-chip" title="HBL Internet Banking">
             <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -1244,8 +1058,7 @@
           <img src="logo_transparent.png" alt="Athenaeum Logo" style="height: 50px; width: auto; object-fit: contain;" loading="lazy" decoding="async" />
           <span class="logo-text">Athenaeum</span>
         </a>
-        <p>Empowering the next generation with quality education and expert guidance across all academic levels.
-          Pakistan's most trusted online academy.</p>
+        <p>Empowering the next generation with quality education and expert guidance across all academic levels.</p>
         <div class="social-links">
           <a href="https://www.facebook.com/athenaeumacademy" class="social-btn" aria-label="Facebook" id="social-facebook">
             <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
@@ -1279,8 +1092,6 @@
         <h4>Courses</h4>
         <ul>
           <li><a href="/courses">O/A Levels</a></li>
-          <li><a href="/courses">Matric Science</a></li>
-          <li><a href="/courses">Intermediate Arts</a></li>
           <li><a href="/courses">Skill Development</a></li>
           <li><a href="/courses">MDCAT Prep</a></li>
           <li><a href="/courses">ECAT Prep</a></li>

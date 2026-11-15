@@ -30,6 +30,7 @@
   
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-client.js"></script>
+  <script src="../phone-prompt.js" defer></script>
   <script src="../auth-state.js"></script>
   <script src="../supabase-courses.js"></script>
 
@@ -47,7 +48,7 @@
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://athenaeumacademy.com/blog/mdcat-online-preparation-pakistan">
   <script type="application/ld+json">
-{"@context":"https://schema.org","@type":["EducationalOrganization","LocalBusiness"],"name":"Athenaeum Academy","telephone":"+923286715408","email":"support@athenaeumacademy.com","address":{"@type":"PostalAddress","addressLocality":"Lahore","addressRegion":"Punjab","addressCountry":"PK"},"geo":{"@type":"GeoCoordinates","latitude":31.5204,"longitude":74.3587},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"},"priceRange":"Rs 2,999 - Rs 4,999","paymentAccepted":"JazzCash, Easypaisa, Bank Transfer, Visa, Mastercard"}
+{"@context":"https://schema.org","@type":["EducationalOrganization","LocalBusiness"],"name":"Athenaeum Academy","telephone":"+923286715408","email":"support@athenaeumacademy.com","address":{"@type":"PostalAddress","addressLocality":"Lahore","addressRegion":"Punjab","addressCountry":"PK"},"geo":{"@type":"GeoCoordinates","latitude":31.5204,"longitude":74.3587},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"},"priceRange":"Rs 4,999 - Rs 25,000","paymentAccepted":"JazzCash, Easypaisa, Bank Transfer"}
   </script>
   <script type="application/ld+json">
   {
@@ -104,7 +105,6 @@
           <a href="javascript:void(0)" class="nav-link has-dropdown">Academics <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle; margin-top:-3px;">keyboard_arrow_down</span></a>
           <ul class="dropdown-menu">
             <li><a href="/courses">O/A Levels</a></li>
-            <li><a href="/courses">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -156,7 +156,6 @@
           <strong style="color:var(--clr-primary);">Academics</strong>
           <ul style="padding-left: 1rem; list-style:none; margin-top:0.5rem; display:flex; flex-direction:column; gap:0.5rem;">
             <li><a href="/courses" class="nav-link" style="font-size:0.9em;">O/A Levels</a></li>
-            <li><a href="/courses" class="nav-link" style="font-size:0.9em;">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -194,8 +193,8 @@
         <p style="margin-bottom: 20px;">The most critical component of scoring 160+ is the 'Mistake Analysis'. After taking a mock test, spend as much time analyzing your errors as you did taking the test. Identify whether a mistake was due to a knowledge gap, a calculation error, or misreading the question. Keep a 'mistake journal' and review it daily. Finally, psychological preparation is vital. The MDCAT tests nerves as much as knowledge. Taking frequent, timed, full-length Grand Tests in a simulated exam environment is essential to build the stamina and composure needed for the actual exam day.</p>
 
         <h2 style="font-size: 2rem; margin-top: 40px; margin-bottom: 20px; color: var(--clr-primary);">Athenaeum MDCAT Program Overview</h2>
-        <p style="margin-bottom: 20px;">Athenaeum's MDCAT preparation program is engineered for one purpose: securing your medical admission. We offer an intensive, highly structured curriculum delivered through live interactive classes by Pakistan's top MDCAT experts. Our faculty specializes in teaching shortcut techniques for Physics numericals, memory hacks for Biology, and conceptual frameworks for Chemistry. We do not just teach the syllabus; we teach you how to beat the exam.</p>
-        <p style="margin-bottom: 20px;">The cornerstone of our program is our state-of-the-art testing system. Athenaeum students gain access to a massive question bank of over 20,000+ MDCAT-specific MCQs, complete with detailed video and text solutions. Our test session includes daily quizzes, chapter-wise tests, cumulative half-book tests, and numerous full-length Grand Tests that mimic the exact PMC pattern. Our advanced analytics dashboard tracks your performance across every micro-topic, instantly highlighting weak areas so you can focus your study time exactly where it's needed most.</p>
+        <p style="margin-bottom: 20px;">Athenaeum's MDCAT preparation program is engineered for one purpose: securing your medical admission. We offer an intensive, highly structured curriculum delivered through live interactive classes by experienced MDCAT teachers. Our faculty specializes in teaching shortcut techniques for Physics numericals, memory hacks for Biology, and conceptual frameworks for Chemistry. We do not just teach the syllabus; we teach you how to beat the exam.</p>
+        <p style="margin-bottom: 20px;">The cornerstone of our program is our state-of-the-art testing system. Athenaeum students practise with timed mock exams that are graded instantly, so weak topics show up early. Our test session includes daily quizzes, chapter-wise tests, cumulative half-book tests, and numerous full-length Grand Tests that mimic the exact PMC pattern. Our advanced analytics dashboard tracks your performance across every micro-topic, instantly highlighting weak areas so you can focus your study time exactly where it's needed most.</p>
 
         <h2 style="font-size: 2rem; margin-top: 40px; margin-bottom: 20px; color: var(--clr-primary);">Monthly Study Plan for MDCAT</h2>
         <p style="margin-bottom: 20px;">A strategic, month-by-month study plan is essential. <strong>Month 1: Foundation Building.</strong> Focus entirely on reading your provincial textbooks line by line and attending concept-building lectures. Start solving topic-wise MCQs immediately after studying a topic. Do not worry excessively about time in this phase; focus on accuracy and understanding. <strong>Month 2: Consolidation and Speed.</strong> Begin taking chapter-wise and quarter-book tests. Start timing your MCQ practice. This is the month to refine your shortcut techniques for Physics and Chemistry and solidify your rote memorization for Biology.</p>
@@ -267,15 +266,6 @@
               style="font-size:22px;color:var(--clr-primary);">account_balance</span>
             <span>Bank Transfer</span>
           </div>
-          <!-- Visa -->
-          <div class="payment-chip" title="Visa / Mastercard">
-            <svg width="36" height="22" viewBox="0 0 54 34" fill="none" aria-hidden="true">
-              <rect width="54" height="34" rx="5" fill="#1A1F71" />
-              <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-size="14"
-                font-weight="bold" font-family="Arial" letter-spacing="1">VISA</text>
-            </svg>
-            <span>Visa / MC</span>
-          </div>
           <!-- HBL -->
           <div class="payment-chip" title="HBL Internet Banking">
             <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -300,8 +290,7 @@
           <img src="../logo_transparent.png" alt="Athenaeum Logo" style="height: 50px; width: auto; object-fit: contain;" loading="lazy" decoding="async" />
           <span class="logo-text">Athenaeum</span>
         </a>
-        <p>Empowering the next generation with quality education and expert guidance across all academic levels.
-          Pakistan's most trusted online academy.</p>
+        <p>Empowering the next generation with quality education and expert guidance across all academic levels.</p>
         <div class="social-links">
           <a href="https://www.facebook.com/athenaeumacademy" class="social-btn" aria-label="Facebook" id="social-facebook">
             <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
@@ -335,8 +324,6 @@
         <h4>Courses</h4>
         <ul>
           <li><a href="/courses">O/A Levels</a></li>
-          <li><a href="/courses">Matric Science</a></li>
-          <li><a href="/courses">Intermediate Arts</a></li>
           <li><a href="/courses">Skill Development</a></li>
           <li><a href="/courses">MDCAT Prep</a></li>
           <li><a href="/courses">ECAT Prep</a></li>

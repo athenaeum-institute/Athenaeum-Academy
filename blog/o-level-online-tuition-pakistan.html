@@ -30,6 +30,7 @@
   
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-client.js"></script>
+  <script src="../phone-prompt.js" defer></script>
   <script src="../auth-state.js"></script>
   <script src="../supabase-courses.js"></script>
 
@@ -47,7 +48,7 @@
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://athenaeumacademy.com/blog/o-level-online-tuition-pakistan">
   <script type="application/ld+json">
-{"@context":"https://schema.org","@type":["EducationalOrganization","LocalBusiness"],"name":"Athenaeum Academy","telephone":"+923286715408","email":"support@athenaeumacademy.com","address":{"@type":"PostalAddress","addressLocality":"Lahore","addressRegion":"Punjab","addressCountry":"PK"},"geo":{"@type":"GeoCoordinates","latitude":31.5204,"longitude":74.3587},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"},"priceRange":"Rs 2,999 - Rs 4,999","paymentAccepted":"JazzCash, Easypaisa, Bank Transfer, Visa, Mastercard"}
+{"@context":"https://schema.org","@type":["EducationalOrganization","LocalBusiness"],"name":"Athenaeum Academy","telephone":"+923286715408","email":"support@athenaeumacademy.com","address":{"@type":"PostalAddress","addressLocality":"Lahore","addressRegion":"Punjab","addressCountry":"PK"},"geo":{"@type":"GeoCoordinates","latitude":31.5204,"longitude":74.3587},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"},"priceRange":"Rs 4,999 - Rs 25,000","paymentAccepted":"JazzCash, Easypaisa, Bank Transfer"}
   </script>
   <script type="application/ld+json">
   {
@@ -105,7 +106,6 @@
           <a href="javascript:void(0)" class="nav-link has-dropdown">Academics <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle; margin-top:-3px;">keyboard_arrow_down</span></a>
           <ul class="dropdown-menu">
             <li><a href="/courses">O/A Levels</a></li>
-            <li><a href="/courses">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -157,7 +157,6 @@
           <strong style="color:var(--clr-primary);">Academics</strong>
           <ul style="padding-left: 1rem; list-style:none; margin-top:0.5rem; display:flex; flex-direction:column; gap:0.5rem;">
             <li><a href="/courses" class="nav-link" style="font-size:0.9em;">O/A Levels</a></li>
-            <li><a href="/courses" class="nav-link" style="font-size:0.9em;">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -173,7 +172,7 @@
 
 <div style="background: var(--clr-primary); color: white; padding: 120px 20px 80px; text-align: center;">
     <h1 style="font-size: clamp(1.75rem, 7vw, 3rem); margin-bottom: 20px; font-family: 'Merriweather', serif;">O Level Online Tuition Pakistan</h1>
-    <p style="font-size: 1.2rem; max-width: 800px; margin: 0 auto; opacity: 0.9;">Expert Tutors for All Subjects to Guarantee A* Grades</p>
+    <p style="font-size: 1.2rem; max-width: 800px; margin: 0 auto; opacity: 0.9;">Expert Tutors for All O Level Subjects</p>
 </div>
 <section class="container" style="padding: 60px 24px; max-width: 900px; margin: auto;">
     <div style="font-size: 1.1rem; line-height: 1.8; color: var(--clr-text);">
@@ -195,7 +194,7 @@
         <p style="margin-bottom: 20px;">Another significant benefit is the quality of instruction. In-person tuition limits students to the teachers available in their immediate geographic vicinity. Online tuition breaks down these borders, granting students access to the absolute best O Level educators nationwide. Furthermore, physical centers cannot offer features like recorded lectures for revision, AI-assisted doubt clearing, or real-time parental progress tracking—all of which are standard features in premium online academies like Athenaeum, resulting in a more efficient and effective preparation strategy.</p>
 
         <h2 style="font-size: 2rem; margin-top: 40px; margin-bottom: 20px; color: var(--clr-primary);">What to Expect in Athenaeum O Level Classes</h2>
-        <p style="margin-bottom: 20px;">Enrolling in Athenaeum's O Level program guarantees a premium, results-oriented educational experience. You can expect highly structured, meticulously planned live classes led by subject specialists who possess years of experience with the Cambridge curriculum. Our classes focus on conceptual depth rather than superficial memorization. Teachers utilize visual aids, real-world examples, and interactive problem-solving sessions to ensure that every student grasps the fundamental principles underlying the O Level syllabus.</p>
+        <p style="margin-bottom: 20px;">Enrolling in Athenaeum's O Level program gives you a structured, results-focused learning experience. You can expect highly structured, meticulously planned live classes led by subject specialists who possess years of experience with the Cambridge curriculum. Our classes focus on conceptual depth rather than superficial memorization. Teachers utilize visual aids, real-world examples, and interactive problem-solving sessions to ensure that every student grasps the fundamental principles underlying the O Level syllabus.</p>
         <p style="margin-bottom: 20px;">You can also expect a relentless focus on exam technique. Athenaeum integrates past paper practice directly into the daily curriculum. We teach students how to decode CAIE questions, structure their answers according to marking schemes, and manage their time effectively during exams. Furthermore, expect a highly supportive environment. With our 24/7 Athenaeum Assistant, students are never left stuck on a difficult problem. Regular mock assessments and comprehensive feedback reports ensure that both students and parents are constantly aware of academic progress and areas requiring improvement.</p>
 
         <h2 style="font-size: 2rem; margin-top: 40px; margin-bottom: 20px; color: var(--clr-primary);">Subject-Wise Tips for Getting an A*</h2>
@@ -268,15 +267,6 @@
               style="font-size:22px;color:var(--clr-primary);">account_balance</span>
             <span>Bank Transfer</span>
           </div>
-          <!-- Visa -->
-          <div class="payment-chip" title="Visa / Mastercard">
-            <svg width="36" height="22" viewBox="0 0 54 34" fill="none" aria-hidden="true">
-              <rect width="54" height="34" rx="5" fill="#1A1F71" />
-              <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-size="14"
-                font-weight="bold" font-family="Arial" letter-spacing="1">VISA</text>
-            </svg>
-            <span>Visa / MC</span>
-          </div>
           <!-- HBL -->
           <div class="payment-chip" title="HBL Internet Banking">
             <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -301,8 +291,7 @@
           <img src="../logo_transparent.png" alt="Athenaeum Logo" style="height: 50px; width: auto; object-fit: contain;" loading="lazy" decoding="async" />
           <span class="logo-text">Athenaeum</span>
         </a>
-        <p>Empowering the next generation with quality education and expert guidance across all academic levels.
-          Pakistan's most trusted online academy.</p>
+        <p>Empowering the next generation with quality education and expert guidance across all academic levels.</p>
         <div class="social-links">
           <a href="https://www.facebook.com/athenaeumacademy" class="social-btn" aria-label="Facebook" id="social-facebook">
             <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
@@ -336,8 +325,6 @@
         <h4>Courses</h4>
         <ul>
           <li><a href="/courses">O/A Levels</a></li>
-          <li><a href="/courses">Matric Science</a></li>
-          <li><a href="/courses">Intermediate Arts</a></li>
           <li><a href="/courses">Skill Development</a></li>
           <li><a href="/courses">MDCAT Prep</a></li>
           <li><a href="/courses">ECAT Prep</a></li>

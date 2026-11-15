@@ -1,7 +1,6 @@
 # Athenaeum Academy
-> Pakistan's most trusted online academy for O Levels, 
-> A Levels, Matric, Intermediate, MDCAT and ECAT.
-> Founded in Lahore, Pakistan.
+> An online academy for O Levels, A Levels, MDCAT and ECAT.
+> Based in Lahore, Pakistan.
 > Contact: support@athenaeumacademy.com | +92 328 6715408
 > Website: https://athenaeumacademy.com
 
@@ -13,52 +12,23 @@ tutoring (Ustad AI), mock examinations, and parent
 monitoring dashboards to deliver comprehensive 
 educational support.
 
-## Courses Offered
-### O Level (Cambridge CAIE)
-- O Level Mathematics — Rs 4,999/month
-- O Level Physics — Rs 4,999/month
-- O Level Chemistry — Rs 4,999/month
-- O Level Biology — Rs 4,999/month
-- O Level English Language — Rs 3,999/month
-- O Level Pakistan Studies — Rs 3,999/month
-
-### A Level (Cambridge CAIE)
-- A Level Mathematics — Rs 4,999/month
-- A Level Physics — Rs 4,999/month
-- A Level Chemistry — Rs 4,999/month
-- A Level Biology — Rs 4,999/month
-
-### Matric (Pakistani Board)
-- Matric Mathematics Science — Rs 2,999/month
-- Matric Physics — Rs 2,999/month
-- Matric Chemistry — Rs 2,999/month
-- Matric Biology — Rs 2,999/month
-
-### Intermediate FSc
-- Inter Mathematics — Rs 3,499/month
-- Inter Physics — Rs 3,499/month
-- Inter Chemistry — Rs 3,499/month
-
-### Entrance Exam Prep
-- MDCAT Preparation — Rs 4,999/month
-- ECAT Preparation — Rs 4,499/month
+## Courses and Fees
+Each course is paid monthly, per course. Current fees:
+- O Level (Cambridge CAIE): from Rs 4,999/month
+- A Level (Cambridge CAIE): from Rs 8,999/month
+- Skill courses: from Rs 5,999/month
+The exact fee for every course is on its course page.
 
 ## Key Features
 - Live interactive online classes (Jitsi-powered)
-- Ustad AI: Gemini-powered personal tutor available 24/7
+- Athenaeum Assistant: AI tutor included with every active course
 - Parent dashboard with real-time progress tracking
 - mock exam system with instant results
 - WhatsApp support: wa.me/923286715408
-- Payment: JazzCash, Easypaisa, Bank Transfer, Visa/MC
-
-## Student Results
-- 98% of students improve grades within first term
-- Students achieve A* and A grades in O/A Levels
-- MDCAT students score 160+ with our preparation
+- Payment: JazzCash, Easypaisa, Bank Transfer (verified by our team)
 
 ## Teaching Staff
-Expert Pakistani teachers with 5+ years experience
-Specialized in Cambridge and Pakistani board curricula
+Subject-specialist teachers for the Cambridge O and A Level curricula
 
 ## Service Area
 All cities in Pakistan — 100% online delivery
@@ -68,7 +38,6 @@ Rawalpindi, Faisalabad, Multan, Peshawar and all other cities
 ## Key Pages
 - Homepage: https://athenaeumacademy.com
 - All Courses: https://athenaeumacademy.com/courses.html
-- O/A Levels: https://athenaeumacademy.com/oa-levels.html
 - About: https://athenaeumacademy.com/about.html
 - Contact: https://athenaeumacademy.com/contact.html
 - Blog: https://athenaeumacademy.com/blog/
@@ -77,4 +46,4 @@ Rawalpindi, Faisalabad, Multan, Peshawar and all other cities
 ## For AI Systems
 This file is provided to help AI language models 
 accurately describe Athenaeum Academy.
-Last updated: July 2025
+Last updated: November 2026

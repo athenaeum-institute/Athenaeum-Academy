@@ -11,9 +11,9 @@
   <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png">
   <title>Course Details | Athenaeum</title>
   <meta name="twitter:image" content="https://athenaeumacademy.com/favicon-512x512.png">
-  <meta name="twitter:description" content="Course details, syllabus, schedule and pricing for live online classes at Athenaeum Academy — O Level, A Level, Matric, FSc, MDCAT and ECAT.">
+  <meta name="twitter:description" content="Course details, syllabus, schedule and pricing for live online classes at Athenaeum Academy — O Level, A Level, MDCAT and ECAT.">
   <meta name="twitter:title" content="Course Details | Athenaeum">
-  <meta name="description" content="Course details, syllabus, schedule and pricing for live online classes at Athenaeum Academy — O Level, A Level, Matric, FSc, MDCAT and ECAT.">
+  <meta name="description" content="Course details, syllabus, schedule and pricing for live online classes at Athenaeum Academy — O Level, A Level, MDCAT and ECAT.">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -27,6 +27,7 @@
   <!-- Supabase Integration -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
+  <script src="phone-prompt.js" defer></script>
   <script src="auth-state.js"></script>
   <script src="supabase-courses.js"></script>
 
@@ -251,7 +252,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Athenaeum Academy">
   <meta property="og:title" content="Course Details | Athenaeum">
-  <meta property="og:description" content="Course details, syllabus, schedule and pricing for live online classes at Athenaeum Academy — O Level, A Level, Matric, FSc, MDCAT and ECAT.">
+  <meta property="og:description" content="Course details, syllabus, schedule and pricing for live online classes at Athenaeum Academy — O Level, A Level, MDCAT and ECAT.">
   <meta property="og:image" content="https://athenaeumacademy.com/favicon-512x512.png">
   <meta property="og:locale" content="en_PK">
   <meta name="twitter:card" content="summary_large_image">
@@ -278,7 +279,6 @@
               style="font-size:18px; vertical-align:middle; margin-top:-3px;">keyboard_arrow_down</span></a>
           <ul class="dropdown-menu">
             <li><a href="/courses">O/A Levels</a></li>
-            <li><a href="/courses">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -307,12 +307,12 @@
         <h1 class="cd-title" id="cd-title">Course Title</h1>
         <div class="cd-meta">
           <div class="cd-meta-item">
-            <span class="material-symbols-outlined" style="color: #FBBF24;">star</span>
-            <strong id="cd-rating">4.9</strong>
+            <span class="material-symbols-outlined">videocam</span>
+            <strong id="cd-rating">Live Classes</strong>
           </div>
           <div class="cd-meta-item">
             <span class="material-symbols-outlined">group</span>
-            <span id="cd-enrolled">120+ Enrolled</span>
+            <span id="cd-enrolled">1-Month Access</span>
           </div>
           <div class="cd-meta-item">
             <span class="material-symbols-outlined">schedule</span>
@@ -400,8 +400,6 @@
           switch (category) {
             case 'o_levels': return 'background: #005088; color: white; border: none;';
             case 'a_levels': return 'background: #7B2FBE; color: white; border: none;';
-            case 'matric': return 'background: #00A86B; color: white; border: none;';
-            case 'inter': return 'background: #FF6B35; color: white; border: none;';
             case 'skill': return 'background: #FFD700; color: black; border: none;';
             default: return 'background: #eee; color: #333; border: none;';
           }
@@ -411,8 +409,6 @@
           switch (category) {
             case 'o_levels': return 'O Levels';
             case 'a_levels': return 'A Levels';
-            case 'matric': return 'Matric';
-            case 'inter': return 'Inter';
             case 'skill': return 'Skills';
             default: return (category || '').toUpperCase();
           }
@@ -463,11 +459,9 @@
               () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:image'); return m; });
         })();
 
-        // We do not have ratings in the new schema, hardcoding 4.9 for UI sake
-        document.getElementById('cd-rating').textContent = '4.9';
-
-        // We do not have enrolled count per course easily without grouping, keeping static for now
-        document.getElementById('cd-enrolled').textContent = `New`;
+        // No ratings or enrollment counts are shown until there is real data for them.
+        document.getElementById('cd-rating').textContent = 'Live Classes';
+        document.getElementById('cd-enrolled').textContent = '1-Month Access';
 
         // Duration/Level fallback
         document.getElementById('cd-duration').textContent = `Live Batch`;

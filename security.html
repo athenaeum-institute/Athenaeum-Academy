@@ -32,6 +32,7 @@
   
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
+  <script src="phone-prompt.js" defer></script>
   <script src="auth-state.js"></script>
 
   <!-- Vercel Speed Insights -->
@@ -89,7 +90,6 @@
           <a href="javascript:void(0)" class="nav-link has-dropdown">Academics <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle; margin-top:-3px;">keyboard_arrow_down</span></a>
           <ul class="dropdown-menu">
             <li><a href="/courses">O/A Levels</a></li>
-            <li><a href="/courses">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -138,7 +138,6 @@
           <strong style="color:var(--clr-primary);">Academics</strong>
           <ul style="padding-left: 1rem; list-style:none; margin-top:0.5rem; display:flex; flex-direction:column; gap:0.5rem;">
             <li><a href="/courses" class="nav-link" style="font-size:0.9em;">O/A Levels</a></li>
-            <li><a href="/courses" class="nav-link" style="font-size:0.9em;">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -296,15 +295,6 @@
               style="font-size:22px;color:var(--clr-primary);">account_balance</span>
             <span>Bank Transfer</span>
           </div>
-          <!-- Visa -->
-          <div class="payment-chip" title="Visa / Mastercard">
-            <svg width="36" height="22" viewBox="0 0 54 34" fill="none" aria-hidden="true">
-              <rect width="54" height="34" rx="5" fill="#1A1F71" />
-              <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-size="14"
-                font-weight="bold" font-family="Arial" letter-spacing="1">VISA</text>
-            </svg>
-            <span>Visa / MC</span>
-          </div>
           <!-- HBL -->
           <div class="payment-chip" title="HBL Internet Banking">
             <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -329,8 +319,7 @@
           <img src="logo_transparent.png" alt="Athenaeum Logo" style="height: 50px; width: auto; object-fit: contain;" loading="lazy" decoding="async" />
           <span class="logo-text">Athenaeum</span>
         </a>
-        <p>Empowering the next generation with quality education and expert guidance across all academic levels.
-          Pakistan's most trusted online academy.</p>
+        <p>Empowering the next generation with quality education and expert guidance across all academic levels.</p>
         <div class="social-links">
           <a href="https://www.facebook.com/athenaeumacademy" class="social-btn" aria-label="Facebook" id="social-facebook">
             <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
@@ -364,8 +353,6 @@
         <h4>Courses</h4>
         <ul>
           <li><a href="/courses">O/A Levels</a></li>
-          <li><a href="/courses">Matric Science</a></li>
-          <li><a href="/courses">Intermediate Arts</a></li>
           <li><a href="/courses">Skill Development</a></li>
           <li><a href="/courses">MDCAT Prep</a></li>
           <li><a href="/courses">ECAT Prep</a></li>

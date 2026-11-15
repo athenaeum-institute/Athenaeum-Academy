@@ -6,17 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About Athenaeum Academy - Press & Media</title>
   <meta name="twitter:image" content="https://athenaeumacademy.com/favicon-512x512.png">
-  <meta name="twitter:description" content="Press and media information about Athenaeum Academy, Pakistan's digital-first academy for O Level, A Level, Matric, FSc, MDCAT and ECAT students.">
+  <meta name="twitter:description" content="Press and media information about Athenaeum Academy, Pakistan's digital-first academy for O Level, A Level, MDCAT and ECAT students.">
   <meta name="twitter:title" content="About Athenaeum Academy - Press &amp; Media">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="https://athenaeumacademy.com/press">
   <meta property="og:locale" content="en_PK">
   <meta property="og:image" content="https://athenaeumacademy.com/favicon-512x512.png">
-  <meta property="og:description" content="Press and media information about Athenaeum Academy, Pakistan's digital-first academy for O Level, A Level, Matric, FSc, MDCAT and ECAT students.">
+  <meta property="og:description" content="Press and media information about Athenaeum Academy, Pakistan's digital-first academy for O Level, A Level, MDCAT and ECAT students.">
   <meta property="og:title" content="About Athenaeum Academy - Press &amp; Media">
   <meta property="og:site_name" content="Athenaeum Academy">
   <meta property="og:type" content="website">
-  <meta name="description" content="Press and media information about Athenaeum Academy, Pakistan's digital-first academy for O Level, A Level, Matric, FSc, MDCAT and ECAT students.">
+  <meta name="description" content="Press and media information about Athenaeum Academy, Pakistan's digital-first academy for O Level, A Level, MDCAT and ECAT students.">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">
@@ -38,6 +38,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
+  <script src="phone-prompt.js" defer></script>
   <script src="auth-state.js"></script>
 
   <meta name="author" content="Athenaeum Academy">
@@ -65,7 +66,6 @@
               style="font-size:18px; vertical-align:middle; margin-top:-3px;">keyboard_arrow_down</span></a>
           <ul class="dropdown-menu">
             <li><a href="/courses">O/A Levels</a></li>
-            <li><a href="/courses">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -113,7 +113,6 @@
           <ul
             style="padding-left: 1rem; list-style:none; margin-top:0.5rem; display:flex; flex-direction:column; gap:0.5rem;">
             <li><a href="/courses" class="nav-link" style="font-size:0.9em;">O/A Levels</a></li>
-            <li><a href="/courses" class="nav-link" style="font-size:0.9em;">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -139,10 +138,9 @@
       </div>
 
       <div style="max-width: 800px; margin: 0 auto; line-height: 1.8; color: var(--clr-text);">
-        <p style="font-size: 1.1rem; margin-bottom: 2rem;">Athenaeum Academy is Pakistan's premier digital-first
-          educational institution, dedicated to democratizing access to high-quality tuition. Founded in 2024 and
-          headquartered in Lahore, Pakistan, the academy provides specialized preparation for O Levels, A Levels,
-          Matriculation, Intermediate (FSc), and competitive university entrance exams including MDCAT and ECAT. By
+        <p style="font-size: 1.1rem; margin-bottom: 2rem;">Athenaeum Academy is a digital-first
+          educational institution, dedicated to making high-quality tuition easier to reach. Headquartered in Lahore, Pakistan, the academy provides specialized preparation for O Levels, A Levels,
+          and competitive university entrance exams including MDCAT and ECAT. By
           bridging the gap between traditional schooling and modern digital needs, Athenaeum equips students with
           expert-led live interactive classes, comprehensive study materials, and rigorous mock assessments. The
           institution leverages a state-of-the-art Learning Management System complete with transparent progress
@@ -159,12 +157,6 @@
           </h2>
           <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1rem;">
             <li style="display: flex; align-items: flex-start; gap: 1rem;">
-              <span class="material-symbols-outlined" style="color: var(--clr-primary);">calendar_today</span>
-              <div>
-                <strong>Founded:</strong> 2024
-              </div>
-            </li>
-            <li style="display: flex; align-items: flex-start; gap: 1rem;">
               <span class="material-symbols-outlined" style="color: var(--clr-primary);">location_on</span>
               <div>
                 <strong>Location:</strong> Lahore, Pakistan
@@ -173,13 +165,13 @@
             <li style="display: flex; align-items: flex-start; gap: 1rem;">
               <span class="material-symbols-outlined" style="color: var(--clr-primary);">school</span>
               <div>
-                <strong>Courses:</strong> O Levels, A Levels, Matric, FSc, MDCAT, ECAT
+                <strong>Courses:</strong> O Levels, A Levels, MDCAT, ECAT
               </div>
             </li>
             <li style="display: flex; align-items: flex-start; gap: 1rem;">
               <span class="material-symbols-outlined" style="color: var(--clr-primary);">payments</span>
               <div>
-                <strong>Payment:</strong> JazzCash, Easypaisa, Bank Transfer, Visa/MC
+                <strong>Payment:</strong> JazzCash, Easypaisa, Bank Transfer
               </div>
             </li>
             <li style="display: flex; align-items: flex-start; gap: 1rem;">
@@ -231,14 +223,6 @@
               style="font-size:22px;color:var(--clr-primary);">account_balance</span>
             <span>Bank Transfer</span>
           </div>
-          <div class="payment-chip" title="Visa / Mastercard">
-            <svg width="36" height="22" viewBox="0 0 54 34" fill="none" aria-hidden="true">
-              <rect width="54" height="34" rx="5" fill="#1A1F71" />
-              <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-size="14"
-                font-weight="bold" font-family="Arial" letter-spacing="1">VISA</text>
-            </svg>
-            <span>Visa / MC</span>
-          </div>
           <div class="payment-chip" title="HBL Internet Banking">
             <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
               <rect width="40" height="40" rx="8" fill="#006341" />
@@ -263,8 +247,7 @@
             loading="lazy" decoding="async" />
           <span class="logo-text">Athenaeum</span>
         </a>
-        <p>Empowering the next generation with quality education and expert guidance across all academic levels.
-          Pakistan's most trusted online academy.</p>
+        <p>Empowering the next generation with quality education and expert guidance across all academic levels.</p>
         <div class="social-links">
           <a href="https://www.facebook.com/athenaeumacademy" class="social-btn" aria-label="Facebook"
             id="social-facebook">
@@ -301,8 +284,6 @@
         <h4>Courses</h4>
         <ul>
           <li><a href="/courses">O/A Levels</a></li>
-          <li><a href="/courses">Matric Science</a></li>
-          <li><a href="/courses">Intermediate Arts</a></li>
           <li><a href="/courses">Skill Development</a></li>
           <li><a href="/courses">MDCAT Prep</a></li>
           <li><a href="/courses">ECAT Prep</a></li>

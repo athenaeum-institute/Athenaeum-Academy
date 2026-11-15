@@ -39,6 +39,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-client.js"></script>
+  <script src="../phone-prompt.js" defer></script>
   <script src="../auth-state.js"></script>
 
   <script type="application/ld+json">
@@ -74,7 +75,6 @@
               style="font-size:18px; vertical-align:middle; margin-top:-3px;">keyboard_arrow_down</span></a>
           <ul class="dropdown-menu">
             <li><a href="/courses">O/A Levels</a></li>
-            <li><a href="/courses">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -121,7 +121,6 @@
           <ul
             style="padding-left: 1rem; list-style:none; margin-top:0.5rem; display:flex; flex-direction:column; gap:0.5rem;">
             <li><a href="/courses" class="nav-link" style="font-size:0.9em;">O/A Levels</a></li>
-            <li><a href="/courses" class="nav-link" style="font-size:0.9em;">Matric/Inter</a></li>
           </ul>
         </li>
         <li><a href="/courses?tab=tech" class="nav-link">Tech Skills</a></li>
@@ -163,7 +162,7 @@
           While Matric exams consist of predictable patterns, Cambridge examinations present unpredictable scenarios
           testing genuine comprehension. Furthermore, Matriculation is heavily subsidized and widely accessible across
           public schools, whereas O Level education is typically offered by private institutions. Educational platforms
-          like Athenaeum Academy offer resources for both systems, recognizing that while Matric is deeply integrated
+          like Athenaeum Academy focus on the Cambridge system, recognizing that while Matric is deeply integrated
           into the local context, O Levels provide a competitive edge for students planning to pursue undergraduate
           degrees abroad or looking for a more holistic educational experience.</p>
 
@@ -176,7 +175,7 @@
           subjects based on their intended university major, whether that combines Physics with Economics or Biology
           with Art. A Levels focus deeply on the selected subjects, testing students through multifaceted,
           application-based papers. Conversely, the FSc curriculum is broader but heavily reliant on localized textbooks
-          and memorization techniques. Leading preparatory networks such as Athenaeum Academy support students
+          and memorization techniques. Online academies such as Athenaeum Academy support students
           transitioning from O Levels to A Levels, as the latter’s rigorous standards closely mirror university-level
           study expectations and are highly favored by international admissions committees.</p>
 
@@ -225,11 +224,11 @@
         <p>Selecting the appropriate educational academy in Pakistan is a critical decision that significantly
           influences a student's academic trajectory. When evaluating options, parents and students should prioritize
           the qualifications and experience of the teaching faculty. Instructors with proven track records in specific
-          systems, whether Cambridge O/A Levels or local Matric/FSc boards, are essential. Additionally, the academy's
+          systems, especially Cambridge O/A Levels, are essential. Additionally, the academy's
           infrastructure—whether physical or digital—must support interactive learning, regular assessments, and timely
           feedback. Class sizes should be manageable to ensure personalized attention. It is also important to consider
           past student results, alumni testimonials, and the availability of supplementary resources like mock exams and
-          career counseling. Leading institutions such as Athenaeum Academy distinguish themselves by offering
+          career counseling. Good online academies, Athenaeum Academy among them, offer
           structured curricula, transparent progress tracking for parents, and a blend of live instruction and
           accessible study materials, ensuring a supportive and highly effective learning environment for academic
           success.</p>
@@ -274,14 +273,6 @@
               style="font-size:22px;color:var(--clr-primary);">account_balance</span>
             <span>Bank Transfer</span>
           </div>
-          <div class="payment-chip" title="Visa / Mastercard">
-            <svg width="36" height="22" viewBox="0 0 54 34" fill="none" aria-hidden="true">
-              <rect width="54" height="34" rx="5" fill="#1A1F71" />
-              <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-size="14"
-                font-weight="bold" font-family="Arial" letter-spacing="1">VISA</text>
-            </svg>
-            <span>Visa / MC</span>
-          </div>
           <div class="payment-chip" title="HBL Internet Banking">
             <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
               <rect width="40" height="40" rx="8" fill="#006341" />
@@ -306,8 +297,7 @@
             style="height: 50px; width: auto; object-fit: contain;" loading="lazy" decoding="async" />
           <span class="logo-text">Athenaeum</span>
         </a>
-        <p>Empowering the next generation with quality education and expert guidance across all academic levels.
-          Pakistan's most trusted online academy.</p>
+        <p>Empowering the next generation with quality education and expert guidance across all academic levels.</p>
         <div class="social-links">
           <a href="https://www.facebook.com/athenaeumacademy" class="social-btn" aria-label="Facebook"
             id="social-facebook">
@@ -344,8 +334,6 @@
         <h4>Courses</h4>
         <ul>
           <li><a href="/courses">O/A Levels</a></li>
-          <li><a href="/courses">Matric Science</a></li>
-          <li><a href="/courses">Intermediate Arts</a></li>
           <li><a href="/courses">Skill Development</a></li>
           <li><a href="/courses">MDCAT Prep</a></li>
           <li><a href="/courses">ECAT Prep</a></li>
