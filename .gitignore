@@ -1,0 +1,19 @@
+# Local development files: SQL migrations, one-off scripts, notes.
+# Kept on this machine only - never committed or deployed.
+_dev/
+
+# AI agent tooling
+.agents/
+skills-lock.json
+
+# OS / editor junk
+._*
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Secrets and build output
+.env
+.env.*
+.vercel/
+node_modules/
