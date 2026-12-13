@@ -28,7 +28,7 @@ window.AthenaeumCourses = {
         profiles:instructor_id(full_name, avatar_url),
         modules (
           id, title, order_index,
-          lessons (id, title, video_url, duration_minutes, order_index, is_free_preview)
+          lessons (id, title, video_url, duration_minutes, order_index)
         )
       `)
       .eq('id', courseId)

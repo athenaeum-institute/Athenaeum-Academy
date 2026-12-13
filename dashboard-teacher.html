@@ -1157,10 +1157,6 @@
             <input class="form-input" type="number" id="l-order" value="1">
           </div>
         </div>
-        <div class="form-group" style="display:flex; align-items:center; gap:.5rem;">
-          <input type="checkbox" id="l-free">
-          <label for="l-free" style="font-size:.9rem;">Is Free Preview?</label>
-        </div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-ghost" onclick="closeModal('lesson-modal')">Cancel</button>
@@ -1610,11 +1606,11 @@
                         <span class="material-symbols-outlined" style="color:var(--muted)">play_circle</span>
                         <div>
                             <div class="lesson-title">${esc(l.title)}</div>
-                            <div class="lesson-meta">${l.duration_minutes} mins · Order: ${l.order_index} ${l.is_free_preview ? '· <span style="color:var(--green)">Free</span>' : ''}</div>
+                            <div class="lesson-meta">${l.duration_minutes} mins · Order: ${l.order_index}</div>
                         </div>
                     </div>
                     <div>
-                        <button class="btn btn-ghost btn-sm" onclick="editLesson('${l.id}','${l.module_id}','${jsAttr(l.title)}','${jsAttr(l.video_url)}','${l.duration_minutes}','${l.order_index}',${l.is_free_preview})">Edit</button>
+                        <button class="btn btn-ghost btn-sm" onclick="editLesson('${l.id}','${l.module_id}','${jsAttr(l.title)}','${jsAttr(l.video_url)}','${l.duration_minutes}','${l.order_index}')">Edit</button>
                         <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="delLesson('${l.id}')">Del</button>
                     </div>
                 </div>
@@ -1674,17 +1670,15 @@
       document.getElementById('l-video').value = '';
       document.getElementById('l-dur').value = '10';
       document.getElementById('l-order').value = '1';
-      document.getElementById('l-free').checked = false;
       document.getElementById('lesson-modal').classList.add('open');
     }
-    function editLesson(id, modId, title, vid, dur, order, free) {
+    function editLesson(id, modId, title, vid, dur, order) {
       document.getElementById('l-id').value = id;
       document.getElementById('l-mod-id').value = modId;
       document.getElementById('l-title').value = title;
       document.getElementById('l-video').value = vid;
       document.getElementById('l-dur').value = dur;
       document.getElementById('l-order').value = order;
-      document.getElementById('l-free').checked = free;
       document.getElementById('lesson-modal').classList.add('open');
     }
     async function saveLesson() {
@@ -1695,8 +1689,7 @@
           title: document.getElementById('l-title').value,
           video_url: document.getElementById('l-video').value,
           duration_minutes: document.getElementById('l-dur').value,
-          order_index: document.getElementById('l-order').value,
-          is_free_preview: document.getElementById('l-free').checked
+          order_index: document.getElementById('l-order').value
         });
         closeModal('lesson-modal'); showToast('Lesson saved'); loadEditorContent();
       } catch (e) { showToast(e.message, 'error'); }
