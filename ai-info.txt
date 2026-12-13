@@ -10,5 +10,5 @@ SUBJECTS: O Level, A Level, MDCAT, ECAT
 LANGUAGES: English, Urdu
 PAYMENT: JazzCash, Easypaisa, Bank Transfer
 AI_TUTOR: Ustad AI (Gemini-powered)
-LIVE_CLASSES: Yes (Jitsi video)
+LIVE_CLASSES: Yes (Google Meet)
 PARENT_PORTAL: Yes
