@@ -7,6 +7,7 @@
 /* ── Design tokens (mirrored from styles.css) ─────────────── */
 :root {
   --ustad-primary: #005088;
+  --ustad-primary-dark: #003a65;
   --ustad-secondary: #00D2FF;
   --ustad-accent: #FFD700;
   --ustad-purple: #7B2CBF;
@@ -54,22 +55,22 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #ffffff;
+  background: var(--ustad-primary-dark);
   /* backdrop-filter: blur(24px) saturate(200%); (Removed for performance) */
   /* -webkit-backdrop-filter: blur(24px) saturate(200%); (Removed for performance) */
-  color: #1d1d1f;
+  color: #ffffff;
   
   /* Apply borders to all except right side */
-  border-top: 1px solid #ffffff;
-  border-left: 1px solid #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  border-top: 1px solid rgba(0, 210, 255, 0.35);
+  border-left: 1px solid rgba(0, 210, 255, 0.35);
+  border-bottom: 1px solid rgba(0, 210, 255, 0.2);
   border-right: none;
   
   padding: 0 42px 0 16px; /* Extra right padding for the bite */
   border-radius: 50px 0 0 50px; /* Flat right edge, rounded left */
   
-  box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.4);
-  filter: drop-shadow(-4px 8px 16px rgba(0, 0, 0, 0.1));
+  box-shadow: inset 0 0 15px rgba(0, 210, 255, 0.14);
+  filter: drop-shadow(-4px 8px 16px rgba(0, 58, 101, 0.35));
   
   /* The "Bite" Cutout (Concave right edge) */
   -webkit-mask-image: radial-gradient(circle at 100% 50%, transparent 33px, black 33.5px);
@@ -84,16 +85,16 @@
 
 #ustad-teaser-btn:hover, #assistant-fab:hover {
   transform: translateY(-2px); /* Slight lift */
-  background: rgba(255, 255, 255, 0.2);
-  filter: drop-shadow(-4px 12px 20px rgba(0, 0, 0, 0.15));
+  background: var(--ustad-primary);
+  filter: drop-shadow(-4px 12px 20px rgba(0, 58, 101, 0.45));
 }
 
 #ustad-teaser-btn .teaser-icon, #assistant-fab .teaser-icon {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--ustad-surface);
-  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: var(--ustad-primary-dark);
+  border: 2px solid rgba(255, 255, 255, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -114,12 +115,12 @@
 #ustad-teaser-btn .teaser-text strong, #assistant-fab .teaser-text strong {
   font-size: 13px;
   font-weight: 700;
-  color: #1d1d1f;
+  color: #ffffff;
 }
 
 #ustad-teaser-btn .teaser-text span, #assistant-fab .teaser-text span {
   font-size: 11px;
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 /* #assistant-fab specific open state */
@@ -239,7 +240,7 @@
 .athenaeum-assistant-avatar {
   width: 50px;
   height: 50px;
-  background: var(--ustad-surface);
+  background: var(--ustad-primary-dark);
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   display: flex;
@@ -358,8 +359,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--ustad-surface);
-  border: 1px solid var(--ustad-border);
+  background: var(--ustad-primary-dark);
+  border: 1px solid rgba(0, 210, 255, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1290,7 +1291,7 @@
   justify-content: center;
   -webkit-mask-image: none;
   mask-image: none;
-  border-right: 1px solid #ffffff;
+  border: 1px solid rgba(0, 210, 255, 0.35);
 }
 
 #ustad-teaser-btn.round-fab .teaser-text, #assistant-fab.round-fab .teaser-text {

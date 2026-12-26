@@ -65,14 +65,14 @@ window.resolveCourseThumbnail = function (course) {
   }
 
   const haystack = `${course?.title || ''} ${course?.subject || ''} ${course?.category || ''}`.toLowerCase();
-  if (/python|coding|program/.test(haystack)) return '/images/courses/python-programming.jpg';
-  if (/media|film|journalism/.test(haystack)) return '/images/courses/media-studies.jpg';
-  if (/history|world affairs/.test(haystack)) return '/images/courses/history-world.jpg';
+  if (/\b(python|coding|programming)\b/.test(haystack)) return '/images/courses/python-programming.jpg';
+  if (/\b(media|film|journalism)\b/.test(haystack)) return '/images/courses/media-studies.jpg';
+  if (/\b(history|world affairs)\b/.test(haystack)) return '/images/courses/history-world.jpg';
   if (/bio/.test(haystack)) return '/images/courses/biology-ibdp.jpg';
   if (/chem/.test(haystack)) return '/images/courses/chemistry-ibdp.jpg';
   if (/phys/.test(haystack)) return '/images/courses/physics-ibdp.jpg';
   if (/math/.test(haystack)) return '/images/courses/mathematics.jpg';
-  if (/english|research|writing|literature/.test(haystack)) return '/images/courses/english-writing.jpg';
+  if (/\b(english|research|writing|literature)\b/.test(haystack)) return '/images/courses/english-writing.jpg';
   return '/images/courses/middle-school-foundation.jpg';
 };
 

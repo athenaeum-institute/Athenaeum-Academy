@@ -333,7 +333,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 56px;
+  height: 72px;
   gap: var(--sp-6);
 }
 
@@ -356,13 +356,17 @@ body {
   flex-shrink: 0;
 }
 
+.navbar .logo img {
+  height: 44px !important;
+}
+
 .logo-icon {
   font-size: 1.5rem;
 }
 
 .logo-text {
   font-family: var(--font-heading);
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 900;
   background: linear-gradient(135deg, var(--clr-primary), var(--clr-secondary), var(--clr-purple), var(--clr-pink));
   background-size: 300% 300%;
@@ -391,7 +395,7 @@ body {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: var(--sp-6);
+  gap: 28px;
   flex: 1;
   justify-content: center;
 }
@@ -405,7 +409,7 @@ body {
 }
 
 .nav-link {
-  font-size: var(--fs-base);
+  font-size: 1.05rem;
   font-weight: 500;
   color: var(--clr-on-surface-var);
   padding-bottom: 3px;
@@ -3668,6 +3672,7 @@ body.nav-open {
      So: the logo gives up its no-shrink, the row tightens, and the hamburger
      is pinned as the one thing that must never be pushed out. */
   .nav-inner {
+    height: 64px;
     gap: var(--sp-2);
   }
 
@@ -3681,7 +3686,7 @@ body.nav-open {
   }
 
   .logo-text {
-    font-size: 20px;
+    font-size: 22px;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3690,8 +3695,8 @@ body.nav-open {
 
   /* The height is set inline on the <img>, so it takes an !important to
      trim. */
-  .logo img {
-    height: 32px !important;
+  .navbar .logo img {
+    height: 36px !important;
   }
 
   .nav-actions {
