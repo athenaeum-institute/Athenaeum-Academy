@@ -331,7 +331,7 @@ async function showWelcomeMessage() {
     <div class="welcome-header">
       <div class="welcome-emoji">👋</div>
       <div class="welcome-content">
-        <h4>Welcome back, ${firstName}!</h4>
+        <h4>Welcome back, ${esc(firstName)}!</h4>
       </div>
     </div>
     <div class="welcome-footer">

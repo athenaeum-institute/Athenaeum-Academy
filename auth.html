@@ -303,8 +303,10 @@
       try {
         const { data, error } = await window.supabaseClient.auth.signInWithPasskey();
         if (error) throw error;
-        // The dashboard redirect logic will be handled inside auth-state or here
-        window.location.href = '/dashboard-student';
+        const user = data?.user || (await getCurrentUser());
+        if (user) {
+          await handleAuthRedirect(user);
+        }
       } catch (err) {
         console.error("Passkey Auth Error:", err);
         alert(err.message || 'Passkey login failed. Please ensure you have registered a passkey.');

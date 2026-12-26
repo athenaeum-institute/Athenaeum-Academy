@@ -49,10 +49,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     .maybeSingle();
 
   // Stored casing is inconsistent ('Teacher' and 'teacher' both occur).
-  let role = (profile?.role || 'student').toLowerCase();
-  if (user.email === 'athenaeum.institute@gmail.com') {
-    role = 'admin';
-  }
+  // Trust only profiles.role, matching the database is_admin() policy.
+  const role = (profile?.role || 'student').trim().toLowerCase();
 
   const fullName = profile?.full_name || user.user_metadata?.full_name || user.email.split('@')[0];
   // URLs are extensionless (vercel.json cleanUrls), so /admin — not /admin.html —

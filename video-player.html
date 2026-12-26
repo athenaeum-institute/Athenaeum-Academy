@@ -565,7 +565,7 @@
             <span class="post-time">Just now</span>
           </div></div>
         </div>
-        <div class="post-text" style="margin-left:0;margin-top:.75rem;">${text}</div>
+        <div class="post-text" style="margin-left:0;margin-top:.75rem;">${esc(text)}</div>
       `;
       if (replies) replies.appendChild(replyEl);
       input.value = '';
@@ -605,7 +605,7 @@
             </div>
           </div>
         </div>
-        <div class="post-text">${text}</div>
+        <div class="post-text">${esc(text)}</div>
         <div class="post-actions">
           <button class="post-action-btn" onclick="likePost(this)">
             <span class="material-symbols-outlined">thumb_up</span>

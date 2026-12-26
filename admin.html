@@ -1528,19 +1528,10 @@
 
           <div class="ai-settings-grid">
             <div class="ai-card" style="grid-column:1/-1">
-              <h3>🔑 Gemini API Key</h3>
-              <div class="form-group">
-                <label class="form-label">API Key (stored in athenaeum-assistant.js)</label>
-                <div style="display:flex;gap:.5rem">
-                  <input type="password" class="form-input" id="gemini-key-input" placeholder="AIzaSy..."
-                    style="flex:1">
-                  <button class="btn btn-ghost" onclick="toggleKeyVisibility()">👁️ Show</button>
-                  <button class="btn btn-primary" onclick="saveApiKey()">Save & Update</button>
-                </div>
-                <small style="color:var(--muted);font-size:.75rem;margin-top:.4rem;display:block">Get free key at <a
-                    href="https://aistudio.google.com/app/apikey" target="_blank"
-                    style="color:var(--accent)">aistudio.google.com</a></small>
-              </div>
+              <h3>🔒 Gemini API Proxy</h3>
+              <p style="color:var(--muted);font-size:.85rem;line-height:1.5;margin:0">
+                API keys are managed server-side via Vercel environment variables (<code>GEMINI_API_KEY</code> and <code>FALLBACK_API_KEY</code>) and never stored in the browser. All requests are authenticated through <code>/api/gemini</code>.
+              </p>
             </div>
 
             <div class="ai-card">
@@ -1590,8 +1581,6 @@
                 </select>
                 <input class="form-input" type="text" id="test-student-name" value="Admin" placeholder="Student name..."
                   style="width:200px">
-                <input class="form-input" type="text" id="test-api-key-inline" placeholder="Paste API Key here..."
-                  style="flex:1">
               </div>
               <div
                 style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);height:280px;overflow-y:auto;padding:1rem;margin-bottom:.75rem;"
@@ -1604,8 +1593,7 @@
                 </button>
                 <button class="btn btn-ghost" onclick="clearTestChat()">Clear</button>
               </div>
-              <p style="font-size:.75rem;color:var(--muted);margin-top:.5rem">⚠️ Type your Gemini API key above to test.
-                This calls the real Gemini API.</p>
+              <p style="font-size:.75rem;color:var(--muted);margin-top:.5rem">Calls the authenticated <code>/api/gemini</code> server proxy using your Admin session.</p>
             </div>
           </div>
         </div>
@@ -1861,111 +1849,6 @@
           </div>
 
           <div class="courses-grid" id="courses-grid"></div>
-        </div>
-
-        <!-- ── USTAD AI SETTINGS PANEL ── -->
-        <div id="panel-ai-settings" class="panel">
-          <div class="section-header">
-            <div class="section-title">🤖 Athenaeum Assistant — Settings & Testing</div>
-          </div>
-
-          <div class="ai-stat-row">
-            <div class="ai-mini-stat">
-              <div class="ai-mini-val" id="ai-total-q">—</div>
-              <div class="ai-mini-lbl">Total Questions Today</div>
-            </div>
-            <div class="ai-mini-stat">
-              <div class="ai-mini-val" id="ai-total-quiz">—</div>
-              <div class="ai-mini-lbl">Total Quizzes Today</div>
-            </div>
-            <div class="ai-mini-stat">
-              <div class="ai-mini-val" id="ai-active-users">—</div>
-              <div class="ai-mini-lbl">Active Users Today</div>
-            </div>
-          </div>
-
-          <div class="ai-settings-grid">
-            <div class="ai-card" style="grid-column:1/-1">
-              <h3>🔑 Gemini API Key</h3>
-              <div class="form-group">
-                <label class="form-label">API Key (stored in athenaeum-assistant.js)</label>
-                <div style="display:flex;gap:.5rem">
-                  <input type="password" class="form-input" id="gemini-key-input" placeholder="AIzaSy..."
-                    style="flex:1">
-                  <button class="btn btn-ghost" onclick="toggleKeyVisibility()">👁️ Show</button>
-                  <button class="btn btn-primary" onclick="saveApiKey()">Save & Update</button>
-                </div>
-                <small style="color:var(--muted);font-size:.75rem;margin-top:.4rem;display:block">Get free key at <a
-                    href="https://aistudio.google.com/app/apikey" target="_blank"
-                    style="color:var(--accent)">aistudio.google.com</a></small>
-              </div>
-            </div>
-
-            <div class="ai-card">
-              <h3>⚙️ AI Feature Toggles</h3>
-              <div class="toggle-row">
-                <div>
-                  <div class="toggle-label">Enable Global AI</div>
-                  <div class="toggle-sub">Turns AI on/off across the site</div>
-                </div>
-                <label class="toggle">
-                  <input type="checkbox" id="toggle-global" checked onchange="saveAiSettings()">
-                  <span class="toggle-slider"></span>
-                </label>
-              </div>
-              <div class="toggle-row">
-                <div>
-                  <div class="toggle-label">Enable Voice Input</div>
-                  <div class="toggle-sub">Allow students to talk to AI</div>
-                </div>
-                <label class="toggle">
-                  <input type="checkbox" id="toggle-voice" checked onchange="saveAiSettings()">
-                  <span class="toggle-slider"></span>
-                </label>
-              </div>
-              <div class="toggle-row">
-                <div>
-                  <div class="toggle-label">Bilingual Mode</div>
-                  <div class="toggle-sub">Auto-detect English / Roman Urdu</div>
-                </div>
-                <label class="toggle">
-                  <input type="checkbox" id="toggle-bilingual" checked onchange="saveAiSettings()">
-                  <span class="toggle-slider"></span>
-                </label>
-              </div>
-            </div>
-
-
-            <!-- LIVE TEST -->
-            <div class="ai-card" style="grid-column:1/-1">
-              <h3>🧪 Live Test Athenaeum Assistant</h3>
-              <div style="display:flex;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap">
-                <select class="form-select" style="width:160px" id="test-subject">
-                  <option value="general">General</option>
-                  <option value="math">Math</option>
-                  <option value="science">Science</option>
-                  <option value="english">English</option>
-                </select>
-                <input class="form-input" type="text" id="test-student-name" value="Admin" placeholder="Student name..."
-                  style="width:200px">
-                <input class="form-input" type="text" id="test-api-key-inline" placeholder="Paste API Key here..."
-                  style="flex:1">
-              </div>
-              <div
-                style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);height:280px;overflow-y:auto;padding:1rem;margin-bottom:.75rem;"
-                id="test-chat"></div>
-              <div style="display:flex;gap:.5rem">
-                <input class="form-input" type="text" id="test-message" placeholder="Ask a question..." style="flex:1"
-                  onkeydown="if(event.key==='Enter') sendTestMessage()">
-                <button class="btn btn-primary" onclick="sendTestMessage()">
-                  <span class="material-symbols-outlined">send</span>
-                </button>
-                <button class="btn btn-ghost" onclick="clearTestChat()">Clear</button>
-              </div>
-              <p style="font-size:.75rem;color:var(--muted);margin-top:.5rem">⚠️ Type your Gemini API key above to test.
-                This calls the real Gemini API.</p>
-            </div>
-          </div>
         </div>
 
         <!-- ── STUDENTS PANEL ── -->
@@ -2296,18 +2179,30 @@
     //  ADMIN PANEL JAVASCRIPT
     // ─────────────────────────────────────────────────────────────
 
-    const ADMIN_EMAIL = 'athenaeum.institute@gmail.com';
     let coursesData_local = [];
     let studentsData = [];
     let upgradeTargetId = null;
     let editingCourseId = null;
     let currentStudentFilter = 'all';
 
+    // Trust only profiles.role, matching the database is_admin() policy.
+    async function isAdminUser(userId) {
+      if (!userId) return false;
+      const { data: profile, error } = await window.supabaseClient
+        .from('profiles')
+        .select('role')
+        .eq('id', userId)
+        .maybeSingle();
+      return !error && (profile?.role || '').trim().toLowerCase() === 'admin';
+    }
+
     // ── Init ──
     (function initAdmin() {
       if (!window.supabaseClient) {
         console.error("Supabase not loaded");
       }
+      // Clean up any legacy client-stored Gemini API key from older versions.
+      try { localStorage.removeItem('admin_gemini_key'); } catch (_) {}
     })();
 
     // ── LOGIN ──
@@ -2325,7 +2220,7 @@
         const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
 
-        if (data.user.email !== ADMIN_EMAIL) {
+        if (!(await isAdminUser(data.user.id))) {
           await window.supabaseClient.auth.signOut();
           throw new Error('Access denied. Admin only.');
         }
@@ -3250,23 +3145,6 @@
     }
 
     // ── USTAD AI SETTINGS ──
-    function toggleKeyVisibility() {
-      const inp = document.getElementById('gemini-key-input');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
-
-    function saveApiKey() {
-      const key = document.getElementById('gemini-key-input').value.trim();
-      if (!key || !key.startsWith('AIza')) {
-        showToast('Please enter a valid Gemini API key (starts with AIza...)', 'error');
-        return;
-      }
-      // Store in localStorage for reference
-      localStorage.setItem('admin_gemini_key', key);
-      showToast('API Key saved locally! Update athenaeum-assistant.js line 15 with this key.', 'success');
-      console.log('Update athenaeum-assistant.js line 15:\nconst GEMINI_API_KEY = \'' + key + '\';');
-    }
-
     function saveAiSettings() {
       const settings = {
         aiEnabled: document.getElementById('toggle-ai-enabled').checked,
@@ -3283,16 +3161,10 @@
 
     async function sendTestMessage() {
       const msg = document.getElementById('test-message').value.trim();
-      const apiKey = document.getElementById('test-api-key-inline').value.trim() ||
-        localStorage.getItem('admin_gemini_key') || '';
       const subject = document.getElementById('test-subject').value;
       const studentName = document.getElementById('test-student-name').value || 'Admin';
 
       if (!msg) return;
-      if (!apiKey || !apiKey.startsWith('AIza')) {
-        showToast('Please paste your Gemini API key in the field above!', 'error');
-        return;
-      }
 
       const chat = document.getElementById('test-chat');
       appendTestMsg('user', msg);
@@ -3305,16 +3177,19 @@
       const systemPrompt = `You are Athenaeum Assistant, a warm Pakistani personal teacher for Athenaeum Academy. Student name: ${studentName}. Subject: ${subject}. Be encouraging, helpful, and end with a motivating line.`;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+        const headers = await window.aiAuthHeaders();
+        const res = await fetch('/api/gemini', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
+            stream: false,
             system_instruction: { parts: [{ text: systemPrompt }] },
             contents: [...testHistory, { role: 'user', parts: [{ text: msg }] }],
             generationConfig: { temperature: 0.7, maxOutputTokens: 800 }
           })
         });
         const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || data.error || 'Request failed');
         const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
         testHistory.push({ role: 'user', parts: [{ text: msg }] });
         testHistory.push({ role: 'model', parts: [{ text: reply }] });
@@ -3331,7 +3206,7 @@
       const chat = document.getElementById('test-chat');
       const div = document.createElement('div');
       div.style.cssText = `margin-bottom:.75rem;padding:.6rem .85rem;border-radius:10px;font-size:.85rem;line-height:1.5;max-width:90%;${role === 'user' ? 'background:rgba(0,210,255,.1);margin-left:auto;text-align:right;' : 'background:var(--card2);'}`;
-      div.innerHTML = (role === 'ai' ? '🎓 <strong>Athenaeum Assistant:</strong> ' : '👤 <strong>You:</strong> ') + text.replace(/\n/g, '<br>');
+      div.innerHTML = (role === 'ai' ? '🎓 <strong>Athenaeum Assistant:</strong> ' : '👤 <strong>You:</strong> ') + esc(text).replace(/\n/g, '<br>');
       chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
     }
@@ -3438,8 +3313,8 @@
           let actionLink = '';
           const fileUrl = esc(safeUrl(m.file_url) || '');
           const linkUrl = esc(safeUrl(m.link_url) || '');
-          if (fileUrl) actionLink = `<a href="${fileUrl}" target="_blank" class="btn btn-ghost btn-sm" style="color:var(--accent);">View</a>`;
-          if (linkUrl) actionLink = `<a href="${linkUrl}" target="_blank" class="btn btn-ghost btn-sm" style="color:var(--accent);">Open</a>`;
+          if (fileUrl) actionLink = `<a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="color:var(--accent);">View</a>`;
+          if (linkUrl) actionLink = `<a href="${linkUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="color:var(--accent);">Open</a>`;
           return `
           <tr>
             <td><span style="font-size:.8rem;color:var(--muted);">${esc(courseName)}</span></td>
@@ -3494,7 +3369,7 @@
     // ── AUTO-DETECT SESSION ──
     window.addEventListener('DOMContentLoaded', async () => {
       const { data: { session } } = await window.supabaseClient.auth.getSession();
-      if (!session || session?.user?.email !== ADMIN_EMAIL) {
+      if (!session || !(await isAdminUser(session.user.id))) {
         window.location.href = '/';
         return;
       }
