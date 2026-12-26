@@ -1178,7 +1178,7 @@
           
         return `
         <div class="course-card" style="${(isPending || isExpired) ? 'opacity:0.8; filter:grayscale(0.5);' : ''}">
-          <img src="${esc(safeUrl(c.thumbnail_url) || 'https://via.placeholder.com/250x120')}" class="course-img" loading="lazy" decoding="async">
+          <img src="${esc(resolveCourseThumbnail(c))}" class="course-img" loading="lazy" decoding="async">
           <div class="course-body">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem">
               <div style="font-size:0.75rem; color:var(--accent); font-weight:800; text-transform:uppercase;">${esc(c.subject || c.category)}</div>

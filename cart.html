@@ -311,7 +311,7 @@
         
         html += `
           <div class="cart-item">
-            <img src="${esc(safeUrl(c.thumbnail_url) || 'https://via.placeholder.com/120x80')}" alt="${esc(c.title)}" class="cart-item-thumb">
+            <img src="${esc(resolveCourseThumbnail(c))}" alt="${esc(c.title)}" class="cart-item-thumb">
             <div class="cart-item-details">
               <div class="cart-item-title">${esc(c.title)}</div>
               <div class="cart-item-meta">

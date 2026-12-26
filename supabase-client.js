@@ -52,6 +52,30 @@ window.safeUrl = function (url) {
 // Original name, kept so existing call sites keep working.
 window.safeMeetingLink = window.safeUrl;
 
+// ── Course thumbnails ────────────────────────────────────────
+// Returns a clean, verified image URL for a course. Rejects empty values and
+// broken non-image URLs (e.g. Google imgres/Shutterstock/pastpapers HTML pages
+// or low-res Google thumbnails) and maps each subject to a bespoke local cover.
+window.resolveCourseThumbnail = function (course) {
+  const raw = typeof course === 'string' ? course : course?.thumbnail_url;
+  const cleaned = window.safeUrl(raw);
+  const brokenPattern = /google\.com\/imgres|pastpapersinside\.com|shutterstock\.com\/image-vector|encrypted-tbn0\.gstatic\.com|via\.placeholder\.com/i;
+  if (cleaned && !brokenPattern.test(cleaned)) {
+    return cleaned;
+  }
+
+  const haystack = `${course?.title || ''} ${course?.subject || ''} ${course?.category || ''}`.toLowerCase();
+  if (/python|coding|program/.test(haystack)) return '/images/courses/python-programming.jpg';
+  if (/media|film|journalism/.test(haystack)) return '/images/courses/media-studies.jpg';
+  if (/history|world affairs/.test(haystack)) return '/images/courses/history-world.jpg';
+  if (/bio/.test(haystack)) return '/images/courses/biology-ibdp.jpg';
+  if (/chem/.test(haystack)) return '/images/courses/chemistry-ibdp.jpg';
+  if (/phys/.test(haystack)) return '/images/courses/physics-ibdp.jpg';
+  if (/math/.test(haystack)) return '/images/courses/mathematics.jpg';
+  if (/english|research|writing|literature/.test(haystack)) return '/images/courses/english-writing.jpg';
+  return '/images/courses/middle-school-foundation.jpg';
+};
+
 // ── HTML escaping ────────────────────────────────────────────
 // Use this on every database value interpolated into an innerHTML template.
 // Titles, names, descriptions and post bodies are typed by teachers, admins and

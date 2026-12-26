@@ -454,7 +454,7 @@
               () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:title'); return m; });
           put('meta[property="og:description"]', 'content', summary,
               () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:description'); return m; });
-          const thumb = typeof safeUrl === 'function' ? safeUrl(course.thumbnail_url) : null;
+          const thumb = typeof resolveCourseThumbnail === 'function' ? resolveCourseThumbnail(course) : (typeof safeUrl === 'function' ? safeUrl(course.thumbnail_url) : null);
           if (thumb) put('meta[property="og:image"]', 'content', thumb,
               () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:image'); return m; });
         })();
@@ -468,7 +468,7 @@
         document.getElementById('cd-level').textContent = course.subject || 'General';
 
         document.getElementById('cd-desc').textContent = course.description || 'No description provided.';
-        document.getElementById('cd-image').src = course.thumbnail_url || 'https://via.placeholder.com/600x400';
+        document.getElementById('cd-image').src = typeof resolveCourseThumbnail === 'function' ? resolveCourseThumbnail(course) : (course.thumbnail_url || '/images/courses/middle-school-foundation.jpg');
         document.getElementById('cd-price').textContent = priceDisplay;
         document.getElementById('cd-instructor-img').src = instructorAvatar;
         document.getElementById('cd-instructor-name').textContent = instructorName;

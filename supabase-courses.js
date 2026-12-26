@@ -4,7 +4,7 @@
 
 window.AthenaeumCourses = {
 
-  // Fetch all published courses
+  // Fetch all published courses (excluding deprecated matric/inter categories)
   async fetchAllCourses() {
     const { data, error } = await window.supabaseClient
       .from('courses')
@@ -16,7 +16,10 @@ window.AthenaeumCourses = {
       console.error('Error fetching courses:', error);
       throw error;
     }
-    return data;
+    return (data || []).filter(c => {
+      const cat = (c.category || '').trim().toLowerCase();
+      return cat !== 'matric' && cat !== 'inter';
+    });
   },
 
   // Fetch a single course with its modules and lessons

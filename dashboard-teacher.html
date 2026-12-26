@@ -1511,7 +1511,7 @@
         }
         tb.innerHTML = courses.map(c => `
           <tr>
-            <td><img src="${esc(safeUrl(c.thumbnail_url) || 'https://via.placeholder.com/80x50')}" style="width:80px;height:50px;object-fit:cover;border-radius:6px;" loading="lazy" decoding="async"></td>
+            <td><img src="${esc(resolveCourseThumbnail(c))}" style="width:80px;height:50px;object-fit:cover;border-radius:6px;" loading="lazy" decoding="async"></td>
             <td><strong>${esc(c.title)}</strong><br><span style="font-size:12px;color:var(--muted);">${esc(c.subject)}</span></td>
             <td>${c.enrollments[0]?.count || 0}</td>
             <td><span class="badge ${c.is_published ? 'badge-green' : 'badge-gray'}">${c.is_published ? 'Published' : 'Draft'}</span></td>

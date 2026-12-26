@@ -386,7 +386,7 @@
           <article class="course-card" >
             <a href="/course-details?id=${course.id}" style="text-decoration: none; color: inherit; display: block; flex: 1;">
               <div class="course-thumb">
-                <img src="${esc(safeUrl(course.thumbnail_url) || 'https://via.placeholder.com/400x250')}" alt="${esc(course.title)}" loading="lazy" />
+                <img src="${esc(resolveCourseThumbnail(course))}" alt="${esc(course.title)}" loading="lazy" />
                 <span class="board-badge" style="${badgeStyle}">${badgeLabel}</span>
               </div>
               <div class="course-body" >
